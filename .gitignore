@@ -6,3 +6,5 @@ dist
 !.env.example
 *.log
 .DS_Store
+docs/spec-board.html
+docs/spec-status.json

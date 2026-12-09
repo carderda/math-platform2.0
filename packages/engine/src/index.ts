@@ -8,3 +8,4 @@ export * from "./rng";
 export * from "./spec";
 export * from "./procedure";
 export * from "./generate";
+export { type TermSpan, type WrongTerm, splitTerms, wrongTerm } from "./term";
