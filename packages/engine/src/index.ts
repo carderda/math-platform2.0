@@ -1,0 +1,10 @@
+export { Q } from "./rational";
+export * from "./linear";
+export { ParseError, parseEquation, parseExpr, type Equation } from "./parse";
+export { type Solution, isSolvedForm, sameSolution, showSolution, solveEquation, solveText } from "./solve";
+export { type CheckResult, type LineVerdict, type Verdict, checkSolution } from "./check";
+export * from "./taxonomy";
+export * from "./rng";
+export * from "./spec";
+export * from "./procedure";
+export * from "./generate";

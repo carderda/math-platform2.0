@@ -1,0 +1,1007 @@
+{
+  "benchmark_version": "v0",
+  "taxonomy_version": "linear-misconceptions-0",
+  "taxonomy": {
+    "transpose-sign": "Moves a term across = without flipping its sign",
+    "one-side-only": "Applies an operation to one side only",
+    "distribute-first": "Distributes over only the first term in a bracket",
+    "minus-bracket": "Leading minus on a bracket not carried through all terms",
+    "combine-unlike": "Combines unlike terms (a constant with an x term)",
+    "divide-some-terms": "Divides some terms by a common factor but not all",
+    "fraction-one-term": "Multiplies only some terms when clearing fractions",
+    "neg-coef-sign": "Loses the sign when dividing by a negative coefficient",
+    "arithmetic-slip": "Method right, arithmetic wrong (not a misconception)"
+  },
+  "items": [
+    {
+      "id": "d01",
+      "split": "dev",
+      "problem": "4x + 7 = 2x + 19",
+      "steps": [
+        "4x = 2x + 19 + 7",
+        "4x - 2x = 26",
+        "2x = 26",
+        "x = 13"
+      ],
+      "correct_answer": "6",
+      "student_answer": "13",
+      "label": "transpose-sign",
+      "first_wrong_line": 1,
+      "errors": [
+        {
+          "label": "transpose-sign",
+          "line": 1
+        }
+      ]
+    },
+    {
+      "id": "d02",
+      "split": "dev",
+      "problem": "5x - 3 = 2x + 9",
+      "steps": [
+        "5x - 2x - 3 = 9",
+        "5x - 2x = 9 - 3",
+        "3x = 6",
+        "x = 2"
+      ],
+      "correct_answer": "4",
+      "student_answer": "2",
+      "label": "transpose-sign",
+      "first_wrong_line": 2,
+      "errors": [
+        {
+          "label": "transpose-sign",
+          "line": 2
+        }
+      ]
+    },
+    {
+      "id": "d03",
+      "split": "dev",
+      "problem": "9 - 2x = 3x - 6",
+      "steps": [
+        "9 = 3x - 6 - 2x",
+        "9 = x - 6",
+        "15 = x",
+        "x = 15"
+      ],
+      "correct_answer": "3",
+      "student_answer": "15",
+      "label": "transpose-sign",
+      "first_wrong_line": 1,
+      "errors": [
+        {
+          "label": "transpose-sign",
+          "line": 1
+        }
+      ]
+    },
+    {
+      "id": "d04",
+      "split": "dev",
+      "problem": "5x + 4 = 3x + 14",
+      "steps": [
+        "5x = 3x + 14",
+        "5x - 3x = 14",
+        "2x = 14",
+        "x = 7"
+      ],
+      "correct_answer": "5",
+      "student_answer": "7",
+      "label": "one-side-only",
+      "first_wrong_line": 1,
+      "errors": [
+        {
+          "label": "one-side-only",
+          "line": 1
+        }
+      ]
+    },
+    {
+      "id": "d05",
+      "split": "dev",
+      "problem": "7x + 3 = 2x + 18",
+      "steps": [
+        "7x + 3 = 18",
+        "7x = 15",
+        "x = 15/7"
+      ],
+      "correct_answer": "3",
+      "student_answer": "15/7",
+      "label": "one-side-only",
+      "first_wrong_line": 1,
+      "errors": [
+        {
+          "label": "one-side-only",
+          "line": 1
+        }
+      ]
+    },
+    {
+      "id": "d06",
+      "split": "dev",
+      "problem": "2x + 8 = 10x - 16",
+      "steps": [
+        "x + 4 = 10x - 16",
+        "20 = 10x - x",
+        "20 = 9x",
+        "x = 20/9"
+      ],
+      "correct_answer": "3",
+      "student_answer": "20/9",
+      "label": "one-side-only",
+      "first_wrong_line": 1,
+      "errors": [
+        {
+          "label": "one-side-only",
+          "line": 1
+        }
+      ]
+    },
+    {
+      "id": "d07",
+      "split": "dev",
+      "problem": "3(x + 4) = 2x + 15",
+      "steps": [
+        "3x + 4 = 2x + 15",
+        "3x - 2x = 15 - 4",
+        "x = 11"
+      ],
+      "correct_answer": "3",
+      "student_answer": "11",
+      "label": "distribute-first",
+      "first_wrong_line": 1,
+      "errors": [
+        {
+          "label": "distribute-first",
+          "line": 1
+        }
+      ]
+    },
+    {
+      "id": "d08",
+      "split": "dev",
+      "problem": "2(3x - 5) + 4 = 24",
+      "steps": [
+        "6x - 5 + 4 = 24",
+        "6x - 1 = 24",
+        "6x = 25",
+        "x = 25/6"
+      ],
+      "correct_answer": "5",
+      "student_answer": "25/6",
+      "label": "distribute-first",
+      "first_wrong_line": 1,
+      "errors": [
+        {
+          "label": "distribute-first",
+          "line": 1
+        }
+      ]
+    },
+    {
+      "id": "d09",
+      "split": "dev",
+      "problem": "4(x - 2) = 2(x + 6)",
+      "steps": [
+        "4x - 2 = 2x + 6",
+        "4x - 2x = 6 + 2",
+        "2x = 8",
+        "x = 4"
+      ],
+      "correct_answer": "10",
+      "student_answer": "4",
+      "label": "distribute-first",
+      "first_wrong_line": 1,
+      "errors": [
+        {
+          "label": "distribute-first",
+          "line": 1
+        }
+      ]
+    },
+    {
+      "id": "d10",
+      "split": "dev",
+      "problem": "10 - (x - 3) = 2x + 1",
+      "steps": [
+        "10 - x - 3 = 2x + 1",
+        "7 - x = 2x + 1",
+        "6 = 3x",
+        "x = 2"
+      ],
+      "correct_answer": "4",
+      "student_answer": "2",
+      "label": "minus-bracket",
+      "first_wrong_line": 1,
+      "errors": [
+        {
+          "label": "minus-bracket",
+          "line": 1
+        }
+      ]
+    },
+    {
+      "id": "d11",
+      "split": "dev",
+      "problem": "5x - (2x + 4) = 11",
+      "steps": [
+        "5x - 2x + 4 = 11",
+        "3x + 4 = 11",
+        "3x = 7",
+        "x = 7/3"
+      ],
+      "correct_answer": "5",
+      "student_answer": "7/3",
+      "label": "minus-bracket",
+      "first_wrong_line": 1,
+      "errors": [
+        {
+          "label": "minus-bracket",
+          "line": 1
+        }
+      ]
+    },
+    {
+      "id": "d12",
+      "split": "dev",
+      "problem": "8 - (3 - 2x) = x + 9",
+      "steps": [
+        "8 - 3 - 2x = x + 9",
+        "5 - 2x = x + 9",
+        "-4 = 3x",
+        "x = -4/3"
+      ],
+      "correct_answer": "4",
+      "student_answer": "-4/3",
+      "label": "minus-bracket",
+      "first_wrong_line": 1,
+      "errors": [
+        {
+          "label": "minus-bracket",
+          "line": 1
+        }
+      ]
+    },
+    {
+      "id": "d13",
+      "split": "dev",
+      "problem": "4x + 3 = 2x + 11",
+      "steps": [
+        "7x = 2x + 11",
+        "5x = 11",
+        "x = 11/5"
+      ],
+      "correct_answer": "4",
+      "student_answer": "11/5",
+      "label": "combine-unlike",
+      "first_wrong_line": 1,
+      "errors": [
+        {
+          "label": "combine-unlike",
+          "line": 1
+        }
+      ]
+    },
+    {
+      "id": "d14",
+      "split": "dev",
+      "problem": "3x + 4 + 2x = 29",
+      "steps": [
+        "3x + 6x = 29",
+        "9x = 29",
+        "x = 29/9"
+      ],
+      "correct_answer": "5",
+      "student_answer": "29/9",
+      "label": "combine-unlike",
+      "first_wrong_line": 1,
+      "errors": [
+        {
+          "label": "combine-unlike",
+          "line": 1
+        }
+      ]
+    },
+    {
+      "id": "d15",
+      "split": "dev",
+      "problem": "8 + 3x = x + 20",
+      "steps": [
+        "11x = x + 20",
+        "10x = 20",
+        "x = 2"
+      ],
+      "correct_answer": "6",
+      "student_answer": "2",
+      "label": "combine-unlike",
+      "first_wrong_line": 1,
+      "errors": [
+        {
+          "label": "combine-unlike",
+          "line": 1
+        }
+      ]
+    },
+    {
+      "id": "d16",
+      "split": "dev",
+      "problem": "4x + 12 = 28",
+      "steps": [
+        "x + 12 = 7",
+        "x = 7 - 12",
+        "x = -5"
+      ],
+      "correct_answer": "4",
+      "student_answer": "-5",
+      "label": "divide-some-terms",
+      "first_wrong_line": 1,
+      "errors": [
+        {
+          "label": "divide-some-terms",
+          "line": 1
+        }
+      ]
+    },
+    {
+      "id": "d17",
+      "split": "dev",
+      "problem": "6x - 9 = 15",
+      "steps": [
+        "2x - 9 = 5",
+        "2x = 5 + 9",
+        "2x = 14",
+        "x = 7"
+      ],
+      "correct_answer": "4",
+      "student_answer": "7",
+      "label": "divide-some-terms",
+      "first_wrong_line": 1,
+      "errors": [
+        {
+          "label": "divide-some-terms",
+          "line": 1
+        }
+      ]
+    },
+    {
+      "id": "d18",
+      "split": "dev",
+      "problem": "10x - 5 = 5x + 15",
+      "steps": [
+        "2x - 5 = x + 3",
+        "2x - x = 3 + 5",
+        "x = 8"
+      ],
+      "correct_answer": "4",
+      "student_answer": "8",
+      "label": "divide-some-terms",
+      "first_wrong_line": 1,
+      "errors": [
+        {
+          "label": "divide-some-terms",
+          "line": 1
+        }
+      ]
+    },
+    {
+      "id": "d19",
+      "split": "dev",
+      "problem": "(2x)/3 + 4 = 10",
+      "steps": [
+        "2x + 4 = 30",
+        "2x = 26",
+        "x = 13"
+      ],
+      "correct_answer": "9",
+      "student_answer": "13",
+      "label": "fraction-one-term",
+      "first_wrong_line": 1,
+      "errors": [
+        {
+          "label": "fraction-one-term",
+          "line": 1
+        }
+      ]
+    },
+    {
+      "id": "d20",
+      "split": "dev",
+      "problem": "x/2 + 5 = x/3 + 7",
+      "steps": [
+        "3x + 5 = 2x + 7",
+        "3x - 2x = 7 - 5",
+        "x = 2"
+      ],
+      "correct_answer": "12",
+      "student_answer": "2",
+      "label": "fraction-one-term",
+      "first_wrong_line": 1,
+      "errors": [
+        {
+          "label": "fraction-one-term",
+          "line": 1
+        }
+      ]
+    },
+    {
+      "id": "d21",
+      "split": "dev",
+      "problem": "(3x)/5 - 2 = 7",
+      "steps": [
+        "3x - 2 = 35",
+        "3x = 37",
+        "x = 37/3"
+      ],
+      "correct_answer": "15",
+      "student_answer": "37/3",
+      "label": "fraction-one-term",
+      "first_wrong_line": 1,
+      "errors": [
+        {
+          "label": "fraction-one-term",
+          "line": 1
+        }
+      ]
+    },
+    {
+      "id": "d22",
+      "split": "dev",
+      "problem": "-3x + 4 = 19",
+      "steps": [
+        "-3x = 19 - 4",
+        "-3x = 15",
+        "x = 5"
+      ],
+      "correct_answer": "-5",
+      "student_answer": "5",
+      "label": "neg-coef-sign",
+      "first_wrong_line": 3,
+      "errors": [
+        {
+          "label": "neg-coef-sign",
+          "line": 3
+        }
+      ]
+    },
+    {
+      "id": "d23",
+      "split": "dev",
+      "problem": "9 - 4x = 1",
+      "steps": [
+        "-4x = 1 - 9",
+        "-4x = -8",
+        "x = -2"
+      ],
+      "correct_answer": "2",
+      "student_answer": "-2",
+      "label": "neg-coef-sign",
+      "first_wrong_line": 3,
+      "errors": [
+        {
+          "label": "neg-coef-sign",
+          "line": 3
+        }
+      ]
+    },
+    {
+      "id": "d24",
+      "split": "dev",
+      "problem": "4 - 6x = 2x + 20",
+      "steps": [
+        "-6x - 2x = 20 - 4",
+        "-8x = 16",
+        "x = 2"
+      ],
+      "correct_answer": "-2",
+      "student_answer": "2",
+      "label": "neg-coef-sign",
+      "first_wrong_line": 3,
+      "errors": [
+        {
+          "label": "neg-coef-sign",
+          "line": 3
+        }
+      ]
+    },
+    {
+      "id": "d25",
+      "split": "dev",
+      "problem": "5x - 8 = 2x + 13",
+      "steps": [
+        "5x - 2x = 13 + 8",
+        "3x = 20",
+        "x = 20/3"
+      ],
+      "correct_answer": "7",
+      "student_answer": "20/3",
+      "label": "arithmetic-slip",
+      "first_wrong_line": 2,
+      "errors": [
+        {
+          "label": "arithmetic-slip",
+          "line": 2
+        }
+      ]
+    },
+    {
+      "id": "d26",
+      "split": "dev",
+      "problem": "4(x + 2) = 3x + 17",
+      "steps": [
+        "4x + 8 = 3x + 17",
+        "4x - 3x = 17 - 8",
+        "x = 11"
+      ],
+      "correct_answer": "9",
+      "student_answer": "11",
+      "label": "arithmetic-slip",
+      "first_wrong_line": 3,
+      "errors": [
+        {
+          "label": "arithmetic-slip",
+          "line": 3
+        }
+      ]
+    },
+    {
+      "id": "d27",
+      "split": "dev",
+      "problem": "2x - 5 = 9 - 5x",
+      "steps": [
+        "2x + 5x = 9 + 5",
+        "7x = 15",
+        "x = 15/7"
+      ],
+      "correct_answer": "2",
+      "student_answer": "15/7",
+      "label": "arithmetic-slip",
+      "first_wrong_line": 2,
+      "errors": [
+        {
+          "label": "arithmetic-slip",
+          "line": 2
+        }
+      ]
+    },
+    {
+      "id": "d28",
+      "split": "dev",
+      "problem": "4(x - 3) = 2x + 6",
+      "steps": [
+        "4x - 3 = 2x + 6",
+        "4x - 2x = 6 - 3",
+        "2x = 3",
+        "x = 3/2"
+      ],
+      "correct_answer": "9",
+      "student_answer": "3/2",
+      "label": "distribute-first",
+      "first_wrong_line": 1,
+      "errors": [
+        {
+          "label": "distribute-first",
+          "line": 1
+        },
+        {
+          "label": "transpose-sign",
+          "line": 2
+        }
+      ]
+    },
+    {
+      "id": "d29",
+      "split": "dev",
+      "problem": "2 + 3x = 7x - 14",
+      "steps": [
+        "5x = 7x - 14",
+        "5x - 7x = -14",
+        "-2x = -14",
+        "x = -7"
+      ],
+      "correct_answer": "4",
+      "student_answer": "-7",
+      "label": "combine-unlike",
+      "first_wrong_line": 1,
+      "errors": [
+        {
+          "label": "combine-unlike",
+          "line": 1
+        },
+        {
+          "label": "neg-coef-sign",
+          "line": 4
+        }
+      ]
+    },
+    {
+      "id": "d30",
+      "split": "dev",
+      "problem": "(2x)/3 + 1 = 7",
+      "steps": [
+        "2x + 1 = 21",
+        "2x = 21 - 1",
+        "2x = 19",
+        "x = 19/2"
+      ],
+      "correct_answer": "9",
+      "student_answer": "19/2",
+      "label": "fraction-one-term",
+      "first_wrong_line": 1,
+      "errors": [
+        {
+          "label": "fraction-one-term",
+          "line": 1
+        },
+        {
+          "label": "arithmetic-slip",
+          "line": 3
+        }
+      ]
+    },
+    {
+      "id": "h01",
+      "split": "heldout",
+      "problem": "3x + 10 = 7x - 6",
+      "steps": [
+        "3x + 7x + 10 = -6",
+        "10x + 10 = -6",
+        "10x = -16",
+        "x = -8/5"
+      ],
+      "correct_answer": "4",
+      "student_answer": "-8/5",
+      "label": "transpose-sign",
+      "first_wrong_line": 1,
+      "errors": [
+        {
+          "label": "transpose-sign",
+          "line": 1
+        }
+      ]
+    },
+    {
+      "id": "h02",
+      "split": "heldout",
+      "problem": "3(x + 2) = 21",
+      "steps": [
+        "x + 2 = 21",
+        "x = 21 - 2",
+        "x = 19"
+      ],
+      "correct_answer": "5",
+      "student_answer": "19",
+      "label": "one-side-only",
+      "first_wrong_line": 1,
+      "errors": [
+        {
+          "label": "one-side-only",
+          "line": 1
+        }
+      ]
+    },
+    {
+      "id": "h03",
+      "split": "heldout",
+      "problem": "5(2x - 1) - 3x = 16",
+      "steps": [
+        "10x - 1 - 3x = 16",
+        "7x - 1 = 16",
+        "7x = 17",
+        "x = 17/7"
+      ],
+      "correct_answer": "3",
+      "student_answer": "17/7",
+      "label": "distribute-first",
+      "first_wrong_line": 1,
+      "errors": [
+        {
+          "label": "distribute-first",
+          "line": 1
+        }
+      ]
+    },
+    {
+      "id": "h04",
+      "split": "heldout",
+      "problem": "3x - (x - 5) = 17",
+      "steps": [
+        "3x - x - 5 = 17",
+        "2x - 5 = 17",
+        "2x = 22",
+        "x = 11"
+      ],
+      "correct_answer": "6",
+      "student_answer": "11",
+      "label": "minus-bracket",
+      "first_wrong_line": 1,
+      "errors": [
+        {
+          "label": "minus-bracket",
+          "line": 1
+        }
+      ]
+    },
+    {
+      "id": "h05",
+      "split": "heldout",
+      "problem": "5x + 2 + 3x = 26",
+      "steps": [
+        "5x + 5x = 26",
+        "10x = 26",
+        "x = 13/5"
+      ],
+      "correct_answer": "3",
+      "student_answer": "13/5",
+      "label": "combine-unlike",
+      "first_wrong_line": 1,
+      "errors": [
+        {
+          "label": "combine-unlike",
+          "line": 1
+        }
+      ]
+    },
+    {
+      "id": "h06",
+      "split": "heldout",
+      "problem": "9x + 6 = 3x + 24",
+      "steps": [
+        "3x + 2 = x + 24",
+        "3x - x = 24 - 2",
+        "2x = 22",
+        "x = 11"
+      ],
+      "correct_answer": "3",
+      "student_answer": "11",
+      "label": "divide-some-terms",
+      "first_wrong_line": 1,
+      "errors": [
+        {
+          "label": "divide-some-terms",
+          "line": 1
+        }
+      ]
+    },
+    {
+      "id": "h07",
+      "split": "heldout",
+      "problem": "x/3 + 1 = x/6 + 4",
+      "steps": [
+        "2x + 1 = x + 4",
+        "2x - x = 4 - 1",
+        "x = 3"
+      ],
+      "correct_answer": "18",
+      "student_answer": "3",
+      "label": "fraction-one-term",
+      "first_wrong_line": 1,
+      "errors": [
+        {
+          "label": "fraction-one-term",
+          "line": 1
+        }
+      ]
+    },
+    {
+      "id": "h08",
+      "split": "heldout",
+      "problem": "10 - 3x = 1",
+      "steps": [
+        "-3x = 1 - 10",
+        "-3x = -9",
+        "x = -3"
+      ],
+      "correct_answer": "3",
+      "student_answer": "-3",
+      "label": "neg-coef-sign",
+      "first_wrong_line": 3,
+      "errors": [
+        {
+          "label": "neg-coef-sign",
+          "line": 3
+        }
+      ]
+    },
+    {
+      "id": "h09",
+      "split": "heldout",
+      "problem": "7x - 12 = 3x + 20",
+      "steps": [
+        "7x - 3x = 20 + 12",
+        "4x = 30",
+        "x = 15/2"
+      ],
+      "correct_answer": "8",
+      "student_answer": "15/2",
+      "label": "arithmetic-slip",
+      "first_wrong_line": 2,
+      "errors": [
+        {
+          "label": "arithmetic-slip",
+          "line": 2
+        }
+      ]
+    },
+    {
+      "id": "h10",
+      "split": "heldout",
+      "problem": "2(x + 5) = 3x - 4",
+      "steps": [
+        "2x + 5 = 3x - 4",
+        "2x - 3x = -4 + 5",
+        "-x = 1",
+        "x = -1"
+      ],
+      "correct_answer": "14",
+      "student_answer": "-1",
+      "label": "distribute-first",
+      "first_wrong_line": 1,
+      "errors": [
+        {
+          "label": "distribute-first",
+          "line": 1
+        },
+        {
+          "label": "transpose-sign",
+          "line": 2
+        }
+      ]
+    },
+    {
+      "id": "c01",
+      "split": "correct",
+      "problem": "5x + 9 = 2x + 21",
+      "steps": [
+        "5x - 2x + 9 = 21",
+        "3x = 21 - 9",
+        "3x = 12",
+        "x = 4"
+      ],
+      "correct_answer": "4",
+      "student_answer": "4",
+      "label": "correct",
+      "first_wrong_line": null,
+      "errors": []
+    },
+    {
+      "id": "c02",
+      "split": "correct",
+      "problem": "4(x - 1) = 6x - 10",
+      "steps": [
+        "4x - 4 = 6x - 10",
+        "4x - 6x = -10 + 4",
+        "-2x = -6",
+        "x = 3"
+      ],
+      "correct_answer": "3",
+      "student_answer": "3",
+      "label": "correct",
+      "first_wrong_line": null,
+      "errors": []
+    },
+    {
+      "id": "c03",
+      "split": "correct",
+      "problem": "7 - (x - 2) = 2x - 3",
+      "steps": [
+        "7 - x + 2 = 2x - 3",
+        "9 - x = 2x - 3",
+        "12 = 3x",
+        "x = 4"
+      ],
+      "correct_answer": "4",
+      "student_answer": "4",
+      "label": "correct",
+      "first_wrong_line": null,
+      "errors": []
+    },
+    {
+      "id": "c04",
+      "split": "correct",
+      "problem": "x/3 + 2 = x/6 + 5",
+      "steps": [
+        "2x + 12 = x + 30",
+        "2x - x = 30 - 12",
+        "x = 18"
+      ],
+      "correct_answer": "18",
+      "student_answer": "18",
+      "label": "correct",
+      "first_wrong_line": null,
+      "errors": []
+    },
+    {
+      "id": "c05",
+      "split": "correct",
+      "problem": "-4x + 6 = 14",
+      "steps": [
+        "-4x = 14 - 6",
+        "-4x = 8",
+        "x = -2"
+      ],
+      "correct_answer": "-2",
+      "student_answer": "-2",
+      "label": "correct",
+      "first_wrong_line": null,
+      "errors": []
+    },
+    {
+      "id": "c06",
+      "split": "correct",
+      "problem": "8x - 12 = 20",
+      "steps": [
+        "8x = 20 + 12",
+        "8x = 32",
+        "x = 4"
+      ],
+      "correct_answer": "4",
+      "student_answer": "4",
+      "label": "correct",
+      "first_wrong_line": null,
+      "errors": []
+    },
+    {
+      "id": "c07",
+      "split": "correct",
+      "problem": "3(2x - 1) + 4x = 27",
+      "steps": [
+        "6x - 3 + 4x = 27",
+        "10x - 3 = 27",
+        "10x = 30",
+        "x = 3"
+      ],
+      "correct_answer": "3",
+      "student_answer": "3",
+      "label": "correct",
+      "first_wrong_line": null,
+      "errors": []
+    },
+    {
+      "id": "c08",
+      "split": "correct",
+      "problem": "(3x)/4 - 1 = 8",
+      "steps": [
+        "3x - 4 = 32",
+        "3x = 36",
+        "x = 12"
+      ],
+      "correct_answer": "12",
+      "student_answer": "12",
+      "label": "correct",
+      "first_wrong_line": null,
+      "errors": []
+    },
+    {
+      "id": "c09",
+      "split": "correct",
+      "problem": "12 - 3x = x + 4",
+      "steps": [
+        "12 - 4 = x + 3x",
+        "8 = 4x",
+        "x = 2"
+      ],
+      "correct_answer": "2",
+      "student_answer": "2",
+      "label": "correct",
+      "first_wrong_line": null,
+      "errors": []
+    },
+    {
+      "id": "c10",
+      "split": "correct",
+      "problem": "5x - 2(x - 3) = 21",
+      "steps": [
+        "5x - 2x + 6 = 21",
+        "3x + 6 = 21",
+        "3x = 15",
+        "x = 5"
+      ],
+      "correct_answer": "5",
+      "student_answer": "5",
+      "label": "correct",
+      "first_wrong_line": null,
+      "errors": []
+    }
+  ]
+}

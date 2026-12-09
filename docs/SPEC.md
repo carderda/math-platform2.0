@@ -1,0 +1,108 @@
+# P1 misconception finder: spec v1
+
+Status: draft for Carson's approval. Engine (M1) is built; everything below the engine is not.
+
+## 1. What it is
+
+A student writes a worked solution to a linear equation line by line. The app finds the first wrong line with a deterministic checker, names the misconception (LLM, M2), asks one guided question, fixes the line, and sets a fresh problem. The teacher sees all of it live.
+
+Scope: one-variable linear equations, 3 to 5 line solutions, 8 misconceptions plus arithmetic slip (taxonomy `linear-misconceptions-0`).
+
+## 2. Student flow
+
+1. **Work.** Lines are written with no marking. The app checks every line silently; the student sees nothing.
+2. **Submit.** The whole working is shown with a colour per line, never colour alone (mark beside each):
+   - green: correct given the problem
+   - red: the first wrong line, with only the wrong term highlighted, labelled "Mistake"
+   - yellow: wrong against the problem but correct given the student's own previous line (follow-through)
+3. **Guided question.** One multiple-choice question about the red term, from a template per misconception. No skip, no "tell me".
+4. **Auto-fix.** On the chosen answer the wrong term fades out and the corrected term fades in. Lines below are erased. The student continues from the next line.
+5. **Re-submit.** If correct, a new problem (the generator picks one where repeating the misconception gives a different answer). Otherwise back to 2.
+
+The previous attempt is kept (attempt 1, attempt 2) so the teacher can see it.
+
+## 3. Handwriting and typed
+
+- A line is stored as `text` plus optional `ink`. The checker reads only `text`. Display shows `ink` if present, else typed math. Colours are identical in both.
+- Demo: handwriting is **simulated**. The 30 dev items replay stored ink; there is no OCR and the README says so. The 10 held-out items are typed.
+- Ink comes from a **glyph library**: Carson handwrites about 20 symbols (0 to 9, x, + − × ÷ = ( ) / .) several times each, in 2 to 3 hands. Lines are assembled with small jitter in baseline, size and spacing. A capture page records strokes to `glyphs.json`.
+
+## 4. Teacher views (all MVP)
+
+- **3A Where students are:** rows by line number, name pills with time on the line. Long time is highlighted.
+- **3B Mistakes:** per problem, one column per distinct wrong working: previous line (green), wrong line (term in red), diagnosis, students. Outlined box per group. A repeat flag on students who keep making the same mistake.
+- **3C Needs attention:** students ordered by time on the slip, each with previous line and current line shown together.
+- **S3 Student panel:** the student's work up to the first mistake, the diagnosis, and Push question.
+- **Push question:** from 3A, 3B, 3C or S3, to one student or to everyone in a mistake group. It appears on the student's screen as step 3 above, even mid-working. The teacher sees the answer live.
+- Sync for the demo: BroadcastChannel between tabs. A real server is out of scope.
+
+## 5. Decisions so far
+
+- Deterministic checker finds the first wrong line; the LLM only names the misconception.
+- Engine is a reusable package; the classifier and eval take a `Domain` interface. A second domain is M6, after M5.
+- Guided questions come from templates, one per misconception. Needs Carson's confirmation.
+- Next problems come from the M1 generator for the MVP. LLM variety later. Needs Carson's confirmation.
+- Student gets no feedback before submit.
+
+## 6. MVP and later
+
+MVP: section 2 in full, section 3 (simulated), section 4 in full, eval harness, README, live link, 60 to 90 s demo.
+Later: LLM-written problem variety, groups, second domain, real stylus capture and OCR.
+
+## 7. Milestones
+
+- M1 engine: done (checker, simulator, generator; needs the "which term differs" addition for term highlighting).
+- M2 classifier and eval harness (Domain interface).
+- M3 student view, auto-fix, problem picker, glyph capture and ink composer.
+- M4 teacher views, push question, sync.
+- M5 README, CI, demo, live link with rate limit and daily spend cap.
+- M6 optional second domain.
+
+## 8. Evaluation
+
+Top-1 label accuracy on the 10 held-out items with a Wilson 95% interval (n = 10 is wide). False-alarm rate on the 10 correct items. Confusion matrix. The 360 simulated items measure the pipeline only; the labeler of the held-out set was an LLM.
+
+## 9. Open
+
+- Final names for the colour labels, the exact guided-question wording for all 8, the teacher-side wording of diagnoses.
+- Whether the live link allows real LLM calls or replays recorded classifications.
+
+## 10. Spec items (source of truth for the progress board)
+
+Every row has a stable ID. Tests cite it in a `describe`/`it` title as `[ID]`; code in progress cites it in a `// @spec ID` comment. `npm run spec:status` reads this table and regenerates `docs/spec-board.html` and `docs/spec-status.json`. Do not edit those two files by hand. Add a row here before building something new.
+
+| ID | Milestone | Item |
+|---|---|---|
+| E-PARSE | M1 | Parser reads implicit multiplication, brackets, fractions, unary minus |
+| E-SOLVE | M1 | Exact rational solver |
+| E-CHECK | M1 | Checker finds the first wrong line, follows through, never marks unreadable as wrong |
+| E-TAXON | M1 | Taxonomy `linear-misconceptions-0` (8 misconceptions plus labels) |
+| E-SIM | M1 | Buggy-procedure simulator with verified items per label |
+| E-GEN | M1 | Problem generator and correct-solution generator |
+| E-TERM | M1 | "Which term differs" for term-level red highlighting |
+| C-PROMPT | M2 | LLM classifier prompt, pinned model, temp 0, structured JSON |
+| C-DOMAIN | M2 | `Domain` interface (taxonomy, checker, simulator) |
+| C-EVAL | M2 | Eval harness: top-1 accuracy on the 10 held-out items |
+| C-CI95 | M2 | Wilson 95% interval reported |
+| C-FALSEALARM | M2 | False-alarm rate on the 10 correct items |
+| C-CONFUSION | M2 | Confusion matrix |
+| S-INK | M3 | Ink composer from Carson's glyph library |
+| S-WORK | M3 | Student writes lines with no marking; silent check |
+| S-SUBMIT | M3 | Submit shows per-line colour plus mark |
+| S-COLOURS | M3 | Green / red (first wrong term only) / yellow (follow-through) |
+| S-GUIDED | M3 | One guided multiple-choice question per misconception, from templates, no skip |
+| S-AUTOFIX | M3 | Wrong term fades out, corrected term fades in, later lines erased |
+| S-NEXT | M3 | Re-submit leads to a generator problem where the misconception gives a different answer |
+| S-ATTEMPTS | M3 | Previous attempts kept |
+| S-TYPED | M3 | Typed display for the held-out items |
+| T-STUCK | M4 | 3A where students are, with time on line |
+| T-MISTAKES | M4 | 3B mistakes grouped, only the wrong term highlighted, repeat flag |
+| T-ATTN | M4 | 3C needs attention with previous and current line |
+| T-PANEL | M4 | S3 student panel with diagnosis |
+| T-PUSH | M4 | Push question to one student or a mistake group, answer seen live |
+| T-SYNC | M4 | BroadcastChannel sync between student and teacher tabs |
+| R-README | M5 | README with architecture and the "simulated handwriting, no OCR" note |
+| R-CI | M5 | CI runs tests, typecheck and the spec check |
+| R-DEMO | M5 | 60 to 90 s demo |
+| R-LIVE | M5 | Live link with rate limit and daily spend cap |
+| X-DOMAIN2 | M6 | Optional second domain on the same engine |
