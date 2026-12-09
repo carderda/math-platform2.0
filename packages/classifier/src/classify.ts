@@ -8,18 +8,24 @@ import type { ClassifyRequest } from "./prompt";
 
 /** Pinned. Changing it means re-recording (`npm run eval:record -- --rerecord`). */
 export const MODEL = "claude-haiku-5-5";
-/** Haiku 5.5 thinks adaptively; "low" keeps a 9-way label pick fast and cheap. */
-export const EFFORT = "low" as const;
+/**
+ * Haiku 5.5 thinks adaptively and effort is the only lever. Measured on the benchmark (9 Dec 2026): it thought on
+ * 6/40 items at "low", 25/40 at "medium", 37/40 at "high"; every wrong label came from a call that did not think.
+ * "high" costs ~25% more than "low" (~$0.21 per 1k calls). The report tracks the thinking rate.
+ */
+export const EFFORT = "high" as const;
 
 export interface Classification {
   readonly label: string;
   readonly reason: string;
+  /** The model produced a thinking block before answering. */
+  readonly thought?: boolean;
 }
 export type Classifier = (req: ClassifyRequest) => Promise<Classification>;
 
 /** Stable key for a request: the same prompt to the same model always maps to the same recording. */
-export const requestKey = (req: ClassifyRequest, model = MODEL): string =>
-  createHash("sha256").update(JSON.stringify({ model, system: req.system, user: req.user, labels: req.labels })).digest("hex").slice(0, 16);
+export const requestKey = (req: ClassifyRequest, model = MODEL, effort: string = EFFORT): string =>
+  createHash("sha256").update(JSON.stringify({ model, effort, system: req.system, user: req.user, labels: req.labels })).digest("hex").slice(0, 16);
 
 /** The subset of the SDK client the live classifier uses (so tests can pass a stub). */
 export interface MessagesClient {
@@ -37,7 +43,7 @@ export function liveClassifier(client: MessagesClient = new Anthropic()): Classi
     });
     const res = await client.messages.parse({
       model: MODEL,
-      max_tokens: 2048, // room for adaptive thinking before the short JSON answer
+      max_tokens: 4096, // room for adaptive thinking before the short JSON answer
       system: req.system,
       messages: [{ role: "user", content: req.user }],
       output_config: { effort: EFFORT, format: zodOutputFormat(schema) },
@@ -46,7 +52,7 @@ export function liveClassifier(client: MessagesClient = new Anthropic()): Classi
     if (res.stop_reason === "max_tokens") throw new ClassifierError("hit max_tokens before answering");
     const out = res.parsed_output;
     if (!out) throw new ClassifierError("no parsed output");
-    return { label: out.label, reason: out.reason };
+    return { label: out.label, reason: out.reason, thought: res.content.some((c) => c.type === "thinking") };
   };
 }
 
@@ -69,7 +75,7 @@ export function replayClassifier(rec: Recording): Classifier {
   return async (req) => {
     const hit = rec.entries[requestKey(req)];
     if (!hit) throw new ClassifierError(`no recording for this prompt (key ${requestKey(req)}): run npm run eval:record`);
-    return { label: hit.label, reason: hit.reason };
+    return { label: hit.label, reason: hit.reason, thought: hit.thought };
   };
 }
 
@@ -78,7 +84,7 @@ export function recordingClassifier(rec: Recording, live: Classifier, rerecord =
   return async (req) => {
     const key = requestKey(req);
     const hit = rec.entries[key];
-    if (hit && !rerecord) return { label: hit.label, reason: hit.reason };
+    if (hit && !rerecord) return { label: hit.label, reason: hit.reason, thought: hit.thought };
     const out = await live(req);
     rec.entries[key] = { tag: req.tag ?? "", ...out };
     return out;

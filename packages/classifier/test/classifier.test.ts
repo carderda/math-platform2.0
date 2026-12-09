@@ -78,6 +78,7 @@ describe("classifier prompt and call [C-PROMPT]", () => {
     expect(requestKey({ ...a, tag: "other" })).toBe(requestKey(a));
     expect(requestKey(a, "another-model")).not.toBe(requestKey(a));
     expect(requestKey({ ...a, user: `${a.user}!` })).not.toBe(requestKey(a));
+    expect(requestKey(a, MODEL, "low")).not.toBe(requestKey(a));
   });
 
   it("calls the pinned model with structured output and no sampling parameters", async () => {
@@ -86,15 +87,21 @@ describe("classifier prompt and call [C-PROMPT]", () => {
       messages: {
         parse: async (params: Record<string, unknown>) => {
           sent = params;
-          return { stop_reason: "end_turn", parsed_output: { label: "transpose-sign", reason: "Line 1 keeps +7." } };
+          return {
+            stop_reason: "end_turn",
+            content: [{ type: "thinking", thinking: "" }, { type: "text", text: "{}" }],
+            parsed_output: { label: "transpose-sign", reason: "Line 1 keeps +7." },
+          };
         },
       },
     } as unknown as MessagesClient;
     const w = byId("d01");
     const out = await liveClassifier(stub)(buildRequest(linearDomain, w, "pipeline", linearDomain.check(w)));
     expect(out.label).toBe("transpose-sign");
+    expect(out.thought).toBe(true);
     expect(sent.model).toBe("claude-haiku-5-5");
     expect(MODEL).toBe("claude-haiku-5-5");
+    expect(EFFORT).toBe("high"); // Haiku skips thinking at lower effort; every measured wrong label came from a call that did not think
     expect((sent.output_config as { effort: string; format: unknown }).effort).toBe(EFFORT);
     expect((sent.output_config as { format: unknown }).format).toBeTruthy();
     for (const k of ["temperature", "top_p", "top_k", "thinking"]) expect(sent).not.toHaveProperty(k);
@@ -102,7 +109,7 @@ describe("classifier prompt and call [C-PROMPT]", () => {
 
   it("surfaces a refusal or a truncated answer as an error, never a guessed label", async () => {
     const stubWith = (stop_reason: string) =>
-      ({ messages: { parse: async () => ({ stop_reason, stop_details: null, parsed_output: null }) } }) as unknown as MessagesClient;
+      ({ messages: { parse: async () => ({ stop_reason, stop_details: null, content: [], parsed_output: null }) } }) as unknown as MessagesClient;
     const req = buildRequest(linearDomain, bench.correct[0]!, "alone");
     await expect(liveClassifier(stubWith("refusal"))(req)).rejects.toBeInstanceOf(ClassifierError);
     await expect(liveClassifier(stubWith("max_tokens"))(req)).rejects.toBeInstanceOf(ClassifierError);

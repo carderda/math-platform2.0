@@ -8,7 +8,7 @@
  */
 import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { MODEL, type Classifier, liveClassifier, loadBenchmark, loadRecording, recordingClassifier, replayClassifier, reportMarkdown, runEval, saveRecording } from "../src";
+import { MODEL, type Classifier, requestKey, liveClassifier, loadBenchmark, loadRecording, recordingClassifier, replayClassifier, reportMarkdown, runEval, saveRecording } from "../src";
 import { linearDomain } from "../src/linear";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
@@ -22,12 +22,19 @@ const bench = loadBenchmark(`${root}data/benchmark/benchmark.json`);
 if (bench.taxonomyVersion !== linearDomain.taxonomyVersion) throw new Error("benchmark and domain taxonomy versions differ");
 
 const rec = loadRecording(recPath);
-const classify: Classifier = record ? recordingClassifier(rec, liveClassifier(), rerecord) : replayClassifier(rec);
+const inner: Classifier = record ? recordingClassifier(rec, liveClassifier(), rerecord) : replayClassifier(rec);
+const used = new Set<string>();
+const classify: Classifier = (req) => {
+  used.add(requestKey(req));
+  return inner(req);
+};
 
 const wrong = Object.fromEntries(sets.map((s) => [s, s === "dev" ? bench.dev : s === "heldout" ? bench.heldout : []]));
 try {
   const report = await runEval(linearDomain, { wrong, correct: bench.correct }, classify, MODEL);
   const full = sets.includes("dev") && sets.includes("heldout");
+  // A full run uses every prompt the eval needs; anything else in the recording is stale (old prompt, model or effort).
+  if (record && full) for (const k of Object.keys(rec.entries)) if (!used.has(k)) delete rec.entries[k];
   const stem = full ? "report" : `report-${sets.join("-")}`;
   writeFileSync(`${root}data/eval/${stem}.json`, `${JSON.stringify(report, null, 2)}\n`);
   writeFileSync(`${root}data/eval/${stem}.md`, reportMarkdown(report));

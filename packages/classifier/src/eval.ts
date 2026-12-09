@@ -54,6 +54,8 @@ export interface ItemResult {
   /** "checker" when the checker found no wrong line, so the classifier was never asked. */
   source: "classifier" | "checker";
   reason: string;
+  /** The classifier thought before answering (absent when the checker answered). */
+  thought?: boolean;
 }
 
 export interface SetResult {
@@ -82,7 +84,7 @@ async function pipeline(domain: Domain, w: LabeledWorking, classify: Classifier)
   const facts = domain.check(w);
   if (facts.firstWrongLine === null) return { id: w.id, truth: w.label, predicted: CORRECT, source: "checker", reason: "checker found no wrong line" };
   const out = await classify(buildRequest(domain, w, "pipeline", facts));
-  return { id: w.id, truth: w.label, predicted: out.label, source: "classifier", reason: out.reason };
+  return { id: w.id, truth: w.label, predicted: out.label, source: "classifier", reason: out.reason, thought: out.thought };
 }
 
 async function scoreSet(domain: Domain, items: readonly LabeledWorking[], classify: Classifier): Promise<SetResult> {
@@ -111,7 +113,7 @@ export async function runEval(domain: Domain, input: EvalInput, classify: Classi
   for (const w of input.correct) {
     viaPipeline.push(await pipeline(domain, w, classify));
     const out = await classify(buildRequest(domain, w, "alone"));
-    alone.push({ id: w.id, truth: w.label, predicted: out.label, source: "classifier", reason: out.reason });
+    alone.push({ id: w.id, truth: w.label, predicted: out.label, source: "classifier", reason: out.reason, thought: out.thought });
   }
   const flagged = (rs: ItemResult[]) => rs.filter((r) => r.predicted !== CORRECT).length;
   return {
@@ -129,6 +131,15 @@ export async function runEval(domain: Domain, input: EvalInput, classify: Classi
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 const fmt = (r: Rate) => `${r.k}/${r.n} = ${pct(r.rate)} (95% CI ${pct(r.ci95.lo)}–${pct(r.ci95.hi)})`;
 
+function thinkingLine(r: EvalReport): string {
+  const calls = [...Object.values(r.sets).flatMap((s) => s.items), ...r.falseAlarm.pipeline.items, ...r.falseAlarm.classifierAlone.items].filter(
+    (i) => i.source === "classifier",
+  );
+  const thought = calls.filter((i) => i.thought).length;
+  const wrongUnthought = Object.values(r.sets).flatMap((s) => s.items).filter((i) => i.source === "classifier" && !i.thought && i.predicted !== i.truth).length;
+  return `${thought}/${calls.length} calls (wrong answers without thinking: ${wrongUnthought})`;
+}
+
 /** Markdown summary of a report (written to data/eval/report.md). */
 export function reportMarkdown(r: EvalReport): string {
   const out: string[] = [
@@ -144,6 +155,8 @@ export function reportMarkdown(r: EvalReport): string {
     "|---|---|",
     `| Pipeline (checker gates the classifier) | ${fmt(r.falseAlarm.pipeline)} |`,
     `| Classifier alone (no checker facts) | ${fmt(r.falseAlarm.classifierAlone)} |`,
+    "",
+    `Thinking: the classifier thought before answering on ${thinkingLine(r)}.`,
   ];
   for (const [name, s] of Object.entries(r.sets)) {
     const used = s.confusion.labels.filter((_, i) => s.confusion.counts[i]!.some((c) => c) || s.confusion.counts.some((row) => row[i]));

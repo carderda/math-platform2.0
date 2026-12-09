@@ -5,12 +5,14 @@ Domain `linear-equations`, taxonomy `linear-misconceptions-0`, model `claude-hai
 | Set | Top-1 accuracy (Wilson 95% CI) |
 |---|---|
 | dev | 30/30 = 100% (95% CI 89%–100%) |
-| heldout | 9/10 = 90% (95% CI 60%–98%) |
+| heldout | 10/10 = 100% (95% CI 72%–100%) |
 
 | False alarms on correct work | Rate (Wilson 95% CI) |
 |---|---|
 | Pipeline (checker gates the classifier) | 0/10 = 0% (95% CI 0%–28%) |
 | Classifier alone (no checker facts) | 1/10 = 10% (95% CI 2%–40%) |
+
+Thinking: the classifier thought before answering on 47/50 calls (wrong answers without thinking: 0).
 
 ## Confusion matrix: dev (rows true, columns predicted)
 
@@ -31,7 +33,7 @@ Domain `linear-equations`, taxonomy `linear-misconceptions-0`, model `claude-hai
 | | transpose-sign | one-side-only | distribute-first | minus-bracket | combine-unlike | divide-some-terms | fraction-one-term | neg-coef-sign | arithmetic-slip |
 |---|---|---|---|---|---|---|---|---|---|
 | **transpose-sign** | 1 | · | · | · | · | · | · | · | · |
-| **one-side-only** | · | · | 1 | · | · | · | · | · | · |
+| **one-side-only** | · | 1 | · | · | · | · | · | · | · |
 | **distribute-first** | · | · | 2 | · | · | · | · | · | · |
 | **minus-bracket** | · | · | · | 1 | · | · | · | · | · |
 | **combine-unlike** | · | · | · | · | 1 | · | · | · | · |
@@ -39,7 +41,3 @@ Domain `linear-equations`, taxonomy `linear-misconceptions-0`, model `claude-hai
 | **fraction-one-term** | · | · | · | · | · | · | 1 | · | · |
 | **neg-coef-sign** | · | · | · | · | · | · | · | 1 | · |
 | **arithmetic-slip** | · | · | · | · | · | · | · | · | 1 |
-
-Misses in heldout:
-
-- h02: true `one-side-only`, predicted `distribute-first`. Line 1 drops the factor of 3 entirely, so the multiplier was applied to neither term inside the bracket; it should be 3x + 6 = 21, and the student's 3(x + 2) became x + 2 without distributing or dividing the 3 out of the 21 correctly.
