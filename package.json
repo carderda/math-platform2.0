@@ -8,9 +8,11 @@
   ],
   "scripts": {
     "test": "vitest run",
-    "typecheck": "tsc -p packages/engine/tsconfig.json --noEmit && tsc -p packages/ink/tsconfig.json --noEmit",
+    "typecheck": "tsc -p packages/engine/tsconfig.json --noEmit && tsc -p packages/ink/tsconfig.json --noEmit && tsc -p packages/classifier/tsconfig.json --noEmit",
     "spec:status": "tsx scripts/spec-status.ts",
-    "spec:check": "tsx scripts/spec-status.ts --check"
+    "spec:check": "tsx scripts/spec-status.ts --check",
+    "eval": "tsx packages/classifier/scripts/eval.ts",
+    "eval:record": "tsx packages/classifier/scripts/eval.ts --record"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
