@@ -10,6 +10,11 @@ export interface LineVerdict {
   verdict: Verdict;
   /** For "unclear": why the line could not be judged. */
   reason?: string;
+  /**
+   * Follow-through (yellow): the line is "ok" against the student's own previous line, but its solution
+   * set differs from the problem's, because it carries an earlier mistake forward.
+   */
+  followThrough: boolean;
 }
 
 export interface CheckResult {
@@ -49,14 +54,15 @@ export function checkSolution(problem: string, lines: readonly string[]): CheckR
       const sol = solveEquation(eq);
       const verdict: Verdict = sameSolution(sol, prev) ? "ok" : "wrong";
       if (verdict === "wrong" && firstWrongLine === null) firstWrongLine = line;
-      verdicts.push({ line, text, verdict });
+      const followThrough = verdict === "ok" && !sameSolution(sol, problemSolution); // @spec E-TERM
+      verdicts.push({ line, text, verdict, followThrough });
       prev = sol;
       finalAnswer = sol;
       solved = isSolvedForm(eq);
     } catch (e) {
       if (!(e instanceof ParseError || e instanceof NonLinearError || e instanceof RangeError)) throw e;
       if (firstUnclearLine === null) firstUnclearLine = line;
-      verdicts.push({ line, text, verdict: "unclear", reason: e.message });
+      verdicts.push({ line, text, verdict: "unclear", reason: e.message, followThrough: false });
       solved = false;
     }
   }

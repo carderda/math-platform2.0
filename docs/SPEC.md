@@ -40,8 +40,8 @@ The previous attempt is kept (attempt 1, attempt 2) so the teacher can see it.
 
 - Deterministic checker finds the first wrong line; the LLM only names the misconception.
 - Engine is a reusable package; the classifier and eval take a `Domain` interface. A second domain is M6, after M5.
-- Guided questions come from templates, one per misconception. Needs Carson's confirmation.
-- Next problems come from the M1 generator for the MVP. LLM variety later. Needs Carson's confirmation.
+- Guided questions come from templates, one per misconception. APPROVED by Carson (9 Dec 2026).
+- Next problems come from the M1 generator for the MVP (generator-first). LLM variety later. APPROVED by Carson (9 Dec 2026).
 - Student gets no feedback before submit.
 
 ## 6. MVP and later

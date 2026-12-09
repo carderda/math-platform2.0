@@ -2,7 +2,7 @@
   "summary": [
     {
       "milestone": "M1",
-      "done": 6,
+      "done": 7,
       "total": 7
     },
     {
@@ -103,10 +103,14 @@
       "id": "E-TERM",
       "milestone": "M1",
       "text": "\"Which term differs\" for term-level red highlighting",
-      "state": "not started",
-      "tests": 0,
+      "state": "done",
+      "tests": 13,
       "failing": 0,
-      "files": []
+      "files": [
+        "packages/engine/test/term.test.ts",
+        "packages/engine/src/check.ts",
+        "packages/engine/src/term.ts"
+      ]
     },
     {
       "id": "C-PROMPT",
