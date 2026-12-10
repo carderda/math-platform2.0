@@ -148,3 +148,14 @@ svg.coil .gloss { fill: none; stroke: var(--ground); stroke-width: 1.1; stroke-l
 .list a { font: 400 20px var(--font-math), serif; text-decoration: none; border-bottom: 1px solid var(--rule); }
 .list a:hover { border-bottom-color: var(--ink); }
 .list .tag { color: var(--muted); font-size: 11px; letter-spacing: 0.06em; }
+
+/* typing in place on the left page (test as student) */
+/* spans into the flexible mark column too, so its width never stretches the = column */
+.eqn.typing { display: block; grid-column: 1 / -1; justify-self: start; width: 360px; padding: 0 14px; }
+.line-input:focus-visible { outline: none; }
+.line-input { width: 100%; border: 0; background: transparent; font: 400 26px var(--font-math), serif; color: var(--ink); padding: 6px 0; outline: none; }
+.line-input::placeholder { color: var(--disabled); font-style: italic; font-size: 20px; }
+.eqn.typing:focus-within { border-bottom: 2px solid var(--ink); }
+.eqn.writing:not(.typing):hover { border-bottom-color: var(--accent); }
+.controls { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+.controls .note { margin: 0; }

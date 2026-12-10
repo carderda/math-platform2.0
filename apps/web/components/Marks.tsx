@@ -2,7 +2,6 @@ import type { LineMark } from "../lib/marks";
 
 const TICK = "M6 11.5 L9.5 15 L16 7.5";
 const CROSS = "M7 7 L15 15 M15 7 L7 15";
-const UP = "M11 16.5 V6 M6.5 10.5 L11 6 L15.5 10.5";
 
 function Square({ fill, path, stroke, size = 22, label }: { fill: string; path: string; stroke: string; size?: number; label: string }) {
   return (
@@ -25,7 +24,7 @@ export function Mark({ mark, solved }: { mark: LineMark; solved?: boolean }) {
           STEP
         </span>
         <span className="chip">
-          <Square fill="var(--follow)" path={UP} stroke="var(--bad)" size={18} label="result comes from the mistake above" />
+          <Square fill="var(--follow)" path={CROSS} stroke="var(--bad)" size={18} label="result is wrong because of the mistake above" />
           RESULT
         </span>
       </>

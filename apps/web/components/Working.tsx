@@ -8,6 +8,8 @@ export interface WorkRow {
   lhs: ReactNode;
   eq: ReactNode;
   rhs: ReactNode;
+  /** Typing in place: the row is a text field on the writing line instead of the three cells. */
+  input?: ReactNode;
   onClick?: () => void;
 }
 
@@ -29,6 +31,12 @@ export function Working({ problem, rows, marking, extra }: { problem: WorkRow; r
       </div>
       {rows.map((r, i) => {
         const n = i + 1;
+        if (r.input)
+          return (
+            <div className="row" key={r.key}>
+              <div className="eqn writing typing" data-line={n} data-mark="none">{r.input}</div>
+            </div>
+          );
         const mark = marking?.kind === "marked" ? marking.marks[i] : undefined;
         const cls = mark ? `eqn boxed ${mark}` : unreadable.has(n) ? "eqn unreadable" : "eqn writing";
         const last = marking?.kind === "marked" && i === rows.length - 1;

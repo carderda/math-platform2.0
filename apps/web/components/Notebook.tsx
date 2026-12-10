@@ -17,8 +17,8 @@ export function Notebook(props: { headLeft: ReactNode; headRight: ReactNode; lef
         <div className="gutter" aria-hidden="true">
           <svg className="coil" viewBox="0 0 80 530" dangerouslySetInnerHTML={{ __html: COIL_INNER }} />
         </div>
-        <section className="page" aria-label={props.rightLegend.toLowerCase()}>
-          <span className="legend">{props.rightLegend}</span>
+        <section className="page" aria-label={props.rightLegend ? props.rightLegend.toLowerCase() : "facing page"}>
+          {props.rightLegend ? <span className="legend">{props.rightLegend}</span> : null}
           {props.right}
         </section>
       </div>

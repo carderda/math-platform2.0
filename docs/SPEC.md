@@ -17,7 +17,7 @@ Scope: one-variable linear equations, 3 to 5 line solutions, 8 misconceptions pl
    - The shadow colour is the verdict, with a mark in the margin (marks line up in one column). Icons only, no words, except where noted:
      - green `#2f9e44`, green square with a white tick: correct given the problem
      - dark orange `#e8590c`, orange square with a white ✕: a mistake. That is every line that does not follow from the line before it: the first wrong line, any later independent mistake, and a right value reached by a wrong step.
-     - yellow `#f5cf4a`: follow-through, a correct step from the student's own wrong line. Each such line gets two small yellow squares with words: a green tick "STEP" and an orange up-arrow "RESULT". These are the only working-line labels; to be revisited for an icon-only signal (Carson, 10 Dec 2026).
+     - yellow `#f5cf4a`: follow-through, a correct step from the student's own wrong line. Each such line gets two small yellow squares with words: a green tick "STEP" and an orange ✕ "RESULT" (rev: was an orange up-arrow; Carson, 10 Dec 2026: an ✕ is clearer). These are the only working-line labels; to be revisited for an icon-only signal (Carson, 10 Dec 2026).
      - all lines correct: the last line gets the green tick plus the word "SOLVED", with no box around it.
    - The wrong term is **not** marked. The student finds it; that is the point (Carson, 10 Dec 2026). No red anywhere on student screens.
 3. **Guided question.** One multiple-choice question about the wrong term in the first mistake, from a template per misconception. No skip, no "tell me".
@@ -100,7 +100,7 @@ Every row has a stable ID. Tests cite it in a `describe`/`it` title as `[ID]`; c
 | S-INK | M3 | Ink composer from Carson's glyph library; every simulated student line is shown as ink with its text/LaTeX transcription (rev 1) |
 | S-WORK | M3 | Student writes lines with no marking; silent check |
 | S-SUBMIT | M3 | Submit shows per-line colour plus mark; problem line unboxed; no line numbers (rev 2) |
-| S-COLOURS | M3 | Each working line in an equal-width K3 box, `=` aligned, shadow green (correct) / orange (mistake: any line not following from the one before) / yellow (follow-through); icon-only marks, STEP/RESULT on yellow lines, SOLVED on an all-correct last line; wrong term not marked (rev 2) |
+| S-COLOURS | M3 | Each working line in an equal-width K3 box, `=` aligned, shadow green (correct) / orange (mistake: any line not following from the one before) / yellow (follow-through); icon-only marks, STEP (tick) / RESULT (✕) on yellow lines, SOLVED on an all-correct last line; wrong term not marked (rev 3) |
 | S-GUIDED | M3 | One guided multiple-choice question per misconception, from templates, no skip |
 | S-AUTOFIX | M3 | Wrong term fades out, corrected term fades in, later lines erased |
 | S-NEXT | M3 | Re-submit leads to a generator problem where the misconception gives a different answer |
