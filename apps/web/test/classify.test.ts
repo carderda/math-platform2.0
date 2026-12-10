@@ -27,6 +27,15 @@ describe("[S-LABEL] classifyWorking", () => {
     const slow: Classifier = () => new Promise(() => {});
     expect(await classifyWorking({ problem: P, lines: W }, slow, 10)).toEqual({ label: null, why: "timeout" });
   });
+  it("[R-LIVE] over the daily cap: no call is made and the tutor uses generic wording", async () => {
+    let calls = 0;
+    const counted: Classifier = async () => {
+      calls++;
+      return { label: "transpose-sign", reason: "r" };
+    };
+    expect(await classifyWorking({ problem: P, lines: W }, counted, undefined, async () => false)).toEqual({ label: null, why: "capped" });
+    expect(calls).toBe(0);
+  });
   it("[S-LABEL] correct working is not sent at all", async () => {
     const spy = vi.fn<Classifier>();
     expect(await classifyWorking({ problem: P, lines: ["2x = 12", "x = 6"] }, spy)).toEqual({ label: null, why: "no-mistake" });
