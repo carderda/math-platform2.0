@@ -1,8 +1,15 @@
+import { ClassStudent } from "../../components/ClassStudent";
 import { StudentFlow } from "../../components/StudentFlow";
 import { problemForSeed } from "../../lib/problems";
+import { makeWorksheet } from "../../lib/sim-class";
 
-export default async function StudentPage({ searchParams }: { searchParams: Promise<{ seed?: string; after?: string }> }) {
+export default async function StudentPage({ searchParams }: { searchParams: Promise<{ seed?: string; after?: string; class?: string; name?: string }> }) {
   const sp = await searchParams;
+  // ?class=8B: join the teacher's class and work through its worksheet (T-CLASS, T-SYNC).
+  if (sp.class) {
+    const classId = sp.class.slice(0, 16);
+    return <ClassStudent classId={classId} problems={makeWorksheet().problems} name={sp.name?.slice(0, 20)} />;
+  }
   const parsed = Number.parseInt(sp.seed ?? "", 10);
   const seed = Number.isFinite(parsed) ? parsed : Math.floor(Math.random() * 1_000_000);
   // key: a new seed starts a fresh flow
