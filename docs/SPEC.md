@@ -4,7 +4,7 @@ Status: draft for Carson's approval. Engine (M1) is built; everything below the 
 
 ## 1. What it is
 
-A student writes a worked solution to a linear equation line by line. The app finds the first wrong line with a deterministic checker, names the misconception (LLM, M2), asks one guided question, fixes the line, and sets a fresh problem. The teacher sees all of it live.
+A student writes a worked solution to a linear equation line by line. The app finds the first wrong line with a deterministic checker, names the misconception (LLM, M2), guides the student to find and fix the wrong term, fixes the line, and sets a fresh problem. The teacher sees all of it live.
 
 Scope: one-variable linear equations, 3 to 5 line solutions, 8 misconceptions plus arithmetic slip (taxonomy `linear-misconceptions-0`).
 
@@ -20,11 +20,15 @@ Scope: one-variable linear equations, 3 to 5 line solutions, 8 misconceptions pl
      - yellow `#f5cf4a`: follow-through, a correct step from the student's own wrong line. Each such line gets two small yellow squares with words: a green tick "STEP" and an orange ✕ "RESULT" (rev: was an orange up-arrow; Carson, 10 Dec 2026: an ✕ is clearer). These are the only working-line labels; to be revisited for an icon-only signal (Carson, 10 Dec 2026).
      - all lines correct: the last line gets the green tick plus the word "SOLVED", with no box around it.
    - The wrong term is **not** marked. The student finds it; that is the point (Carson, 10 Dec 2026). No red anywhere on student screens.
-3. **Guided question.** One multiple-choice question about the wrong term in the first mistake, from a template per misconception. No skip, no "tell me".
+3. **Guided questions (the tutor, on the right page).** Two steps about the first mistake, worded from a template per misconception (Carson, 10 Dec 2026; was one question). No skip, no "tell me".
+   - **Find it:** the student taps the term on the crossed line that went wrong. A wrong tap gets a nudge that narrows where to look; the student taps again.
+   - **Fix it:** the student picks what that term should be from 3 to 4 choices, one being the misconception's own answer. A wrong pick gets a hint from the template; the student picks again.
+   - The misconception is named by a live classifier call (M2, Haiku) made at Submit, while the student does Find it (Carson, 10 Dec 2026). If the call fails, or the label is arithmetic slip or unclear, the tutor uses generic wording.
+   - If no single term can be blamed (E-TERM returns none), Find it is skipped and the student rewrites that line.
 4. **Auto-fix.** On the chosen answer the wrong term fades out and the corrected term fades in. Lines below are erased. The student continues from the next line.
 5. **Re-submit.** If correct, a new problem (the generator picks one where repeating the misconception gives a different answer). Otherwise back to 2.
 
-The previous attempt is kept (attempt 1, attempt 2) so the teacher can see it.
+Every attempt is kept (attempt 1, attempt 2). Only the teacher sees earlier attempts, in the M4 views; the student sees only the current working (Carson, 10 Dec 2026).
 
 ## 3. Handwriting and typed
 
@@ -76,7 +80,7 @@ Top-1 label accuracy on the 10 held-out items with a Wilson 95% interval (n = 10
 ## 9. Open
 
 - Final names for the colour labels, the exact guided-question wording for all 8, the teacher-side wording of diagnoses.
-- Whether the live link allows real LLM calls or replays recorded classifications.
+- RESOLVED: the live link makes real classifier calls at Submit, under the M5 rate limit and spend cap (Carson, 10 Dec 2026).
 
 ## 10. Spec items (source of truth for the progress board)
 
@@ -101,10 +105,11 @@ Every row has a stable ID. Tests cite it in a `describe`/`it` title as `[ID]`; c
 | S-WORK | M3 | Student writes lines with no marking; silent check |
 | S-SUBMIT | M3 | Submit shows per-line colour plus mark; problem line unboxed; no line numbers (rev 2) |
 | S-COLOURS | M3 | Each working line in an equal-width K3 box, `=` aligned, shadow green (correct) / orange (mistake: any line not following from the one before) / yellow (follow-through); icon-only marks, STEP (tick) / RESULT (✕) on yellow lines, SOLVED on an all-correct last line; wrong term not marked (rev 3) |
-| S-GUIDED | M3 | One guided multiple-choice question per misconception, from templates, no skip |
+| S-GUIDED | M3 | Two-step tutor on the right page: tap the wrong term (nudge on a wrong tap), then pick its fix from 3-4 choices incl. the misconception's answer; wording per misconception from templates, generic fallback; no skip (rev 1) |
+| S-LABEL | M3 | Live classifier call (Haiku) at Submit names the misconception for the tutor; a failed call, arithmetic slip or unclear falls back to generic wording |
 | S-AUTOFIX | M3 | Wrong term fades out, corrected term fades in, later lines erased |
 | S-NEXT | M3 | Re-submit leads to a generator problem where the misconception gives a different answer |
-| S-ATTEMPTS | M3 | Previous attempts kept |
+| S-ATTEMPTS | M3 | Every attempt kept for the teacher views; the student sees only the current working (rev 1) |
 | S-TYPED | M3 | "Test as student" is typed text only, shown as typed math (rev 1: was typed display for the held-out items) |
 | T-STUCK | M4 | 3A where students are, with time on line |
 | T-MISTAKES | M4 | 3B mistakes grouped, only the wrong term highlighted, repeat flag |
