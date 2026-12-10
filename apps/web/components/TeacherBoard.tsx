@@ -1,0 +1,337 @@
+"use client";
+
+import { wrongTerm } from "@mf/engine";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { type ClassMsg, openClass } from "../lib/class-channel";
+import {
+  STUCK_MS,
+  type Slip,
+  type StudentView,
+  counts,
+  mistakeGroups,
+  needsYou,
+  questionRows,
+} from "../lib/classroom";
+import { makeRoster, makeWorksheet, simAt } from "../lib/sim-class";
+import { teacherWording } from "../lib/teacher-wording";
+import { MathLine } from "./MathPiece";
+
+/** The simulated lesson starts this far in, so the board opens mid-lesson. */
+const LESSON_OFFSET_MS = 150_000;
+/** A tab that hasn't spoken for this long has left. */
+const TAB_GONE_MS = 30_000;
+
+const mins = (ms: number): string => (ms < 60_000 ? "under 1 min" : `${Math.floor(ms / 60_000)} min`);
+const qName = (q: number) => `Q${q + 1}`;
+const listNames = (xs: string[]) => (xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
+
+/** Previous line (green) over the wrong line with its wrong term in red: never a wrong line on its own. */
+function SlipLines({ slip }: { slip: Slip }) {
+  const hl = wrongTerm(slip.prev, slip.wrong)?.term ?? null;
+  return (
+    <div className="slip-lines">
+      <span className="ln g">
+        <MathLine text={slip.prev} />
+      </span>
+      <span className="ln w">
+        <MathLine text={slip.wrong} hl={hl} />
+      </span>
+    </div>
+  );
+}
+
+/** Times in a simulated view are lesson time; the board works in wall-clock time. */
+function shift(v: StudentView, by: number): StudentView {
+  const s = (x: Slip): Slip => ({ ...x, at: x.at + by, fixedAt: x.fixedAt === null ? null : x.fixedAt + by });
+  const slips = v.slips.map(s);
+  const open = v.open ? slips[v.slips.indexOf(v.open)] ?? s(v.open) : null;
+  return { ...v, qSince: v.qSince + by, slips, open, help: v.help ? { ...v.help, at: v.help.at + by } : null };
+}
+
+/**
+ * The teacher's screen, layout 2 "progress bars" (Carson, 10 Dec 2026): where everyone is per question (T-STUCK),
+ * "Go and see" (T-ATTN), what the class is getting wrong across the worksheet (T-MISTAKES), a student panel (T-PANEL),
+ * and Help, which sends the tutor (T-PUSH). The class is the simulated students plus any /student?class= tabs (T-SYNC).
+ */
+// @spec T-PANEL
+export function TeacherBoard({ classId }: { classId: string }) {
+  const ws = useMemo(() => makeWorksheet(), []);
+  const roster = useMemo(() => makeRoster(ws), [ws]);
+  const [t0] = useState(() => Date.now());
+  const [now, setNow] = useState(t0);
+  const [helps, setHelps] = useState<Record<string, number[]>>({});
+  const [tabs, setTabs] = useState<Record<string, { v: StudentView; seen: number }>>({});
+  const [openRow, setOpenRow] = useState<number | null>(null);
+  const [panel, setPanel] = useState<string | null>(null);
+  const chan = useRef<ReturnType<typeof openClass> | null>(null);
+
+  useEffect(() => {
+    const tick = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(tick);
+  }, []);
+  useEffect(() => {
+    const c = openClass(classId, (m: ClassMsg) => {
+      if (m.kind === "state") setTabs((ts) => ({ ...ts, [m.student.id]: { v: m.student, seen: Date.now() } }));
+      if (m.kind === "bye")
+        setTabs((ts) => {
+          const { [m.id]: _gone, ...rest } = ts;
+          return rest;
+        });
+    });
+    chan.current = c;
+    c.send({ kind: "hello" });
+    return () => c.close();
+  }, [classId]);
+
+  const lessonNow = now - t0 + LESSON_OFFSET_MS;
+  const toWall = t0 - LESSON_OFFSET_MS;
+  const students: StudentView[] = useMemo(() => {
+    const sims = roster.map((p) => shift(simAt(p, ws, lessonNow, helps[p.id] ?? []), toWall));
+    const live = Object.values(tabs)
+      .filter((x) => now - x.seen < TAB_GONE_MS)
+      .map((x) => x.v);
+    return [...live, ...sims];
+  }, [roster, ws, lessonNow, helps, toWall, tabs, now]);
+
+  const help = (ids: string[]) => {
+    const at = Date.now();
+    const lessonAt = at - toWall;
+    setHelps((h) => {
+      const out = { ...h };
+      for (const id of ids) if (id.startsWith("sim-")) out[id] = [...(out[id] ?? []), lessonAt];
+      return out;
+    });
+    for (const id of ids) if (!id.startsWith("sim-")) chan.current?.send({ kind: "help", to: id, at });
+  };
+
+  const c = counts(ws.problems, students);
+  const rows = questionRows(ws.problems, students, now);
+  const attn = needsYou(students);
+  const groups = mistakeGroups(students);
+  const byId = (id: string) => students.find((s) => s.id === id);
+  const sel = panel ? byId(panel) : undefined;
+
+  const helpButton = (s: StudentView, ghost = false) =>
+    s.help && s.open && s.help.step !== "fixed" ? (
+      <span className="t-helping">Helping… {s.help.log[s.help.log.length - 1]}</span>
+    ) : (
+      <button className={`t-btn${ghost ? " ghost" : ""}`} onClick={() => help([s.id])}>
+        Help
+      </button>
+    );
+
+  return (
+    <main className="teacher">
+      <header className="t-head">
+        <h1>
+          {classId} · {ws.title}
+        </h1>
+        <div className="t-chips">
+          <span>{c.working} working</span>
+          <span>{c.finished} finished</span>
+          <span className={c.needYou ? "hot" : ""}>{c.needYou} need you</span>
+        </div>
+      </header>
+
+      <section className="t-box t-rail" aria-label="Where everyone is">
+        {rows.map((r) => {
+          const fin = Math.round(r.finished * 100);
+          const slip = Math.round(r.slipping * 100);
+          return (
+            <div key={r.q} className="t-qrow">
+              <button className="t-qhead" onClick={() => setOpenRow(openRow === r.q ? null : r.q)} aria-expanded={openRow === r.q}>
+                <b>{qName(r.q)}</b> <MathLine text={r.problem} />
+              </button>
+              <div className="t-bar" role="img" aria-label={`${fin}% finished, ${slip}% with a mistake on it`}>
+                <i className="fin" style={{ width: `${fin}%` }} />
+                <i className="slip" style={{ width: `${slip}%` }} />
+              </div>
+              <span className="t-sub">
+                {r.on.length} working on it
+                {r.stuck.length ? (
+                  <>
+                    {" · "}
+                    <b className="t-hot">
+                      {listNames(r.stuck.map((s) => s.name))} stuck {mins(now - r.stuck[0]!.open!.at)}
+                    </b>
+                  </>
+                ) : r.slipped.length ? (
+                  ` · ${listNames(r.slipped.map((s) => s.name))} ${r.slipped.length === 1 ? "has" : "have"} a mistake`
+                ) : null}
+              </span>
+              {openRow === r.q ? (
+                <div className="t-names">
+                  {r.on.length ? (
+                    r.on.map((s) => (
+                      <button key={s.id} className={`t-name${s.open ? " hot" : ""}`} onClick={() => setPanel(s.id)}>
+                        {s.name}
+                        {s.kind === "tab" ? " (tab)" : ""}
+                      </button>
+                    ))
+                  ) : (
+                    <span className="t-sub">Nobody on it right now.</span>
+                  )}
+                </div>
+              ) : null}
+            </div>
+          );
+        })}
+        <p className="t-legend">
+          bar: <b className="fin">■</b> finished this question · <b className="slip">■</b> has a mistake on it · □ not there yet · click a question for names
+        </p>
+      </section>
+
+      <section className="t-box t-attn" aria-label="Go and see">
+        <div className="t-sec">
+          <h2>Go and see</h2>
+          <p className="t-sub">Each card is one student. Help sends them the tutor.</p>
+        </div>
+        <div className="t-scroll">
+          {attn.length === 0 ? <p className="t-sub t-empty">Nobody needs you right now.</p> : null}
+          {attn.map((s) => {
+            const stuck = now - s.open!.at >= STUCK_MS;
+            return (
+              <article key={s.id} className={`t-card${stuck ? " stuck" : ""}`}>
+                <div className="t-cardtop">
+                  <button className="t-who" onClick={() => setPanel(s.id)}>
+                    <b>{s.name}</b> <span className="t-sub">{qName(s.open!.q)} · {mins(now - s.open!.at)}</span>
+                  </button>
+                  {helpButton(s, !stuck)}
+                </div>
+                <SlipLines slip={s.open!} />
+              </article>
+            );
+          })}
+        </div>
+      </section>
+
+      <section className="t-box t-mist" aria-label="What the class is getting wrong">
+        <div className="t-sec">
+          <h2>What the class is getting wrong</h2>
+          <p className="t-sub">Biggest first. Teach it once to the group.</p>
+        </div>
+        <div className="t-scroll">
+          {groups.length === 0 ? <p className="t-sub t-empty">No mistakes yet.</p> : null}
+          {groups.map((g) => {
+            const w = teacherWording(g.label);
+            const twice = g.students.filter((s) => (g.repeats[s.id] ?? 0) >= 2).map((s) => `${s.name} ${g.repeats[s.id] === 2 ? "twice" : `${g.repeats[s.id]} times`}`);
+            return (
+              <article key={g.label ?? "none"} className="t-mrow">
+                <div className="t-mname">
+                  <div className="t-big">{g.students.length}</div>
+                  <b>{w.name}</b>
+                  <div className="t-sub">
+                    {listNames(g.questions.map(qName))}
+                    {twice.length ? ` · ${twice.join(", ")}` : ""}
+                  </div>
+                </div>
+                <div className="t-mex">
+                  <SlipLines slip={g.example} />
+                </div>
+                <div className="t-mact">
+                  {g.open.length ? (
+                    <button className="t-btn" onClick={() => help(g.open.map((s) => s.id))}>
+                      {g.open.length === 1
+                        ? `Help ${g.open[0]!.name}`
+                        : g.open.length < g.students.length
+                          ? `Help the ${g.open.length} still on it`
+                          : g.open.length === 2
+                            ? "Help both"
+                            : `Help all ${g.open.length}`}
+                    </button>
+                  ) : (
+                    <span className="t-sub">All fixed ✓</span>
+                  )}
+                  <span className="t-sub">
+                    {g.students.map((s, i) => (
+                      <span key={s.id}>
+                        {i ? ", " : ""}
+                        <button className="t-link" onClick={() => setPanel(s.id)}>
+                          {s.name}
+                        </button>
+                      </span>
+                    ))}
+                  </span>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+
+      {sel ? <StudentPanel s={sel} problems={ws.problems} now={now} onClose={() => setPanel(null)} onHelp={() => help([sel.id])} /> : null}
+    </main>
+  );
+}
+
+/** S3: the student's work up to the first mistake, the diagnosis, and Help, with the tutor's progress live. */
+// @spec T-PANEL
+function StudentPanel({ s, problems, now, onClose, onHelp }: { s: StudentView; problems: string[]; now: number; onClose: () => void; onHelp: () => void }) {
+  const done = s.q >= problems.length;
+  const slip = s.open ?? [...s.slips].reverse()[0] ?? null;
+  const w = teacherWording(slip?.label);
+  const upTo = s.open ? s.lines.slice(0, s.open.line - 1) : s.lines;
+  return (
+    <aside className="t-panel" aria-label={`${s.name}'s work`}>
+      <div className="t-panelhead">
+        <h2>
+          {s.name}
+          {s.kind === "tab" ? <span className="t-sub"> · live tab</span> : null}
+        </h2>
+        <button className="t-btn ghost" onClick={onClose} aria-label="Close">
+          Close
+        </button>
+      </div>
+      <p className="t-sub">
+        {done ? "Finished the worksheet" : `${qName(s.q)} · on it ${mins(now - s.qSince)}`}
+        {s.attempts ? ` · ${s.attempts} ${s.attempts === 1 ? "attempt" : "attempts"} submitted` : ""}
+      </p>
+      {!done ? (
+        <div className="t-work">
+          {s.open?.line === 1 ? null : (
+            <span className="ln p">
+              <MathLine text={problems[s.q]!} />
+            </span>
+          )}
+          {(s.open ? upTo.slice(0, -1) : upTo).map((l, i) => (
+            <span key={i} className="ln">
+              <MathLine text={l} />
+            </span>
+          ))}
+          {s.open ? <SlipLines slip={s.open} /> : null}
+          {!s.lines.length ? <span className="t-sub">No lines yet.</span> : null}
+        </div>
+      ) : null}
+      {s.open ? (
+        <>
+          <h3>What went wrong</h3>
+          <p>
+            <b>{w.name}.</b> {w.did}
+          </p>
+          <p className="t-sub">Stuck on this line {mins(now - s.open.at)}.</p>
+          {s.help && s.help.step !== "fixed" ? null : (
+            <button className="t-btn" onClick={onHelp}>
+              Help {s.name}
+            </button>
+          )}
+        </>
+      ) : slip ? (
+        <p className="t-sub">
+          Earlier: {slip.label ? `${w.name.toLowerCase()} on ${qName(slip.q)}` : `a mistake on ${qName(slip.q)}`}, fixed.
+        </p>
+      ) : (
+        <p className="t-sub">No mistakes so far.</p>
+      )}
+      {s.help ? (
+        <>
+          <h3>In the tutor</h3>
+          <ol className="t-log">
+            {s.help.log.map((l, i) => (
+              <li key={i}>{l}</li>
+            ))}
+          </ol>
+        </>
+      ) : null}
+    </aside>
+  );
+}

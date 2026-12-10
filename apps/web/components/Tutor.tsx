@@ -36,12 +36,15 @@ export function Tutor({
   onFix,
   onRewrite,
   onStep,
+  onEvent,
 }: {
   plan: TutorPlan;
   label: string | null | undefined;
   onFix: (fixed: Fixed) => void;
   onRewrite: () => void;
   onStep: (s: TutorStep) => void;
+  /** Plain-words log of what the student does, for the teacher's live view (T-PUSH). */
+  onEvent?: (say: string) => void;
 }) {
   const [step, setStep] = useState<TutorStep>(plan.kind === "rewrite" ? "rewrite" : plan.skipFind ? "fix" : "find");
   const [tried, setTried] = useState<number[]>([]);
@@ -85,8 +88,12 @@ export function Tutor({
     const nudge = tried.length === 0 ? null : tried.length === 1 ? w.nudge1 : w.nudge2;
     const tap = (i: number) => {
       if (i === plan.target) {
+        onEvent?.("Found the wrong term");
         setStep("fix");
-      } else if (!tried.includes(i)) setTried((t) => [...t, i]);
+      } else if (!tried.includes(i)) {
+        onEvent?.("Tapped a term that was fine");
+        setTried((t) => [...t, i]);
+      }
     };
     const firstRhs = plan.terms.findIndex((t) => t.side === "rhs");
     return (
@@ -124,9 +131,11 @@ export function Tutor({
     if (picked === null || done) return;
     const c = choices[picked]!;
     if (c.right) {
+      onEvent?.("Picked the right fix");
       setDone(true);
       onFix(fixFor(plan, fixLabel));
     } else {
+      onEvent?.("Picked a wrong fix");
       setWrongPicks((ws) => [...ws, picked]);
       setPicked(null);
     }

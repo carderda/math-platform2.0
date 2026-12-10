@@ -9,6 +9,7 @@ import { splitAtEquals } from "../lib/split";
 import { type Fixed, planTutor, rewriteFrom } from "../lib/tutor";
 import { Notebook } from "./Notebook";
 import { Tutor, type TutorStep } from "./Tutor";
+import { pieceRow } from "./MathPiece";
 import { TypedMath } from "./TypedMath";
 import { type WorkRow, Working } from "./Working";
 
@@ -18,37 +19,6 @@ const FADE_OUT_MS = 550;
 const FADE_IN_MS = 1400;
 const reducedMotion = () => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
-/** One side of a line as typed maths, with [start, end) of the whole line wrapped in `cls` (for the fades). */
-function sideWithPiece(text: string, offset: number, start: number, end: number, cls: string) {
-  const a = Math.max(0, start - offset);
-  const b = Math.min(text.length, end - offset);
-  if (b <= 0 || a >= text.length || a >= b) return <TypedMath text={text} />;
-  const mid = text.slice(a, b).trim();
-  // A binary sign at the start of the piece keeps its operator spacing (TypedMath would read it as unary).
-  const binary = /^[+\-−]\s*/.exec(mid) && text.slice(0, a).trim() ? /^[+\-−]\s*/.exec(mid) : null;
-  return (
-    <>
-      <TypedMath text={text.slice(0, a)} />
-      <span className={cls}>
-        {binary ? <span className="tm-op">{binary[0].trim().replace("-", "−")}</span> : null}
-        <TypedMath text={binary ? mid.slice(binary[0].length) : mid} />
-      </span>
-      <TypedMath text={text.slice(b)} />
-    </>
-  );
-}
-
-function pieceRow(key: string, line: string, start: number, end: number, cls: string): WorkRow {
-  const eqAt = line.indexOf("=");
-  if (eqAt < 0) return { key, lhs: <TypedMath text={line} />, eq: null, rhs: null };
-  return {
-    key,
-    lhs: sideWithPiece(line.slice(0, eqAt), 0, start, end, cls),
-    eq: "=",
-    rhs: sideWithPiece(line.slice(eqAt + 1), eqAt + 1, start, end, cls),
-  };
-}
-
 /**
  * "Test as student". The left page is the working: problem + Start, then the student types straight onto the next
  * line with no marking (S-WORK); Submit marks every line (S-SUBMIT, S-COLOURS). On a mistake the right page
@@ -56,7 +26,34 @@ function pieceRow(key: string, line: string, start: number, end: number, cls: st
  * (S-AUTOFIX), and the student carries on. Typed only; no handwriting (S-TYPED).
  */
 // @spec S-WORK
-export function StudentFlow({ problem, seed }: { problem: string; seed: number }) {
+/** What a class tab tells the teacher (M4); the flow itself stays the same. */
+export interface FlowReport {
+  lines: string[];
+  attempts: Attempt[];
+  tutorOpen: boolean;
+  solved: boolean;
+}
+
+export function StudentFlow({
+  problem,
+  seed,
+  helpAt,
+  onReport,
+  onTutorEvent,
+  next,
+  title,
+}: {
+  problem: string;
+  seed: number;
+  /** T-PUSH: the teacher pressed Help at this time; the tutor opens on the first crossed line, even mid-working. */
+  helpAt?: number;
+  onReport?: (r: FlowReport) => void;
+  /** What the student does in the tutor, in plain words, for the teacher's live view. */
+  onTutorEvent?: (say: string) => void;
+  /** Replaces "New problem" (a class worksheet goes to its next question). */
+  next?: { label: string; onClick: () => void };
+  title?: string;
+}) {
   const [phase, setPhase] = useState<Phase>("start");
   const [lines, setLines] = useState<string[]>([]);
   const [draft, setDraft] = useState("");
@@ -87,6 +84,10 @@ export function StudentFlow({ problem, seed }: { problem: string; seed: number }
     () => (phase === "marked" && marking?.kind === "marked" && !marking.solved ? planTutor(problem, lines, marking.firstMistake) : null),
     [phase, marking, problem, lines],
   );
+
+  useEffect(() => {
+    onReport?.({ lines, attempts, tutorOpen: !!plan, solved: !!solved });
+  }, [lines, attempts, plan, solved, onReport]);
 
   const commit = () => {
     const t = draft.trim();
@@ -142,8 +143,18 @@ export function StudentFlow({ problem, seed }: { problem: string; seed: number }
     if (m.firstMistake !== null) ask(all, next.length);
   };
 
+  // T-PUSH: Help from the teacher opens the tutor now, as if the student had pressed Submit.
+  const submitNow = useRef(submit);
+  submitNow.current = submit;
+  const tutorUp = useRef(false);
+  tutorUp.current = !!plan;
+  useEffect(() => {
+    if (helpAt && !tutorUp.current) submitNow.current();
+  }, [helpAt]);
+
   const onFix = (fixed: Fixed) => {
     if (!plan) return;
+    onTutorEvent?.("Fixed the line, carrying on");
     const apply = () => {
       setLines([...lines.slice(0, plan.line - 1), fixed.line]);
       setMarking(null);
@@ -159,6 +170,7 @@ export function StudentFlow({ problem, seed }: { problem: string; seed: number }
   };
   const onRewrite = () => {
     if (!plan) return;
+    onTutorEvent?.("Rewriting the line");
     const kept = rewriteFrom(lines, plan);
     setLines(kept);
     setMarking(null);
@@ -235,6 +247,10 @@ export function StudentFlow({ problem, seed }: { problem: string; seed: number }
               : "Enter adds the line. Click any line to change it."}
         </p>
       </>
+    ) : solved && next ? (
+      <div className="btnrow">
+        <button className="btn primary" onClick={next.onClick}>{next.label}</button>
+      </div>
     ) : solved ? (
       <div className="btnrow">
         <Link className="btn primary" href={`/student?seed=${seed + 1}${after ? `&after=${after}` : ""}`} style={{ textDecoration: "none" }}>
@@ -255,14 +271,14 @@ export function StudentFlow({ problem, seed }: { problem: string; seed: number }
   const legend = plan ? (plan.kind === "rewrite" ? "REWRITE IT" : step === "fix" ? "FIX IT" : "FIND IT") : "";
   return (
     <Notebook
-      headLeft={<Link href="/">[ PROBLEM ]</Link>}
+      headLeft={<Link href="/">{title ?? "[ PROBLEM ]"}</Link>}
       headRight={
         phase === "work" ? `[ STEP ${editing !== null ? editing + 1 : lines.length + 1} ]` : phase === "marked" ? (solved ? "[ SOLVED ]" : plan ? "[ TUTOR ]" : "[ MARKED ]") : "[ NEW ]"
       }
       leftLegend="YOUR WORKING"
       rightLegend={legend}
       left={<Working problem={problemRow} rows={rows} marking={marking} extra={<div className="controls">{controls}</div>} />}
-      right={plan ? <Tutor key={round} plan={plan} label={label} onFix={onFix} onRewrite={onRewrite} onStep={onStep} /> : null}
+      right={plan ? <Tutor key={round} plan={plan} label={label} onFix={onFix} onRewrite={onRewrite} onStep={onStep} onEvent={onTutorEvent} /> : null}
     />
   );
 }
