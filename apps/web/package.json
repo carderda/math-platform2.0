@@ -9,6 +9,7 @@
     "start": "next start --port 3100"
   },
   "dependencies": {
+    "@mf/classifier": "*",
     "@mf/engine": "*",
     "@mf/ink": "*",
     "next": "16.4.6",

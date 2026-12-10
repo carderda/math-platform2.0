@@ -25,6 +25,8 @@ Scope: one-variable linear equations, 3 to 5 line solutions, 8 misconceptions pl
    - **Fix it:** the student picks what that term should be from 3 to 4 choices, one being the misconception's own answer. A wrong pick gets a hint from the template; the student picks again.
    - The misconception is named by a live classifier call (M2, Haiku) made at Submit, while the student does Find it (Carson, 10 Dec 2026). If the call fails, or the label is arithmetic slip or unclear, the tutor uses generic wording.
    - If no single term can be blamed (E-TERM returns none), Find it is skipped and the student rewrites that line.
+   - On a solved line "x = c" Find it is skipped (one term to tap). For combine-unlike, Fix it offers whole sides (4x + 3, 7x, 12x, 7), not one term. A wrong tap or pick greys that tile or choice out.
+   - Wording per misconception lives in `apps/web/lib/tutor-wording.ts` (teacher pass, 10 Dec 2026).
 4. **Auto-fix.** On the chosen answer the wrong term fades out and the corrected term fades in. Lines below are erased. The student continues from the next line.
 5. **Re-submit.** If correct, a new problem (the generator picks one where repeating the misconception gives a different answer). Otherwise back to 2.
 
