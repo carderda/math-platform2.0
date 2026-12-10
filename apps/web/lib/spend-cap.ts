@@ -59,7 +59,7 @@ export async function storeFromEnv(): Promise<CountStore> {
   console.info(`[spend-cap] store: ${onNetlify ? "netlify-blobs" : "memory"}`);
   if (!onNetlify) return memoryStore();
   const { getStore } = await import("@netlify/blobs");
-  const blobs = getStore({ name: "spend-cap", consistency: "strong" });
+  const blobs = getStore("spend-cap");
   return {
     get: async (d) => Number((await blobs.get(d, { type: "json" })) ?? 0),
     set: async (d, n) => void (await blobs.setJSON(d, n)),
