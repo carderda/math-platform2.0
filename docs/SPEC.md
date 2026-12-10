@@ -28,8 +28,10 @@ The previous attempt is kept (attempt 1, attempt 2) so the teacher can see it.
 
 ## 3. Handwriting and typed
 
-- A line is stored as `text` plus optional `ink`. The checker reads only `text`. Display shows `ink` if present, else typed math. Colours are identical in both.
-- Demo: handwriting is **simulated**. The 30 dev items replay stored ink; there is no OCR and the README says so. The 10 held-out items are typed.
+- Handwriting is the input layer; text is the transcription. A line is stored as `ink` plus its transcription (`text`, and `latex` derived from it). The checker reads only `text`.
+- Simulated students: **all** student data is simulated (every benchmark and generated working). Their lines are shown as handwriting (`ink`), with the transcription beside them. There is no OCR or real transcription step, and the README says so (Carson, 10 Dec 2026).
+- "Test as student" (a real person trying the app) is **typed only**: lines are typed as text and shown as typed math. No handwriting and no transcription step.
+- Colours and marks are identical for handwritten and typed lines.
 - Ink comes from a **glyph library**: Carson handwrites about 20 symbols (0 to 9, x, + − × ÷ = ( ) / .) several times each, in 2 to 3 hands. Lines are assembled with small jitter in baseline, size and spacing. A capture page records strokes to `glyphs.json`.
 
 ## 4. Teacher views (all MVP)
@@ -95,7 +97,7 @@ Every row has a stable ID. Tests cite it in a `describe`/`it` title as `[ID]`; c
 | C-CI95 | M2 | Wilson 95% interval reported |
 | C-FALSEALARM | M2 | False-alarm rate on the 10 correct items, both for the pipeline (checker gates the LLM) and for the LLM alone (rev 1) |
 | C-CONFUSION | M2 | Confusion matrix |
-| S-INK | M3 | Ink composer from Carson's glyph library |
+| S-INK | M3 | Ink composer from Carson's glyph library; every simulated student line is shown as ink with its text/LaTeX transcription (rev 1) |
 | S-WORK | M3 | Student writes lines with no marking; silent check |
 | S-SUBMIT | M3 | Submit shows per-line colour plus mark; problem line unboxed; no line numbers (rev 2) |
 | S-COLOURS | M3 | Each working line in an equal-width K3 box, `=` aligned, shadow green (correct) / orange (mistake: any line not following from the one before) / yellow (follow-through); icon-only marks, STEP/RESULT on yellow lines, SOLVED on an all-correct last line; wrong term not marked (rev 2) |
@@ -103,7 +105,7 @@ Every row has a stable ID. Tests cite it in a `describe`/`it` title as `[ID]`; c
 | S-AUTOFIX | M3 | Wrong term fades out, corrected term fades in, later lines erased |
 | S-NEXT | M3 | Re-submit leads to a generator problem where the misconception gives a different answer |
 | S-ATTEMPTS | M3 | Previous attempts kept |
-| S-TYPED | M3 | Typed display for the held-out items |
+| S-TYPED | M3 | "Test as student" is typed text only, shown as typed math (rev 1: was typed display for the held-out items) |
 | T-STUCK | M4 | 3A where students are, with time on line |
 | T-MISTAKES | M4 | 3B mistakes grouped, only the wrong term highlighted, repeat flag |
 | T-ATTN | M4 | 3C needs attention with previous and current line |
