@@ -26,7 +26,7 @@ export function StudentFlow({ problem, seed }: { problem: string; seed: number }
 
   const solved = marking?.kind === "marked" && marking.solved;
   // S-WORK: every line is checked silently as it is written; nothing is shown until Submit.
-  // Kept for the teacher views (M4, "where students are"); the student never sees it.
+  // The result is for the teacher views (M4, "where students are"), which will read it; the student never sees it.
   const silentCheck = useMemo(() => (lines.length ? markWorking(problem, lines) : null), [problem, lines]);
   void silentCheck;
   const focus = () => setTimeout(() => input.current?.focus(), 0);
@@ -72,7 +72,7 @@ export function StudentFlow({ problem, seed }: { problem: string; seed: number }
         if (e.key === "Escape" && editing !== null) { setEditing(null); setDraft(""); }
       }}
       placeholder={editing !== null ? "" : lines.length ? "next line" : "first line, e.g. 4x − 2x = 19 − 7"}
-      maxLength={40}
+      maxLength={32}
       autoComplete="off"
       spellCheck={false}
       aria-label={editing !== null ? `change line ${editing + 1}` : `line ${lines.length + 1}`}
@@ -87,7 +87,7 @@ export function StudentFlow({ problem, seed }: { problem: string; seed: number }
       : lines.map((t, i) => {
           if (phase === "work" && editing === i) return { key: `l${i}`, lhs: null, eq: null, rhs: null, input: field };
           const [l, r] = splitAtEquals(t);
-          return { key: `l${i}`, lhs: <TypedMath text={l} />, eq: r === null ? null : "=", rhs: r === null ? null : <TypedMath text={r} />, onClick: () => edit(i) };
+          return { key: `l${i}`, lhs: <TypedMath text={l} />, eq: r === null ? null : "=", rhs: r === null ? null : <TypedMath text={r} />, onClick: solved ? undefined : () => edit(i) };
         });
   if (phase === "work" && editing === null) rows.push({ key: "new", lhs: null, eq: null, rhs: null, input: field });
 

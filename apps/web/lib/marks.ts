@@ -8,7 +8,7 @@ export type Marking =
    * Some lines can't be read: nothing is marked; the student fixes these (1-based, blank lines removed) and submits
    * again. `noEquals` is the subset that is only missing an "=" sign, so the note can say so.
    */
-  | { kind: "unreadable"; lines: number[]; noEquals: number[] }
+  | { kind: "unreadable"; lines: number[]; noEquals: number[]; otherLetter: number[] }
   | {
       kind: "marked";
       marks: LineMark[];
@@ -31,7 +31,13 @@ export function markWorking(problem: string, rawLines: readonly string[]): Marki
   const lines = workingLines(rawLines);
   const r = checkSolution(problem, lines);
   const unreadable = r.verdicts.filter((v) => v.verdict === "unclear").map((v) => v.line);
-  if (unreadable.length) return { kind: "unreadable", lines: unreadable, noEquals: unreadable.filter((n) => !lines[n - 1]!.includes("=")) };
+  if (unreadable.length)
+    return {
+      kind: "unreadable",
+      lines: unreadable,
+      noEquals: unreadable.filter((n) => !lines[n - 1]!.includes("=")),
+      otherLetter: unreadable.filter((n) => /[a-wyz]/i.test(lines[n - 1]!)),
+    };
   const marks = r.verdicts.map((v): LineMark => (v.verdict === "wrong" ? "mistake" : v.followThrough ? "follow" : "correct"));
   return { kind: "marked", marks, firstMistake: r.firstWrongLine, solved: r.correct };
 }

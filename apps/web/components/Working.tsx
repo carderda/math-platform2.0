@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode, useLayoutEffect, useRef } from "react";
+import { type ReactNode, useEffect, useLayoutEffect, useRef } from "react";
 import type { Marking } from "../lib/marks";
 import { Mark } from "./Marks";
 
@@ -33,16 +33,33 @@ export function Working({
 }) {
   const ref = useRef<HTMLDivElement>(null);
   // Fit: start at full size and step the maths down until every box, the = column and the marks fit on the page
-  // (never below 15px; past that the working scrolls inside the page rather than spilling into the spiral).
-  useLayoutEffect(() => {
+  // (never below 14px; past that the working scrolls inside the page rather than spilling into the spiral).
+  // Re-fits when the content changes, the page resizes, or the maths font finishes loading.
+  const fitted = useRef("");
+  const fit = (force: boolean) => {
     const el = ref.current;
     if (!el) return;
+    const sig = `${el.textContent}|${el.clientWidth}|${marking?.kind ?? ""}`;
+    if (!force && sig === fitted.current) return;
+    fitted.current = sig;
     let size = 26;
     el.style.setProperty("--eq-size", `${size}px`);
-    while (el.scrollWidth > el.clientWidth + 1 && size > 15) el.style.setProperty("--eq-size", `${--size}px`);
-  });
+    while (el.scrollWidth > el.clientWidth + 1 && size > 14) el.style.setProperty("--eq-size", `${--size}px`);
+  };
+  useLayoutEffect(() => fit(false));
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => fit(false));
+    ro.observe(el);
+    void document.fonts?.ready.then(() => fit(true));
+    return () => ro.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const unreadable = new Set(marking?.kind === "unreadable" ? marking.lines : []);
   const noEquals = new Set(marking?.kind === "unreadable" ? marking.noEquals : []);
+  const otherLetter = new Set(marking?.kind === "unreadable" ? marking.otherLetter : []);
   return (
     <div className="work" data-testid="working" ref={ref}>
       <div className="row">
@@ -74,7 +91,6 @@ export function Working({
                 ? {
                     role: "button",
                     tabIndex: 0,
-                    "aria-label": "change this line",
                     onKeyDown: (e: { key: string; preventDefault(): void }) => {
                       if (e.key === "Enter" || e.key === " ") { e.preventDefault(); r.onClick!(); }
                     },
@@ -91,7 +107,7 @@ export function Working({
               </div>
             ) : unreadable.has(n) ? (
               <div className="mark">
-                <span className="note">{noEquals.has(n) ? "this line needs an = sign" : "can\u2019t read this line"}</span>
+                <span className="note">{otherLetter.has(n) ? "use x for the unknown" : noEquals.has(n) ? "this line needs an = sign" : "can\u2019t read this line"}</span>
               </div>
             ) : null}
           </div>
