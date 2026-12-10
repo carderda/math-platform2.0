@@ -8,3 +8,8 @@ dist
 .DS_Store
 docs/spec-board.html
 docs/spec-status.json
+
+# Next.js
+.next/
+apps/web/next-env.d.ts
+*.tsbuildinfo
