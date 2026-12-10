@@ -1,0 +1,169 @@
+/* House look: K3 "boxed form" spiral notebook (docs/ui-handoff/ui-ux.md). Light only. */
+:root {
+  --ink: #14161a;
+  --ground: #f3f1e8;
+  --dot: #cfcbb8;
+  --surface: #fff;
+  --muted: #55523f;
+  --num: #6b6a5c;
+  --disabled: #9c9a8a;
+  --rule: #d3dff0;
+  --cover: #3b1f6e;
+  --accent: #e8590c;
+  --ok: #2f9e44;
+  --bad: #e8590c;
+  --follow: #f5cf4a;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  min-height: 100vh;
+  padding: 32px 0;
+  background: #e6e3d6;
+  color: var(--ink);
+  font-family: var(--font-mono), monospace;
+}
+button { font: inherit; cursor: pointer; }
+button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+a { color: inherit; }
+
+.mono { font-family: var(--font-mono), monospace; }
+.label { font: 700 12px var(--font-mono), monospace; letter-spacing: 0.08em; }
+
+/* ---------- the screen and the two pages ---------- */
+.screen {
+  width: min(1120px, calc(100vw - 32px));
+  min-height: 640px;
+  margin: 0 auto;
+  position: relative;
+  background: radial-gradient(var(--dot) 1px, transparent 1.2px) 0 0 / 16px 16px, var(--ground);
+  padding: 28px 40px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.head { display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid var(--ink); padding-bottom: 12px; }
+.head a { text-decoration: none; }
+.pages { flex: 1; display: grid; grid-template-columns: minmax(0, 1.4fr) 32px minmax(0, 1fr); min-height: 520px; position: relative; }
+.gutter { position: relative; }
+.page {
+  min-width: 0;
+  position: relative;
+  border: 2px solid var(--ink);
+  padding: 34px 24px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  background: repeating-linear-gradient(var(--surface) 0, var(--surface) 27px, var(--rule) 27px, var(--rule) 28px) 0 6px / 100% 100% var(--surface);
+  box-shadow: -3px 3px 0 #fff, -3px 3px 0 2px var(--ink), -9px 9px 0 var(--cover), -9px 9px 0 2px var(--ink);
+}
+.legend { position: absolute; top: -10px; left: 18px; background: var(--ground); padding: 0 8px; font: 700 12px var(--font-mono), monospace; letter-spacing: 0.08em; }
+.gutter .coils { position: absolute; left: 50%; top: 0; bottom: 0; margin-left: -40px; width: 80px; overflow: hidden; z-index: 2; pointer-events: none; }
+svg.coil { display: block; width: 80px; height: 530px; overflow: visible; }
+svg.coil circle { fill: var(--ink); }
+svg.coil .wire { fill: none; stroke: var(--ink); stroke-width: 4.6; stroke-linecap: round; }
+svg.coil .gloss { fill: none; stroke: var(--ground); stroke-width: 1.1; stroke-linecap: round; opacity: 0.7; }
+
+/* ---------- working: one grid, so boxes share a width and = signs share a column ---------- */
+.work {
+  display: grid;
+  grid-template-columns: max-content max-content max-content 1fr;
+  row-gap: 14px;
+  align-items: center;
+  justify-items: start;
+  /* fallback for very long lines: scroll inside the page, never spill past it */
+  overflow-x: auto;
+  min-width: 0;
+  max-width: 100%;
+  padding: 2px 6px 8px 2px;
+}
+.row { display: contents; }
+.eqn {
+  grid-column: 1 / 4;
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: center;
+  column-gap: 12px;
+  padding: 4px 14px;
+  min-height: 46px;
+  border: 2px solid transparent;
+  background: var(--surface);
+  font: 400 var(--eq-size, 26px) var(--font-math), serif;
+  white-space: nowrap;
+  position: relative;
+  justify-self: stretch;
+}
+.eqn .l { justify-self: end; }
+.eqn > span:nth-child(2) { justify-self: center; }
+.eqn .r { justify-self: start; }
+.eqn.given { color: var(--muted); border-bottom: 1px solid var(--ink); background: transparent; }
+.eqn.writing { border-bottom: 1px solid var(--ink); background: transparent; cursor: text; }
+.eqn.boxed { border-color: var(--ink); box-shadow: 4px 4px 0 var(--sh); }
+.eqn.correct { --sh: var(--ok); }
+.eqn.mistake { --sh: var(--bad); }
+.eqn.follow { --sh: var(--follow); }
+.eqn.unreadable { border: 2px dashed var(--ink); background: var(--surface); }
+.eqn.whole { grid-column: 1 / 4; display: block; }
+.mark { grid-column: 4; display: flex; align-items: center; gap: 12px; padding-left: 22px; font: 700 11px var(--font-mono), monospace; letter-spacing: 0.08em; white-space: nowrap; }
+.mark .chip { display: flex; align-items: center; gap: 6px; }
+.mark .solved { font-size: 12px; letter-spacing: 0.1em; }
+.mark .note { font-weight: 400; letter-spacing: 0.02em; color: var(--muted); }
+
+.tm-var { font-style: italic; }
+.tm-op { padding: 0 0.18em; }
+.ink { display: block; }
+
+/* ---------- right page ---------- */
+.prompt { margin: 0; font: 400 21px/1.4 var(--font-math), serif; }
+.note { font: 400 12px/1.5 var(--font-mono), monospace; color: var(--muted); }
+.field { display: flex; flex-direction: column; gap: 8px; }
+.field input {
+  width: 100%;
+  padding: 10px 14px;
+  border: 2px solid var(--ink);
+  background: var(--surface);
+  font: 400 24px var(--font-math), serif;
+  color: var(--ink);
+}
+.field input::placeholder { color: var(--disabled); font-style: italic; }
+.btnrow { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+.btn {
+  padding: 12px 24px;
+  font: 700 14px var(--font-mono), monospace;
+  letter-spacing: 0.14em;
+  background: var(--surface);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  text-transform: uppercase;
+}
+.btn.primary { background: var(--ink); color: #fff; box-shadow: 4px 4px 0 var(--accent); }
+.btn:disabled { background: #fff; color: var(--disabled); border: 2px dashed var(--disabled); box-shadow: none; cursor: default; }
+.push { margin-top: auto; }
+
+/* ---------- transcription list (simulated students) ---------- */
+.trans { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.trans li { display: grid; grid-template-columns: 70px 1fr; gap: 4px 12px; font: 400 12px/1.5 var(--font-mono), monospace; border-bottom: 1px solid var(--rule); padding-bottom: 8px; }
+.trans .k { color: var(--muted); font-weight: 700; letter-spacing: 0.06em; }
+.trans code { font: inherit; color: var(--ink); word-break: break-all; }
+
+/* ---------- index pages ---------- */
+.list { display: grid; grid-template-columns: max-content 1fr max-content; gap: 6px 18px; font: 400 13px var(--font-mono), monospace; align-items: baseline; }
+.list a { font: 400 20px var(--font-math), serif; text-decoration: none; border-bottom: 1px solid var(--rule); }
+.list a:hover { border-bottom-color: var(--ink); }
+.list .tag { color: var(--muted); font-size: 11px; letter-spacing: 0.06em; }
+
+/* typing in place on the left page (test as student) */
+/* spans into the flexible mark column too, so its width never stretches the = column */
+.eqn.typing { display: block; grid-column: 1 / -1; justify-self: start; width: 360px; padding: 0 14px; }
+.line-input:focus-visible { outline: none; }
+.line-input { width: 100%; border: 0; background: transparent; font: 400 var(--eq-size, 26px) var(--font-math), serif; color: var(--ink); padding: 6px 0; outline: none; }
+.line-input::placeholder { color: var(--disabled); font-style: italic; font-size: 20px; }
+.eqn.typing:focus-within { border-bottom: 2px solid var(--ink); }
+.eqn.writing:not(.typing):hover, .eqn[role="button"]:focus-visible { border-bottom: 2px solid var(--ink); outline: none; }
+.controls { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+.controls .note { margin: 0; }
+
+/* the coil overlaps the inner edge of each page: keep working and marks clear of it */
+.pages > .page:first-of-type { padding-right: 44px; }
+.eqn[role="button"]:focus-visible { outline: 2px dashed var(--ink); outline-offset: 4px; }
