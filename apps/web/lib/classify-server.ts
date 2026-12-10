@@ -1,0 +1,61 @@
+import { type Classifier, buildRequest, linearDomain, liveClassifier } from "@mf/classifier";
+
+/**
+ * Names the misconception behind the first crossed line, live, at Submit (SPEC section 2 step 3, S-LABEL).
+ * Server-only: the API key never reaches the page. Any failure (no key, timeout, refusal, bad input) answers
+ * `label: null`, and the tutor falls back to its generic wording; the student is never kept waiting on it.
+ */
+// @spec S-LABEL
+
+export interface ClassifyInput {
+  problem: string;
+  lines: string[];
+}
+export interface ClassifyOutput {
+  label: string | null;
+  /** Why there is no label, for logs; never shown to the student. */
+  why?: "bad-input" | "no-mistake" | "no-key" | "timeout" | "error";
+}
+
+const MAX_LINES = 12;
+const MAX_CHARS = 64;
+export const TIMEOUT_MS = 20_000;
+
+export function parseInput(body: unknown): ClassifyInput | null {
+  if (!body || typeof body !== "object") return null;
+  const { problem, lines } = body as Record<string, unknown>;
+  if (typeof problem !== "string" || problem.length === 0 || problem.length > MAX_CHARS) return null;
+  if (!Array.isArray(lines) || lines.length === 0 || lines.length > MAX_LINES) return null;
+  if (!lines.every((l) => typeof l === "string" && l.length <= MAX_CHARS)) return null;
+  return { problem, lines: lines as string[] };
+}
+
+/** The live classifier when ANTHROPIC_API_KEY is set, else null. */
+export const classifierFromEnv = (): Classifier | null => (process.env.ANTHROPIC_API_KEY ? liveClassifier() : null);
+
+export async function classifyWorking(body: unknown, classifier: Classifier | null, timeoutMs = TIMEOUT_MS): Promise<ClassifyOutput> {
+  const input = parseInput(body);
+  if (!input) return { label: null, why: "bad-input" };
+  let facts;
+  try {
+    facts = linearDomain.check({ problem: input.problem, steps: input.lines });
+  } catch {
+    return { label: null, why: "bad-input" };
+  }
+  if (facts.firstWrongLine === null) return { label: null, why: "no-mistake" };
+  if (!classifier) return { label: null, why: "no-key" };
+  // Only the working up to the first crossed line: later lines are follow-through, not new evidence.
+  const steps = input.lines.slice(0, facts.firstWrongLine);
+  const req = buildRequest(linearDomain, { problem: input.problem, steps }, "pipeline", facts);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<"timeout">((res) => (timer = setTimeout(() => res("timeout"), timeoutMs)));
+  try {
+    const out = await Promise.race([classifier(req), timeout]);
+    if (out === "timeout") return { label: null, why: "timeout" };
+    return { label: out.label };
+  } catch {
+    return { label: null, why: "error" };
+  } finally {
+    clearTimeout(timer);
+  }
+}

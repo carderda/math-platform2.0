@@ -167,3 +167,28 @@ svg.coil .gloss { fill: none; stroke: var(--ground); stroke-width: 1.1; stroke-l
 /* the coil overlaps the inner edge of each page: keep working and marks clear of it */
 .pages > .page:first-of-type { padding-right: 44px; }
 .eqn[role="button"]:focus-visible { outline: 2px dashed var(--ink); outline-offset: 4px; }
+/* Tutor on the right page (S-GUIDED, direction A) */
+.tutor { display: flex; flex-direction: column; gap: 18px; }
+.tut-step { margin: 0; font: 700 12px var(--font-mono), monospace; letter-spacing: .1em; color: var(--muted); }
+.tut-math { white-space: nowrap; font-family: var(--font-math), serif; }
+.tut-tiles { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font: 400 26px var(--font-math), serif; }
+.tut-tilewrap { display: inline-flex; align-items: center; gap: 10px; }
+.tut-eq { padding: 0 4px; }
+.tut-tile, .tut-opt { font: inherit; color: var(--ink); border: 2px solid var(--ink); background: #fff; cursor: pointer; }
+.tut-tile { padding: 4px 12px; box-shadow: 3px 3px 0 var(--ink); }
+.tut-tile:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--ink); }
+.tut-tile.tried, .tut-opt.out { border-style: dashed; color: var(--disabled); box-shadow: none; cursor: default; transform: none; }
+.tut-tile:focus-visible, .tut-opt:focus-visible { outline: 2px dashed var(--ink); outline-offset: 3px; }
+.tut-opts { display: flex; flex-wrap: wrap; gap: 14px; font: 400 26px var(--font-math), serif; }
+.tut-opt { min-width: 72px; padding: 6px 18px; text-align: center; }
+.tut-opt.sel { background: var(--accent); color: #fff; font-weight: 700; transform: translate(-2px, -2px); box-shadow: 4px 4px 0 var(--ink); }
+.tut-hint { margin: 0; padding: 10px 14px; border-left: 4px solid var(--follow); background: #fffbea; font: 400 17px/1.45 var(--font-math), serif; }
+/* S-AUTOFIX: the wrong term fades out, the fix fades in */
+.fade-out, .fade-in { display: inline-block; }
+@media (prefers-reduced-motion: no-preference) {
+  .fade-out { animation: tut-out 550ms ease-in forwards; }
+  .fade-in { animation: tut-in 1400ms ease-out; }
+}
+.fade-in { background: #fffbea; margin-left: .12em; padding: 0 .08em; }
+@keyframes tut-out { to { opacity: 0; transform: translateY(-6px); } }
+@keyframes tut-in { from { opacity: 0; transform: translateY(6px); } 40% { opacity: 1; transform: none; } }

@@ -1,0 +1,103 @@
+/**
+ * What the tutor says, per misconception (SPEC section 2 step 3). Drafted by a maths-teacher pass on 10 Dec 2026.
+ * Placeholders: {term} the student's wrong term, {prev} the line above, {side} "left" / "right".
+ *
+ * The Find it prompt is the same for every label: the classifier is still answering when it appears.
+ * Label-specific wording starts at the first nudge, once the label is back.
+ */
+// @spec S-GUIDED
+
+export interface Wording {
+  nudge1: string;
+  nudge2: string;
+  fixPrompt: string;
+  fixHint: string;
+}
+
+export const FIND_PROMPT = "Tap the term on the crossed line that went wrong.";
+/** Said before every nudge: confirms the tapped term without naming the wrong one. */
+export const WRONG_TAP = "That one is fine.";
+export const SOLVED_FIX_PROMPT = "What should x equal?";
+export const REWRITE_PROMPT = "Something on this line doesn't follow from {prev}. Rewrite it.";
+/** The rewrite hint when no label fits: there is no single side to point at. */
+export const REWRITE_HINT = "Each line must balance like the one above. Check both sides against {prev}.";
+
+export const GENERIC: Wording = {
+  nudge1: "Compare this line with {prev}. What changed?",
+  nudge2: "Look on the {side} side of the = sign.",
+  fixPrompt: "What should {term} be?",
+  fixHint: "Each line must balance like the one above. Check that side against {prev}.",
+};
+
+export const WORDING: Record<string, Wording> = {
+  "transpose-sign": {
+    nudge1: "One term moved across the = sign. Find it.",
+    nudge2: "Look on the {side} side. Did a term cross over from the other side?",
+    fixPrompt: "{term} came across the = sign. What should it be now?",
+    fixHint: "Moving a term means doing the opposite to both sides. What undoes it?",
+  },
+  "one-side-only": {
+    nudge1: "Compare both sides with {prev}. Did both sides change?",
+    nudge2: "One side is exactly the same as in {prev}. Look at the other one.",
+    fixPrompt: "What should happen to the other side too?",
+    fixHint: "An equation is a balance. Whatever you do to one side, do to the other.",
+  },
+  "distribute-first": {
+    nudge1: "Compare this line with the bracket in {prev}.",
+    nudge2: "Look at the terms that came out of the bracket.",
+    fixPrompt: "{term} came out of the bracket. What should it be?",
+    fixHint: "The number outside a bracket multiplies every term inside, not only the first.",
+  },
+  "minus-bracket": {
+    nudge1: "Compare this line with the bracket in {prev}.",
+    nudge2: "The bracket had a minus in front. Check each term that came out.",
+    fixPrompt: "{term} came out of the bracket. What should it be?",
+    fixHint: "A minus in front of a bracket changes the sign of every term inside.",
+  },
+  "combine-unlike": {
+    nudge1: "Compare the {side} side with {prev}. Where did its terms go?",
+    nudge2: "Look at the x-term. What was it made from?",
+    fixPrompt: "What should the {side} side be?",
+    fixHint: "An x-term and a plain number are different kinds. They can't join into one term.",
+  },
+  "divide-some-terms": {
+    nudge1: "Every term should be divided by the same number. Check each one.",
+    nudge2: "Look on the {side} side. Which term is the same as in {prev}?",
+    fixPrompt: "{term} should have been divided too. What should it be?",
+    fixHint: "Dividing an equation means dividing every term, on both sides, by the same number.",
+  },
+  "fraction-one-term": {
+    nudge1: "Every term should be multiplied by the same number. Check each one.",
+    nudge2: "Look for a term that was not a fraction in {prev}.",
+    fixPrompt: "{term} should have been multiplied too. What should it be?",
+    fixHint: "To clear a fraction, multiply every term on both sides, not only the fraction.",
+  },
+  "neg-coef-sign": {
+    nudge1: "Put your answer back into {prev}. Does it work?",
+    nudge2: "Look at the number x equals. Check its sign.",
+    fixPrompt: SOLVED_FIX_PROMPT,
+    fixHint: "A positive divided by a negative is negative. Check by multiplying back.",
+  },
+  "arithmetic-slip": {
+    nudge1: "Your method is right. Check each number against {prev}.",
+    nudge2: "Look on the {side} side. Redo that sum.",
+    fixPrompt: "Redo the sum. What should {term} be?",
+    fixHint: "Your method is right. Work the sum out again, one step at a time.",
+  },
+};
+
+export const wordingFor = (label: string | null | undefined): Wording => (label && WORDING[label]) || GENERIC;
+
+/** A filled template: plain text, with {prev} and {term} kept as maths so the page can typeset them. */
+export type Segment = { text: string } | { math: string };
+
+export function fill(template: string, vars: { term: string; prev: string; side: string }): Segment[] {
+  const out: Segment[] = [];
+  for (const part of template.split(/(\{term\}|\{prev\}|\{side\})/)) {
+    if (part === "{term}") out.push({ math: vars.term });
+    else if (part === "{prev}") out.push({ math: vars.prev });
+    else if (part === "{side}") out.push({ text: vars.side });
+    else if (part) out.push({ text: part });
+  }
+  return out;
+}

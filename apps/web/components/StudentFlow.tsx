@@ -1,19 +1,59 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type Attempt, lastLabel, recordAttempt, withLabel } from "../lib/attempts";
 import { type Marking, markWorking } from "../lib/marks";
-import { Notebook } from "./Notebook";
-import { TypedMath } from "./TypedMath";
+import { afterParam } from "../lib/problems";
 import { splitAtEquals } from "../lib/split";
+import { type Fixed, planTutor, rewriteFrom } from "../lib/tutor";
+import { Notebook } from "./Notebook";
+import { Tutor, type TutorStep } from "./Tutor";
+import { TypedMath } from "./TypedMath";
 import { type WorkRow, Working } from "./Working";
 
 type Phase = "start" | "work" | "marked";
 
+const FADE_OUT_MS = 550;
+const FADE_IN_MS = 1400;
+const reducedMotion = () => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+/** One side of a line as typed maths, with [start, end) of the whole line wrapped in `cls` (for the fades). */
+function sideWithPiece(text: string, offset: number, start: number, end: number, cls: string) {
+  const a = Math.max(0, start - offset);
+  const b = Math.min(text.length, end - offset);
+  if (b <= 0 || a >= text.length || a >= b) return <TypedMath text={text} />;
+  const mid = text.slice(a, b).trim();
+  // A binary sign at the start of the piece keeps its operator spacing (TypedMath would read it as unary).
+  const binary = /^[+\-−]\s*/.exec(mid) && text.slice(0, a).trim() ? /^[+\-−]\s*/.exec(mid) : null;
+  return (
+    <>
+      <TypedMath text={text.slice(0, a)} />
+      <span className={cls}>
+        {binary ? <span className="tm-op">{binary[0].trim().replace("-", "−")}</span> : null}
+        <TypedMath text={binary ? mid.slice(binary[0].length) : mid} />
+      </span>
+      <TypedMath text={text.slice(b)} />
+    </>
+  );
+}
+
+function pieceRow(key: string, line: string, start: number, end: number, cls: string): WorkRow {
+  const eqAt = line.indexOf("=");
+  if (eqAt < 0) return { key, lhs: <TypedMath text={line} />, eq: null, rhs: null };
+  return {
+    key,
+    lhs: sideWithPiece(line.slice(0, eqAt), 0, start, end, cls),
+    eq: "=",
+    rhs: sideWithPiece(line.slice(eqAt + 1), eqAt + 1, start, end, cls),
+  };
+}
+
 /**
- * "Test as student", all on the left page: problem + Start, then the student types straight onto the next
- * line with no marking (S-WORK); Add line / Submit sit under it; Submit marks every line (S-SUBMIT, S-COLOURS).
- * Typed only; no handwriting (S-TYPED).
+ * "Test as student". The left page is the working: problem + Start, then the student types straight onto the next
+ * line with no marking (S-WORK); Submit marks every line (S-SUBMIT, S-COLOURS). On a mistake the right page
+ * becomes the tutor (S-GUIDED): find the wrong term, fix it; the line is fixed and the lines below erased
+ * (S-AUTOFIX), and the student carries on. Typed only; no handwriting (S-TYPED).
  */
 // @spec S-WORK
 export function StudentFlow({ problem, seed }: { problem: string; seed: number }) {
@@ -22,7 +62,14 @@ export function StudentFlow({ problem, seed }: { problem: string; seed: number }
   const [draft, setDraft] = useState("");
   const [editing, setEditing] = useState<number | null>(null);
   const [marking, setMarking] = useState<Marking | null>(null);
+  const [attempts, setAttempts] = useState<Attempt[]>([]);
+  const [label, setLabel] = useState<string | null | undefined>(undefined);
+  const [step, setStep] = useState<TutorStep>("find");
+  const [fading, setFading] = useState<Fixed | null>(null);
+  const [fresh, setFresh] = useState<{ index: number; fixed: Fixed } | null>(null);
   const input = useRef<HTMLInputElement>(null);
+  const asking = useRef(0);
+  const [round, setRound] = useState(0);
 
   const solved = marking?.kind === "marked" && marking.solved;
   // S-WORK: every line is checked silently as it is written; nothing is shown until Submit.
@@ -30,6 +77,16 @@ export function StudentFlow({ problem, seed }: { problem: string; seed: number }
   const silentCheck = useMemo(() => (lines.length ? markWorking(problem, lines) : null), [problem, lines]);
   void silentCheck;
   const focus = () => setTimeout(() => input.current?.focus(), 0);
+
+  // S-ATTEMPTS: kept for the teacher views (M4 reads them); the student never sees earlier attempts.
+  useEffect(() => {
+    if (attempts.length) sessionStorage.setItem(`mf:attempts:${seed}`, JSON.stringify(attempts));
+  }, [attempts, seed]);
+
+  const plan = useMemo(
+    () => (phase === "marked" && marking?.kind === "marked" && !marking.solved ? planTutor(problem, lines, marking.firstMistake) : null),
+    [phase, marking, problem, lines],
+  );
 
   const commit = () => {
     const t = draft.trim();
@@ -42,12 +99,27 @@ export function StudentFlow({ problem, seed }: { problem: string; seed: number }
     focus();
   };
   const edit = (i: number) => {
-    if (phase === "start" || solved) return;
+    if (phase === "start" || solved || plan) return; // no escape from the tutor
     setPhase("work");
     setEditing(i);
     setDraft(lines[i] ?? "");
     focus();
   };
+
+  /** S-LABEL: ask the classifier at Submit; the student is on Find it meanwhile. */
+  const ask = (all: string[], n: number) => {
+    const id = ++asking.current;
+    setLabel(undefined);
+    const land = (l: string | null) => {
+      setAttempts((as) => withLabel(as, n, l));
+      if (asking.current === id) setLabel(l);
+    };
+    fetch("/api/classify", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ problem, lines: all }) })
+      .then((r) => r.json())
+      .then((o: { label?: string | null }) => land(typeof o.label === "string" ? o.label : null))
+      .catch(() => land(null));
+  };
+
   const submit = () => {
     const t = draft.trim();
     const all = editing !== null ? lines.map((l, i) => (i === editing ? t : l)).filter(Boolean) : t ? [...lines, t] : lines;
@@ -55,11 +127,47 @@ export function StudentFlow({ problem, seed }: { problem: string; seed: number }
     setLines(all);
     setDraft("");
     setEditing(null);
+    setFresh(null);
     const m = markWorking(problem, all);
     setMarking(m);
-    if (m.kind === "marked") setPhase("marked");
-    else focus();
+    if (m.kind !== "marked") return focus();
+    setPhase("marked");
+    setStep("find");
+    setRound((r) => r + 1);
+    // Submitting the same working again is not a new attempt.
+    const last = attempts[attempts.length - 1];
+    const same = last && last.lines.join("\n") === all.map((l) => l.trim()).filter(Boolean).join("\n");
+    const next = same ? attempts : recordAttempt(attempts, all, m);
+    setAttempts(next);
+    if (m.firstMistake !== null) ask(all, next.length);
   };
+
+  const onFix = (fixed: Fixed) => {
+    if (!plan) return;
+    const apply = () => {
+      setLines([...lines.slice(0, plan.line - 1), fixed.line]);
+      setMarking(null);
+      setFading(null);
+      setPhase("work");
+      setFresh({ index: plan.line - 1, fixed });
+      setTimeout(() => setFresh((f) => (f?.fixed === fixed ? null : f)), FADE_IN_MS);
+      focus();
+    };
+    if (reducedMotion()) return apply();
+    setFading(fixed);
+    setTimeout(apply, FADE_OUT_MS);
+  };
+  const onRewrite = () => {
+    if (!plan) return;
+    const kept = rewriteFrom(lines, plan);
+    setLines(kept);
+    setMarking(null);
+    setPhase("work");
+    setEditing(plan.line - 1);
+    setDraft(kept[plan.line - 1] ?? "");
+    focus();
+  };
+  const onStep = useCallback((s: TutorStep) => setStep(s), []);
 
   const field = (
     <input
@@ -86,12 +194,21 @@ export function StudentFlow({ problem, seed }: { problem: string; seed: number }
       ? []
       : lines.map((t, i) => {
           if (phase === "work" && editing === i) return { key: `l${i}`, lhs: null, eq: null, rhs: null, input: field };
+          if (fading && plan && i === plan.line - 1) return pieceRow(`l${i}`, t, fading.from.start, fading.from.end, "fade-out");
+          if (fresh && i === fresh.index && t === fresh.fixed.line) return { ...pieceRow(`l${i}`, t, fresh.fixed.start, fresh.fixed.end, "fade-in"), onClick: () => edit(i) };
           const [l, r] = splitAtEquals(t);
-          return { key: `l${i}`, lhs: <TypedMath text={l} />, eq: r === null ? null : "=", rhs: r === null ? null : <TypedMath text={r} />, onClick: solved ? undefined : () => edit(i) };
+          return {
+            key: `l${i}`,
+            lhs: <TypedMath text={l} />,
+            eq: r === null ? null : "=",
+            rhs: r === null ? null : <TypedMath text={r} />,
+            onClick: solved || plan ? undefined : () => edit(i),
+          };
         });
   if (phase === "work" && editing === null) rows.push({ key: "new", lhs: null, eq: null, rhs: null, input: field });
 
   const unreadable = marking?.kind === "unreadable" ? marking.lines : [];
+  const after = afterParam(lastLabel(attempts));
   const controls =
     phase === "start" ? (
       <>
@@ -113,43 +230,39 @@ export function StudentFlow({ problem, seed }: { problem: string; seed: number }
         <p className="note" role="status">
           {unreadable.length
             ? `${unreadable.length === 1 ? "The dashed line needs fixing" : "The dashed lines need fixing"}. Click to change, then submit again.`
-            : "Enter adds the line. Click any line to change it."}
+            : fresh
+              ? "Fixed. Carry on from here."
+              : "Enter adds the line. Click any line to change it."}
         </p>
       </>
     ) : solved ? (
-      <>
-        <div className="btnrow">
-          <Link className="btn primary" href={`/student?seed=${seed + 1}`} style={{ textDecoration: "none" }}>New problem</Link>
-        </div>
-      </>
+      <div className="btnrow">
+        <Link className="btn primary" href={`/student?seed=${seed + 1}${after ? `&after=${after}` : ""}`} style={{ textDecoration: "none" }}>
+          New problem
+        </Link>
+      </div>
+    ) : plan ? (
+      <p className="note">Work it out on the right page.</p>
     ) : (
       <>
         <div className="btnrow">
-          <button className="btn primary" onClick={() => { setPhase("work"); focus(); }}>Fix my working</button>
+          <button className="btn primary" onClick={() => { setMarking(null); setPhase("work"); focus(); }}>Keep going</button>
         </div>
-        <p className="note">
-          {marking?.kind === "marked" && marking.firstMistake !== null
-            ? `Find what went wrong on ${marking.marks.filter((m) => m === "mistake").length > 1 ? "each line" : "the line"} with an orange cross. Click any line to change it.`
-            : "Every step is right so far. Keep going until you reach x = a number."}
-        </p>
+        <p className="note">Every step is right so far. Keep going until you reach x = a number.</p>
       </>
     );
 
+  const legend = plan ? (plan.kind === "rewrite" ? "REWRITE IT" : step === "fix" ? "FIX IT" : "FIND IT") : "";
   return (
     <Notebook
       headLeft={<Link href="/">[ PROBLEM ]</Link>}
-      headRight={phase === "work" ? `[ STEP ${editing !== null ? editing + 1 : lines.length + 1} ]` : phase === "marked" ? (solved ? "[ SOLVED ]" : "[ MARKED ]") : "[ NEW ]"}
-      leftLegend="YOUR WORKING"
-      rightLegend=""
-      left={
-        <Working
-          problem={problemRow}
-          rows={rows}
-          marking={marking}
-          extra={<div className="controls">{controls}</div>}
-        />
+      headRight={
+        phase === "work" ? `[ STEP ${editing !== null ? editing + 1 : lines.length + 1} ]` : phase === "marked" ? (solved ? "[ SOLVED ]" : plan ? "[ TUTOR ]" : "[ MARKED ]") : "[ NEW ]"
       }
-      right={null}
+      leftLegend="YOUR WORKING"
+      rightLegend={legend}
+      left={<Working problem={problemRow} rows={rows} marking={marking} extra={<div className="controls">{controls}</div>} />}
+      right={plan ? <Tutor key={round} plan={plan} label={label} onFix={onFix} onRewrite={onRewrite} onStep={onStep} /> : null}
     />
   );
 }
