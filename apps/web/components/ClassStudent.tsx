@@ -25,52 +25,63 @@ export function ClassStudent({ classId, problems, name: asked }: { classId: stri
   const [q, setQ] = useState(0);
   const [qSince, setQSince] = useState(() => Date.now());
   const [report, setReport] = useState<FlowReport | null>(null);
-  const [help, setHelp] = useState<Help | null>(null);
+  const [help, setHelp] = useState<(Help & { slipAt: number | null }) | null>(null);
   const [helpAt, setHelpAt] = useState<number | undefined>(undefined);
-  const slips = useRef<Slip[]>([]);
+  const [slips, setSlips] = useState<Slip[]>([]);
   const chan = useRef<ReturnType<typeof openClass> | null>(null);
 
   useEffect(() => {
-    const id = once("mf:class-id", () => `tab-${Math.random().toString(36).slice(2, 8)}`);
+    // A fresh id per page load: a duplicated tab copies sessionStorage and would share one row on the board.
+    const id = `tab-${Math.random().toString(36).slice(2, 8)}`;
     const name = asked || once("mf:class-name", () => `Guest ${Math.floor(10 + Math.random() * 90)}`);
     setMe({ id, name });
   }, [asked]);
 
   const problem = problems[Math.min(q, problems.length - 1)]!;
-  const lines = report?.lines ?? [];
+  const lines = useMemo(() => report?.lines ?? [], [report]);
 
-  // The open slip from the silent check; its label from the classifier once the student has submitted.
-  const view: StudentView | null = useMemo(() => {
-    if (!me) return null;
-    const now = Date.now();
+  // Track slips from the silent check (S-WORK): open one when a mistake appears, close it when it's gone.
+  // The label comes from the classifier once the student has submitted.
+  useEffect(() => {
     const m = q < problems.length && lines.length ? markWorking(problem, lines) : null;
     const bad = m?.kind === "marked" ? m.firstMistake : null;
-    let open: Slip | null = null;
-    if (bad !== null) {
-      const prev = bad > 1 ? lines[bad - 2]! : problem;
-      const wrong = lines[bad - 1]!;
-      const attempt = [...(report?.attempts ?? [])].reverse().find((a) => a.firstMistake === bad && a.lines[bad - 1] === wrong.trim());
-      const label = typeof attempt?.label === "string" ? attempt.label : null;
-      const same = slips.current.find((s) => s.q === q && s.line === bad && s.wrong === wrong && s.fixedAt === null);
-      open = same ?? { q, line: bad, prev, wrong, label, source: label ? "live" : "none", at: now, fixedAt: null };
-      open.label = label ?? open.label;
-      open.source = open.label ? "live" : "none";
-      if (!same) slips.current = [...slips.current, open];
-    }
-    for (const s of slips.current) if (s.fixedAt === null && s !== open) s.fixedAt = now;
-    return {
-      id: me.id,
-      name: me.name,
-      kind: "tab",
-      q,
-      qSince,
-      lines,
-      open,
-      slips: slips.current.map((s) => ({ ...s })),
-      help,
-      attempts: report?.attempts.length ?? 0,
-    };
-  }, [me, q, qSince, problem, problems.length, lines, report, help]);
+    const now = Date.now();
+    setSlips((prev) => {
+      let next = prev;
+      let open: Slip | null = null;
+      if (bad !== null) {
+        const wrong = lines[bad - 1]!;
+        const attempt = [...(report?.attempts ?? [])].reverse().find((a) => a.firstMistake === bad && a.lines[bad - 1] === wrong.trim());
+        const label = typeof attempt?.label === "string" ? attempt.label : null;
+        const same = prev.find((s) => s.q === q && s.line === bad && s.wrong === wrong && s.fixedAt === null);
+        open = same
+          ? { ...same, label: label ?? same.label, source: label ?? same.label ? "live" : "none" }
+          : { q, line: bad, prev: bad > 1 ? lines[bad - 2]! : problem, wrong, label, source: label ? "live" : "none", at: now, fixedAt: null };
+        next = same ? prev.map((s) => (s === same ? open! : s)) : [...prev, open];
+      }
+      next = next.map((s) => (s.fixedAt === null && s !== open ? { ...s, fixedAt: now } : s));
+      // A slip fixed before anyone named it says nothing about a misconception: it leaves the board.
+      next = next.filter((s) => s.fixedAt === null || s.label !== null);
+      return next.length === prev.length && next.every((s, i) => s === prev[i]) ? prev : next;
+    });
+  }, [q, problem, problems.length, lines, report]);
+
+  const open = slips.find((s) => s.fixedAt === null && s.q === q) ?? null;
+
+  // Help belongs to one slip: once that slip is gone it reads as fixed, and a new slip starts clean.
+  useEffect(() => {
+    setHelp((h) => {
+      if (!h || h.step === "fixed") return h;
+      if (!open || open.at !== h.slipAt) return { ...h, step: "fixed", log: [...h.log, "Fixed the line, carrying on"] };
+      return h;
+    });
+  }, [open]);
+
+  const view: StudentView | null = useMemo(() => {
+    if (!me) return null;
+    const shownHelp = help && (help.step === "fixed" || (open && open.at === help.slipAt)) ? { at: help.at, step: help.step, log: help.log } : null;
+    return { id: me.id, name: me.name, kind: "tab", q, qSince, lines, open, slips, help: shownHelp, attempts: report?.attempts.length ?? 0 };
+  }, [me, q, qSince, lines, open, slips, help, report]);
 
   const latest = useRef(view);
   latest.current = view;
@@ -79,7 +90,9 @@ export function ClassStudent({ classId, problems, name: asked }: { classId: stri
     const c = openClass(classId, (m: ClassMsg) => {
       if (m.kind === "hello" && latest.current) c.send({ kind: "state", student: latest.current });
       if (m.kind === "help" && m.to === me.id) {
-        setHelp({ at: m.at, step: "sent", log: ["Opened the tutor"] });
+        const slipAt = latest.current?.open?.at ?? null;
+        // A second Help for the same slip keeps the log the teacher is already watching.
+        setHelp((h) => (h && h.slipAt === slipAt && h.step !== "fixed" ? h : { at: m.at, step: "sent", log: ["Opened the tutor"], slipAt }));
         setHelpAt(m.at);
       }
     });
@@ -102,7 +115,8 @@ export function ClassStudent({ classId, problems, name: asked }: { classId: stri
   const onTutorEvent = useCallback((say: string) => {
     setHelp((h) => {
       if (!h) return h;
-      const step = say.startsWith("Fixed") ? "fixed" : say === "Found the wrong term" || h.step === "fix" ? "fix" : "find";
+      if (h.step === "fixed") return h;
+      const step = say.startsWith("Fixed") || say === "Already fixed it" ? "fixed" : say === "Found the wrong term" || h.step === "fix" ? "fix" : "find";
       return { ...h, step, log: [...h.log, say] };
     });
   }, []);
@@ -132,6 +146,7 @@ export function ClassStudent({ classId, problems, name: asked }: { classId: stri
           setReport(null);
           setHelp(null);
           setHelpAt(undefined);
+          setSlips((ss) => ss.map((x) => (x.fixedAt === null ? { ...x, fixedAt: Date.now() } : x)));
         },
       }}
     />

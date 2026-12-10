@@ -13,5 +13,5 @@ export const TEACHER_WORDING: Record<string, { name: string; did: string }> = {
   "neg-coef-sign": { name: "Lost the sign dividing by a negative", did: "Divided by a negative number and kept the answer positive." },
   "arithmetic-slip": { name: "Arithmetic slip", did: "Right method, wrong sum." },
 };
-export const UNNAMED = { name: "Not named yet", did: "The tutor will ask about it when they submit." };
+export const UNNAMED = { name: "Not named yet", did: "The classifier hasn't named this one (it runs at Submit, once an API key is set)." };
 export const teacherWording = (label: string | null | undefined) => (label && TEACHER_WORDING[label]) || UNNAMED;

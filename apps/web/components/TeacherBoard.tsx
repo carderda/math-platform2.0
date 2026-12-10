@@ -19,7 +19,7 @@ import { MathLine } from "./MathPiece";
 /** The simulated lesson starts this far in, so the board opens mid-lesson. */
 const LESSON_OFFSET_MS = 150_000;
 /** A tab that hasn't spoken for this long has left. */
-const TAB_GONE_MS = 30_000;
+const TAB_GONE_MS = 180_000; // long: a hidden tab's heartbeat is throttled; "bye" removes a tab that closes
 
 const mins = (ms: number): string => (ms < 60_000 ? "under 1 min" : `${Math.floor(ms / 60_000)} min`);
 const qName = (q: number) => `Q${q + 1}`;

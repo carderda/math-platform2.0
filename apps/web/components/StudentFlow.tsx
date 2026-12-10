@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { type Attempt, lastLabel, recordAttempt, withLabel } from "../lib/attempts";
-import { type Marking, markWorking } from "../lib/marks";
+import { type Marking, markWorking, workingLines } from "../lib/marks";
 import { afterParam } from "../lib/problems";
 import { splitAtEquals } from "../lib/split";
 import { type Fixed, planTutor, rewriteFrom } from "../lib/tutor";
@@ -121,9 +121,10 @@ export function StudentFlow({
       .catch(() => land(null));
   };
 
-  const submit = () => {
-    const t = draft.trim();
-    const all = editing !== null ? lines.map((l, i) => (i === editing ? t : l)).filter(Boolean) : t ? [...lines, t] : lines;
+  /** `draftToo`: a Help from the teacher marks only the lines already written, never a half-typed one. */
+  const submit = (draftToo = true) => {
+    const t = draftToo ? draft.trim() : "";
+    const all = !draftToo ? workingLines(lines) : editing !== null ? lines.map((l, i) => (i === editing ? t : l)).filter(Boolean) : t ? [...lines, t] : lines;
     if (all.length === 0) return;
     setLines(all);
     setDraft("");
@@ -146,10 +147,17 @@ export function StudentFlow({
   // T-PUSH: Help from the teacher opens the tutor now, as if the student had pressed Submit.
   const submitNow = useRef(submit);
   submitNow.current = submit;
+  const linesNow = useRef(lines);
+  linesNow.current = lines;
   const tutorUp = useRef(false);
   tutorUp.current = !!plan;
   useEffect(() => {
-    if (helpAt && !tutorUp.current) submitNow.current();
+    if (!helpAt || tutorUp.current) return;
+    // Only open the tutor if there is still a mistake; otherwise tell the teacher and leave the student alone.
+    const m = markWorking(problem, linesNow.current);
+    if (m.kind === "marked" && m.firstMistake !== null) submitNow.current(false);
+    else onTutorEvent?.("Already fixed it");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [helpAt]);
 
   const onFix = (fixed: Fixed) => {
@@ -235,7 +243,7 @@ export function StudentFlow({
           <button className="btn" onClick={commit} disabled={!draft.trim() && editing === null}>
             {editing !== null ? "Save line" : "Add line"}
           </button>
-          <button className="btn primary" onClick={submit} disabled={editing !== null ? lines.length <= 1 && !draft.trim() : lines.length === 0 && !draft.trim()}>
+          <button className="btn primary" onClick={() => submit()} disabled={editing !== null ? lines.length <= 1 && !draft.trim() : lines.length === 0 && !draft.trim()}>
             Submit
           </button>
         </div>
