@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { InkMath } from "../../../components/InkMath";
 import { Notebook } from "../../../components/Notebook";
 import { TypedMath } from "../../../components/TypedMath";
-import { type WorkRow, Working, splitAtEquals } from "../../../components/Working";
+import { type WorkRow, Working } from "../../../components/Working";
+import { splitAtEquals } from "../../../lib/split";
 import { markWorking } from "../../../lib/marks";
 import { simulatedWorking, simulatedWorkings } from "../../../lib/simulated";
 

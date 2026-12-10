@@ -1,4 +1,6 @@
-import type { ReactNode } from "react";
+"use client";
+
+import { type ReactNode, useLayoutEffect, useRef } from "react";
 import type { Marking } from "../lib/marks";
 import { Mark } from "./Marks";
 
@@ -18,10 +20,31 @@ export interface WorkRow {
  * after Submit each line is boxed with its verdict shadow and margin mark (SPEC section 2).
  */
 // @spec S-SUBMIT
-export function Working({ problem, rows, marking, extra }: { problem: WorkRow; rows: WorkRow[]; marking: Marking | null; extra?: ReactNode }) {
+export function Working({
+  problem,
+  rows,
+  marking,
+  extra,
+}: {
+  problem: WorkRow;
+  rows: WorkRow[];
+  marking: Marking | null;
+  extra?: ReactNode;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  // Fit: start at full size and step the maths down until every box, the = column and the marks fit on the page
+  // (never below 15px; past that the working scrolls inside the page rather than spilling into the spiral).
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    let size = 26;
+    el.style.setProperty("--eq-size", `${size}px`);
+    while (el.scrollWidth > el.clientWidth + 1 && size > 15) el.style.setProperty("--eq-size", `${--size}px`);
+  });
   const unreadable = new Set(marking?.kind === "unreadable" ? marking.lines : []);
+  const noEquals = new Set(marking?.kind === "unreadable" ? marking.noEquals : []);
   return (
-    <div className="work" data-testid="working">
+    <div className="work" data-testid="working" ref={ref}>
       <div className="row">
         <div className="eqn given" data-line="0">
           <span className="l">{problem.lhs}</span>
@@ -42,7 +65,22 @@ export function Working({ problem, rows, marking, extra }: { problem: WorkRow; r
         const last = marking?.kind === "marked" && i === rows.length - 1;
         return (
           <div className="row" key={r.key}>
-            <div className={cls} data-line={n} data-mark={mark ?? (unreadable.has(n) ? "unreadable" : "none")} onClick={r.onClick}>
+            <div
+              className={cls}
+              data-line={n}
+              data-mark={mark ?? (unreadable.has(n) ? "unreadable" : "none")}
+              onClick={r.onClick}
+              {...(r.onClick
+                ? {
+                    role: "button",
+                    tabIndex: 0,
+                    "aria-label": "change this line",
+                    onKeyDown: (e: { key: string; preventDefault(): void }) => {
+                      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); r.onClick!(); }
+                    },
+                  }
+                : {})}
+            >
               <span className="l">{r.lhs}</span>
               <span>{r.eq}</span>
               <span className="r">{r.rhs}</span>
@@ -53,7 +91,7 @@ export function Working({ problem, rows, marking, extra }: { problem: WorkRow; r
               </div>
             ) : unreadable.has(n) ? (
               <div className="mark">
-                <span className="note">can&apos;t read this line</span>
+                <span className="note">{noEquals.has(n) ? "this line needs an = sign" : "can\u2019t read this line"}</span>
               </div>
             ) : null}
           </div>
@@ -62,10 +100,4 @@ export function Working({ problem, rows, marking, extra }: { problem: WorkRow; r
       {extra}
     </div>
   );
-}
-
-/** Splits a line at its first "=" so the three cells can line up; a line with no "=" sits in the left cell. */
-export function splitAtEquals(text: string): [string, string | null] {
-  const i = text.indexOf("=");
-  return i < 0 ? [text.trim(), null] : [text.slice(0, i).trim(), text.slice(i + 1).trim()];
 }

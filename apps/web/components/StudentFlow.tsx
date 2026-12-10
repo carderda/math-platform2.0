@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { type Marking, markWorking } from "../lib/marks";
 import { Notebook } from "./Notebook";
 import { TypedMath } from "./TypedMath";
-import { type WorkRow, Working, splitAtEquals } from "./Working";
+import { splitAtEquals } from "../lib/split";
+import { type WorkRow, Working } from "./Working";
 
 type Phase = "start" | "work" | "marked";
 
@@ -24,6 +25,10 @@ export function StudentFlow({ problem, seed }: { problem: string; seed: number }
   const input = useRef<HTMLInputElement>(null);
 
   const solved = marking?.kind === "marked" && marking.solved;
+  // S-WORK: every line is checked silently as it is written; nothing is shown until Submit.
+  // Kept for the teacher views (M4, "where students are"); the student never sees it.
+  const silentCheck = useMemo(() => (lines.length ? markWorking(problem, lines) : null), [problem, lines]);
+  void silentCheck;
   const focus = () => setTimeout(() => input.current?.focus(), 0);
 
   const commit = () => {
@@ -46,6 +51,7 @@ export function StudentFlow({ problem, seed }: { problem: string; seed: number }
   const submit = () => {
     const t = draft.trim();
     const all = editing !== null ? lines.map((l, i) => (i === editing ? t : l)).filter(Boolean) : t ? [...lines, t] : lines;
+    if (all.length === 0) return;
     setLines(all);
     setDraft("");
     setEditing(null);
@@ -66,7 +72,7 @@ export function StudentFlow({ problem, seed }: { problem: string; seed: number }
         if (e.key === "Escape" && editing !== null) { setEditing(null); setDraft(""); }
       }}
       placeholder={editing !== null ? "" : lines.length ? "next line" : "first line, e.g. 4x − 2x = 19 − 7"}
-      maxLength={36}
+      maxLength={40}
       autoComplete="off"
       spellCheck={false}
       aria-label={editing !== null ? `change line ${editing + 1}` : `line ${lines.length + 1}`}
@@ -100,11 +106,13 @@ export function StudentFlow({ problem, seed }: { problem: string; seed: number }
           <button className="btn" onClick={commit} disabled={!draft.trim() && editing === null}>
             {editing !== null ? "Save line" : "Add line"}
           </button>
-          <button className="btn primary" onClick={submit} disabled={lines.length === 0 && !draft.trim()}>Submit</button>
+          <button className="btn primary" onClick={submit} disabled={editing !== null ? lines.length <= 1 && !draft.trim() : lines.length === 0 && !draft.trim()}>
+            Submit
+          </button>
         </div>
         <p className="note" role="status">
           {unreadable.length
-            ? `${unreadable.length === 1 ? `Line ${unreadable[0]} can't` : `Lines ${unreadable.join(", ")} can't`} be read. Click it to fix it, then submit again.`
+            ? `${unreadable.length === 1 ? "The dashed line needs fixing" : "The dashed lines need fixing"}. Click to change, then submit again.`
             : "Enter adds the line. Click any line to change it."}
         </p>
       </>
@@ -121,7 +129,7 @@ export function StudentFlow({ problem, seed }: { problem: string; seed: number }
         </div>
         <p className="note">
           {marking?.kind === "marked" && marking.firstMistake !== null
-            ? "Find what went wrong on the line with the orange cross. Click any line to change it."
+            ? `Find what went wrong on ${marking.marks.filter((m) => m === "mistake").length > 1 ? "each line" : "the line"} with an orange cross. Click any line to change it.`
             : "Every step is right so far. Keep going until you reach x = a number."}
         </p>
       </>
@@ -133,7 +141,14 @@ export function StudentFlow({ problem, seed }: { problem: string; seed: number }
       headRight={phase === "work" ? `[ STEP ${editing !== null ? editing + 1 : lines.length + 1} ]` : phase === "marked" ? (solved ? "[ SOLVED ]" : "[ MARKED ]") : "[ NEW ]"}
       leftLegend="YOUR WORKING"
       rightLegend=""
-      left={<Working problem={problemRow} rows={rows} marking={marking} extra={<div className="controls">{controls}</div>} />}
+      left={
+        <Working
+          problem={problemRow}
+          rows={rows}
+          marking={marking}
+          extra={<div className="controls">{controls}</div>}
+        />
+      }
       right={null}
     />
   );

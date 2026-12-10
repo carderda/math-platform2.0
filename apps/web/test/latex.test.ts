@@ -21,3 +21,18 @@ describe("[S-TYPED] typed math tokens", () => {
     ]);
   });
 });
+
+describe("[S-TYPED] nothing the student typed is dropped", () => {
+  it("[S-TYPED] unknown characters are kept in typed math", () => {
+    expect(typedTokens("2y = 4").map((k) => k.s).join("")).toBe("2y=4");
+    expect(typedTokens("blah )) x==").map((k) => k.s).join("")).toBe("blah))x==");
+  });
+  it("[S-INK] unknown characters are kept in the LaTeX, special ones escaped", () => {
+    expect(toLatex("x^2 = 4")).toBe("x^2 = 4");
+    expect(toLatex("2y = 4")).toBe("2y = 4");
+    expect(toLatex("x_1 = 4")).toBe("x\\_1 = 4");
+  });
+  it("[S-INK] an unclosed bracket is not closed for the student", () => {
+    expect(toLatex("(x + 1 = 2")).toBe("(x + 1 = 2");
+  });
+});

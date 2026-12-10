@@ -4,8 +4,11 @@ import { checkSolution } from "@mf/engine";
 export type LineMark = "correct" | "mistake" | "follow";
 
 export type Marking =
-  /** Some lines can't be read: nothing is marked; the student fixes these (1-based, blank lines removed) and submits again. */
-  | { kind: "unreadable"; lines: number[] }
+  /**
+   * Some lines can't be read: nothing is marked; the student fixes these (1-based, blank lines removed) and submits
+   * again. `noEquals` is the subset that is only missing an "=" sign, so the note can say so.
+   */
+  | { kind: "unreadable"; lines: number[]; noEquals: number[] }
   | {
       kind: "marked";
       marks: LineMark[];
@@ -28,7 +31,7 @@ export function markWorking(problem: string, rawLines: readonly string[]): Marki
   const lines = workingLines(rawLines);
   const r = checkSolution(problem, lines);
   const unreadable = r.verdicts.filter((v) => v.verdict === "unclear").map((v) => v.line);
-  if (unreadable.length) return { kind: "unreadable", lines: unreadable };
+  if (unreadable.length) return { kind: "unreadable", lines: unreadable, noEquals: unreadable.filter((n) => !lines[n - 1]!.includes("=")) };
   const marks = r.verdicts.map((v): LineMark => (v.verdict === "wrong" ? "mistake" : v.followThrough ? "follow" : "correct"));
   return { kind: "marked", marks, firstMistake: r.firstWrongLine, solved: r.correct };
 }

@@ -59,7 +59,8 @@ a { color: inherit; }
   box-shadow: -3px 3px 0 #fff, -3px 3px 0 2px var(--ink), -9px 9px 0 var(--cover), -9px 9px 0 2px var(--ink);
 }
 .legend { position: absolute; top: -10px; left: 18px; background: var(--ground); padding: 0 8px; font: 700 12px var(--font-mono), monospace; letter-spacing: 0.08em; }
-svg.coil { position: absolute; left: 50%; top: 0; margin-left: -40px; width: 80px; height: 530px; z-index: 2; pointer-events: none; overflow: visible; }
+.gutter .coils { position: absolute; left: 50%; top: 0; bottom: 0; margin-left: -40px; width: 80px; overflow: hidden; z-index: 2; pointer-events: none; }
+svg.coil { display: block; width: 80px; height: 530px; overflow: visible; }
 svg.coil circle { fill: var(--ink); }
 svg.coil .wire { fill: none; stroke: var(--ink); stroke-width: 4.6; stroke-linecap: round; }
 svg.coil .gloss { fill: none; stroke: var(--ground); stroke-width: 1.1; stroke-linecap: round; opacity: 0.7; }
@@ -73,6 +74,8 @@ svg.coil .gloss { fill: none; stroke: var(--ground); stroke-width: 1.1; stroke-l
   justify-items: start;
   /* fallback for very long lines: scroll inside the page, never spill past it */
   overflow-x: auto;
+  min-width: 0;
+  max-width: 100%;
   padding: 2px 6px 8px 2px;
 }
 .row { display: contents; }
@@ -86,12 +89,13 @@ svg.coil .gloss { fill: none; stroke: var(--ground); stroke-width: 1.1; stroke-l
   min-height: 46px;
   border: 2px solid transparent;
   background: var(--surface);
-  font: 400 26px var(--font-math), serif;
+  font: 400 var(--eq-size, 26px) var(--font-math), serif;
   white-space: nowrap;
   position: relative;
   justify-self: stretch;
 }
 .eqn .l { justify-self: end; }
+.eqn > span:nth-child(2) { justify-self: center; }
 .eqn .r { justify-self: start; }
 .eqn.given { color: var(--muted); border-bottom: 1px solid var(--ink); background: transparent; }
 .eqn.writing { border-bottom: 1px solid var(--ink); background: transparent; cursor: text; }
@@ -153,9 +157,9 @@ svg.coil .gloss { fill: none; stroke: var(--ground); stroke-width: 1.1; stroke-l
 /* spans into the flexible mark column too, so its width never stretches the = column */
 .eqn.typing { display: block; grid-column: 1 / -1; justify-self: start; width: 360px; padding: 0 14px; }
 .line-input:focus-visible { outline: none; }
-.line-input { width: 100%; border: 0; background: transparent; font: 400 26px var(--font-math), serif; color: var(--ink); padding: 6px 0; outline: none; }
+.line-input { width: 100%; border: 0; background: transparent; font: 400 var(--eq-size, 26px) var(--font-math), serif; color: var(--ink); padding: 6px 0; outline: none; }
 .line-input::placeholder { color: var(--disabled); font-style: italic; font-size: 20px; }
 .eqn.typing:focus-within { border-bottom: 2px solid var(--ink); }
-.eqn.writing:not(.typing):hover { border-bottom-color: var(--accent); }
+.eqn.writing:not(.typing):hover, .eqn[role="button"]:focus-visible { border-bottom: 2px solid var(--ink); outline: none; }
 .controls { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
 .controls .note { margin: 0; }

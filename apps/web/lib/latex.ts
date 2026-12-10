@@ -1,6 +1,6 @@
 /** Transcription helpers: the checker's plain-text line, as LaTeX and as typed-math tokens. */
 
-type Tok = { t: "num" | "var" | "op" | "lp" | "rp"; s: string };
+type Tok = { t: "num" | "var" | "op" | "lp" | "rp" | "other"; s: string };
 
 function lex(text: string): Tok[] {
   const out: Tok[] = [];
@@ -18,12 +18,14 @@ function lex(text: string): Tok[] {
     else if (c === "(" || c === "[") out.push({ t: "lp", s: "(" });
     else if (c === ")" || c === "]") out.push({ t: "rp", s: ")" });
     else if ("+-−*×·:÷/=".includes(c)) out.push({ t: "op", s: ({ "−": "-", "×": "*", "·": "*", "÷": ":" } as Record<string, string>)[c] ?? c });
+    // anything else is kept exactly as typed, never dropped (e.g. "y", "^", letters in a garbled line)
+    else out.push({ t: "other", s: c });
     i++;
   }
   return out;
 }
 
-type Item = { k: "tok"; tok: Tok } | { k: "grp"; inner: Item[] } | { k: "frac"; num: Item[]; den: Item[] };
+type Item = { k: "tok"; tok: Tok } | { k: "grp"; inner: Item[]; open?: boolean } | { k: "frac"; num: Item[]; den: Item[] };
 
 function group(toks: Tok[]): Item[] {
   const stack: Item[][] = [[]];
@@ -34,7 +36,8 @@ function group(toks: Tok[]): Item[] {
       stack[stack.length - 1]!.push({ k: "grp", inner });
     } else stack[stack.length - 1]!.push({ k: "tok", tok });
   }
-  while (stack.length > 1) { const inner = stack.pop()!; stack[stack.length - 1]!.push({ k: "grp", inner }); }
+  // an unclosed "(" stays unclosed in the transcription
+  while (stack.length > 1) { const inner = stack.pop()!; stack[stack.length - 1]!.push({ k: "grp", inner, open: true }); }
   return fold(stack[0]!);
 }
 
@@ -42,7 +45,7 @@ const isOp = (it: Item | undefined): boolean => it?.k === "tok" && it.tok.t === 
 
 /** a / b binds the product run on its left (e.g. 2x, (x + 1)) to the single item on its right. */
 function fold(items: Item[]): Item[] {
-  const xs = items.map((it) => (it.k === "grp" ? { k: "grp" as const, inner: fold(it.inner) } : it));
+  const xs = items.map((it): Item => (it.k === "grp" ? { ...it, inner: fold(it.inner) } : it));
   const out: Item[] = [];
   for (let i = 0; i < xs.length; i++) {
     const it = xs[i]!;
@@ -66,8 +69,9 @@ function render(items: Item[]): string {
       const op = OPS[it.tok.s] ?? it.tok.s;
       const unary = i === 0 || isOp(items[i - 1]);
       s += unary ? op : ` ${op} `;
-    } else if (it.k === "tok") s += it.tok.s;
-    else if (it.k === "grp") s += `(${render(it.inner)})`;
+    } else if (it.k === "tok" && it.tok.t === "other") s += /[\\{}#$%&_~]/.test(it.tok.s) ? `\\${it.tok.s}` : it.tok.s;
+    else if (it.k === "tok") s += it.tok.s;
+    else if (it.k === "grp") s += it.open ? `(${render(it.inner)}` : `(${render(it.inner)})`;
     else s += `\\frac{${render(unwrap(it.num))}}{${render(unwrap(it.den))}}`;
   });
   return s;
@@ -77,7 +81,7 @@ function render(items: Item[]): string {
 // @spec S-INK
 export const toLatex = (text: string): string => render(group(lex(text)));
 
-export type TypedTok = { t: "num" | "var" | "op" | "paren"; s: string };
+export type TypedTok = { t: "num" | "var" | "op" | "paren" | "other"; s: string };
 const SHOW: Record<string, string> = { "-": "−", "*": "×", ":": "÷" };
 
 /** Tokens for typed-math display (STIX): italic x, true minus sign, × and ÷. */

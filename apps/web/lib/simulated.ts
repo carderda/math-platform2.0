@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { toLatex } from "./latex";
 
@@ -35,7 +35,10 @@ let cache: SimWorking[] | null = null;
 // @spec S-INK
 export function simulatedWorkings(): SimWorking[] {
   if (cache) return cache;
-  const file = path.join(process.cwd(), "..", "..", "data", "benchmark", "benchmark.json");
+  // works whether the app runs from apps/web (npm -w) or the repo root
+  const rel = path.join("data", "benchmark", "benchmark.json");
+  const file = [path.join(process.cwd(), rel), path.join(process.cwd(), "..", "..", rel)].find((f) => existsSync(f));
+  if (!file) throw new Error(`benchmark not found from ${process.cwd()}`);
   const items = (JSON.parse(readFileSync(file, "utf8")) as { items: BenchItem[] }).items;
   cache = items.map((it) => ({
     id: it.id,

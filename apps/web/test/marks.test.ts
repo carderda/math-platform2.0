@@ -5,7 +5,10 @@ const P = "4x + 7 = 2x + 19";
 
 describe("[S-SUBMIT] markWorking", () => {
   it("[S-SUBMIT] marks nothing when a line can't be read, and says which", () => {
-    expect(markWorking(P, ["4x - 2x = 19 - 7", "2x = = 12", "x = 6"])).toEqual({ kind: "unreadable", lines: [2] });
+    expect(markWorking(P, ["4x - 2x = 19 - 7", "2x = = 12", "x = 6"])).toEqual({ kind: "unreadable", lines: [2], noEquals: [] });
+  });
+  it("[S-SUBMIT] a line with no = sign is flagged as missing its =", () => {
+    expect(markWorking(P, ["2x = 12", "x - 6"])).toEqual({ kind: "unreadable", lines: [2], noEquals: [2] });
   });
   it("[S-SUBMIT] ignores blank lines", () => {
     const m = markWorking(P, ["4x - 2x = 19 - 7", "  ", "2x = 12", "x = 6"]);
