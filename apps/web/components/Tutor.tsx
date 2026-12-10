@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { type Choice, type Fixed, type TutorPlan, choicesFor, effectiveLabel, fixFor, sideOf } from "../lib/tutor";
-import { FIND_PROMPT, REWRITE_HINT, REWRITE_PROMPT, SOLVED_FIX_PROMPT, type Segment, WRONG_TAP, fill, wordingFor } from "../lib/tutor-wording";
+import { FIND_PROMPT, REWRITE_HINT, REWRITE_PROMPT, SOLVED_FIX_PROMPT, type Segment, WORDING, WRONG_TAP, fill, wordingFor } from "../lib/tutor-wording";
 import { TypedMath } from "./TypedMath";
 
 export type TutorStep = "find" | "fix" | "rewrite";
@@ -45,8 +45,10 @@ export function Tutor({
 }) {
   const [step, setStep] = useState<TutorStep>(plan.kind === "rewrite" ? "rewrite" : plan.skipFind ? "fix" : "find");
   const [tried, setTried] = useState<number[]>([]);
-  // The label is frozen when Fix it opens, so the choices never change under the student's finger.
-  const [fixLabel, setFixLabel] = useState<string | null>(plan.kind === "term" && plan.skipFind ? effectiveLabel(plan, label) : null);
+  // The label follows the classifier until the student's first pick, then freezes, so the choices never change
+  // under the student's finger but a late answer still shapes them.
+  const [frozen, setFrozen] = useState<string | null | undefined>(undefined);
+  const fixLabel = frozen !== undefined ? frozen : effectiveLabel(plan, label);
   const [picked, setPicked] = useState<number | null>(null);
   const [wrongPicks, setWrongPicks] = useState<number[]>([]);
   const [done, setDone] = useState(false);
@@ -60,7 +62,7 @@ export function Tutor({
   const choices: Choice[] = useMemo(() => (plan.kind === "term" ? choicesFor(plan, fixLabel) : []), [plan, fixLabel]);
 
   if (plan.kind === "rewrite") {
-    const hint = label && label !== "arithmetic-slip" ? wordingFor(label).fixHint : REWRITE_HINT;
+    const hint = label && label !== "arithmetic-slip" && WORDING[label] ? WORDING[label]!.fixHint : REWRITE_HINT;
     return (
       <div className="tutor">
         <p className="prompt">
@@ -83,7 +85,6 @@ export function Tutor({
     const nudge = tried.length === 0 ? null : tried.length === 1 ? w.nudge1 : w.nudge2;
     const tap = (i: number) => {
       if (i === plan.target) {
-        setFixLabel(effectiveLabel(plan, label));
         setStep("fix");
       } else if (!tried.includes(i)) setTried((t) => [...t, i]);
     };
@@ -146,7 +147,11 @@ export function Tutor({
               aria-checked={picked === i}
               aria-disabled={out}
               className={`tut-opt${picked === i ? " sel" : ""}${out ? " out" : ""}`}
-              onClick={() => !out && !done && setPicked(i)}
+              onClick={() => {
+                if (out || done) return;
+                if (frozen === undefined) setFrozen(fixLabel);
+                setPicked(i);
+              }}
             >
               <TypedMath text={c.text.replace(/−/g, "-")} />
             </button>

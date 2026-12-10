@@ -40,6 +40,21 @@ describe("[S-GUIDED] planTutor: Find it", () => {
     expect(p.kind).toBe("rewrite");
     expect(rewriteFrom(["7x + 3 = 18", "7x = 15"], p)).toEqual(["7x + 3 = 18"]);
   });
+  it("[S-GUIDED] a whole step gone wrong is rewritten, not patched by one term (8x = 12 must not become 8x = 32)", () => {
+    expect(plan("5x + 2 = 3x + 10", ["8x = 12"]).kind).toBe("rewrite");
+  });
+  it("[S-GUIDED] a joined x-term offers whole sides even before the classifier answers", () => {
+    const p = termPlan("4x + 3 = 11", ["7x = 11"]);
+    expect(p.sideMode).toBe(true);
+    expect(effectiveLabel(p, undefined)).toBe("combine-unlike");
+    const cs = choicesFor(p, null);
+    expect(cs.find((c) => c.right)!.text).toBe("4x + 3");
+    for (const c of cs) expect(c.text).not.toMatch(/\//);
+    expect(fixFor(p, null).line).toBe("4x + 3 = 11");
+  });
+  it("[S-GUIDED] a line with no x left is rewritten", () => {
+    expect(plan("3x = 12", ["x = 4", "4 = 5"]).kind).toBe("rewrite");
+  });
   it("[S-GUIDED] nothing crossed, no tutor", () => {
     expect(planTutor("2x = 12", ["x = 6"], null)).toBeNull();
   });

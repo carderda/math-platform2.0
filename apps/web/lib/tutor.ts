@@ -44,6 +44,11 @@ export type TutorPlan =
        * sides instead. Present only when the side as it was in the line above makes the line follow.
        */
       sideFix: { fixed: Fixed; right: Lin; wrongSide: string } | null;
+      /**
+       * Set when the one-term fix would teach something wrong but restoring the whole side works (the joined-term
+       * pattern of combine-unlike). Then Fix it offers sides whatever the classifier says, or before it answers.
+       */
+      sideMode: boolean;
     }
   | {
       /** No single term can be blamed: the student rewrites the line (SPEC 2.3). */
@@ -80,7 +85,54 @@ export function planTutor(problem: string, rawLines: readonly string[], firstMis
   const fixed: Fixed = line === wt.corrected ? { line, start, end, from } : { line: wt.corrected, start: 0, end: 0, from };
 
   const skipFind = terms.length === 2 && terms.some((u) => u.value.b.isZero() && u.value.a.eq(Q.ONE));
-  return { kind: "term", ...base, terms, target, skipFind, fixed, expected: wt.expected, sideFix: sideFixFor(problem, lines, firstMistake, prev, wrong, t) };
+  const sideFix = sideFixFor(problem, lines, firstMistake, prev, wrong, t);
+  // A line with no x left can't be repaired by one term into a useful step.
+  const noX = terms.every((u) => u.value.a.isZero());
+  if (noX || !explainable(prev, terms, t, wt.expected)) {
+    if (sideFix && !noX) return { kind: "term", ...base, terms, target, skipFind: false, fixed, expected: wt.expected, sideFix, sideMode: true };
+    return { kind: "rewrite", ...base };
+  }
+  return { kind: "term", ...base, terms, target, skipFind, fixed, expected: wt.expected, sideFix, sideMode: false };
+}
+
+/** A term's value as seen from the left side of "=". */
+const sided = (v: Lin, side: "lhs" | "rhs"): Lin => (side === "lhs" ? v : lin(v.a.neg(), v.b.neg()));
+
+/**
+ * Whether the one-term fix is a step a teacher would show: the fixed term must be made from terms of the line
+ * above (kept, moved across "=", or summed), all scaled by one common factor (dividing out, clearing fractions).
+ * When the student's whole step is wrong (5x + 2 = 3x + 10 → 8x = 12), E-TERM still blames one term and the
+ * "fix" (8x = 32) is no step at all: then the student rewrites the line instead.
+ */
+export function explainable(prev: string, terms: readonly TermSpan[], t: TermSpan, expected: Lin): boolean {
+  const prevTerms = splitTerms(prev);
+  if (!prevTerms) return false;
+  const v = sided(expected, t.side);
+  if (v.a.isZero() && v.b.isZero()) return true; // the term just goes
+  const kindX = !v.a.isZero();
+  const val = (l: Lin): Q => (kindX ? l.a : l.b);
+  const parts: Q[] = prevTerms.map((p) => val(sided(p.value, p.side))).filter((q) => !q.isZero());
+  // Scale factors: 1, and every ratio between another term of this line and a same-kind part of the line above
+  // (x-terms with x-terms, numbers with numbers), as E-TERM does.
+  const factors: Q[] = [Q.ONE];
+  const prevSided = prevTerms.map((p) => sided(p.value, p.side));
+  for (const u of terms) {
+    if (u === t) continue;
+    const w = sided(u.value, u.side);
+    for (const p of prevSided) {
+      if (!w.a.isZero() && !p.a.isZero()) factors.push(w.a.div(p.a));
+      if (!w.b.isZero() && !p.b.isZero()) factors.push(w.b.div(p.b));
+    }
+  }
+  const target = val(v);
+  const n = Math.min(parts.length, 10);
+  for (let mask = 1; mask < 1 << n; mask++) {
+    let sum = Q.ZERO;
+    for (let i = 0; i < n; i++) if (mask & (1 << i)) sum = sum.add(parts[i]!);
+    if (sum.isZero()) continue;
+    for (const f of factors) if (sum.mul(f).eq(target)) return true;
+  }
+  return false;
 }
 
 function sideFixFor(problem: string, lines: string[], n: number, prev: string, wrong: string, t: TermSpan): Extract<TutorPlan, { kind: "term" }>["sideFix"] {
@@ -124,7 +176,7 @@ function replacementText(wrong: string, t: TermSpan, corrected: string): string 
 export function signed(v: Lin): string {
   const c = v.a.isZero() ? v.b : v.a;
   const mag = c.sign() < 0 ? c.neg() : c;
-  const body = v.a.isZero() ? mag.toString() : mag.eq(Q.ONE) ? "x" : `${mag}x`;
+  const body = v.a.isZero() ? mag.toString() : mag.eq(Q.ONE) ? "x" : mag.isInt() ? `${mag}x` : `(${mag})x`;
   return `${c.sign() < 0 ? "−" : "+"} ${body}`;
 }
 
@@ -207,7 +259,7 @@ function shuffle<T>(xs: T[], seed: string): T[] {
 
 /** Four distinct choices: the right term, the student's own term, two distractors. Shuffled, signs always shown. */
 export function choicesFor(plan: Extract<TutorPlan, { kind: "term" }>, label: string | null): Choice[] {
-  if (label === "combine-unlike" && plan.sideFix) return sideChoices(plan, plan.sideFix);
+  if (plan.sideFix && (plan.sideMode || label === "combine-unlike")) return sideChoices(plan, plan.sideFix);
   const c = plan.expected;
   const s = plan.terms[plan.target]!.value;
   const solved = plan.skipFind;
@@ -246,7 +298,7 @@ function sideChoices(plan: TutorPlan, f: NonNullable<Extract<TutorPlan, { kind: 
 
 /** The fix the right choice applies: a whole side for combine-unlike, otherwise the term. */
 export const fixFor = (plan: Extract<TutorPlan, { kind: "term" }>, label: string | null): Fixed =>
-  label === "combine-unlike" && plan.sideFix ? plan.sideFix.fixed : plan.fixed;
+  plan.sideFix && (plan.sideMode || label === "combine-unlike") ? plan.sideFix.fixed : plan.fixed;
 
 /** Whether a label's own wording fits this line; when it doesn't, the tutor uses the generic wording. */
 export function labelFits(plan: TutorPlan, label: string | null): boolean {
@@ -263,7 +315,7 @@ export function labelFits(plan: TutorPlan, label: string | null): boolean {
 
 /** The label the wording and distractors use: the classifier's, if it fits this line. */
 export const effectiveLabel = (plan: TutorPlan, label: string | null | undefined): string | null =>
-  label && labelFits(plan, label) ? label : null;
+  plan.kind === "term" && plan.sideMode ? "combine-unlike" : label && labelFits(plan, label) ? label : null;
 
 /** The hint shown after a wrong pick, or for a rewrite. */
 export const hintFor = (plan: TutorPlan, label: string | null | undefined): string =>

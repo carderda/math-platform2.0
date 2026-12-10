@@ -69,6 +69,7 @@ export function StudentFlow({ problem, seed }: { problem: string; seed: number }
   const [fresh, setFresh] = useState<{ index: number; fixed: Fixed } | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const asking = useRef(0);
+  const [round, setRound] = useState(0);
 
   const solved = marking?.kind === "marked" && marking.solved;
   // S-WORK: every line is checked silently as it is written; nothing is shown until Submit.
@@ -132,7 +133,11 @@ export function StudentFlow({ problem, seed }: { problem: string; seed: number }
     if (m.kind !== "marked") return focus();
     setPhase("marked");
     setStep("find");
-    const next = recordAttempt(attempts, all, m);
+    setRound((r) => r + 1);
+    // Submitting the same working again is not a new attempt.
+    const last = attempts[attempts.length - 1];
+    const same = last && last.lines.join("\n") === all.map((l) => l.trim()).filter(Boolean).join("\n");
+    const next = same ? attempts : recordAttempt(attempts, all, m);
     setAttempts(next);
     if (m.firstMistake !== null) ask(all, next.length);
   };
@@ -241,7 +246,7 @@ export function StudentFlow({ problem, seed }: { problem: string; seed: number }
     ) : (
       <>
         <div className="btnrow">
-          <button className="btn primary" onClick={() => { setPhase("work"); focus(); }}>Keep going</button>
+          <button className="btn primary" onClick={() => { setMarking(null); setPhase("work"); focus(); }}>Keep going</button>
         </div>
         <p className="note">Every step is right so far. Keep going until you reach x = a number.</p>
       </>
@@ -257,7 +262,7 @@ export function StudentFlow({ problem, seed }: { problem: string; seed: number }
       leftLegend="YOUR WORKING"
       rightLegend={legend}
       left={<Working problem={problemRow} rows={rows} marking={marking} extra={<div className="controls">{controls}</div>} />}
-      right={plan ? <Tutor key={attempts.length} plan={plan} label={label} onFix={onFix} onRewrite={onRewrite} onStep={onStep} /> : null}
+      right={plan ? <Tutor key={round} plan={plan} label={label} onFix={onFix} onRewrite={onRewrite} onStep={onStep} /> : null}
     />
   );
 }
