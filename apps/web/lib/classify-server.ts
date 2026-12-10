@@ -14,7 +14,7 @@ export interface ClassifyInput {
 export interface ClassifyOutput {
   label: string | null;
   /** Why there is no label, for logs; never shown to the student. */
-  why?: "bad-input" | "no-mistake" | "no-key" | "timeout" | "error";
+  why?: "bad-input" | "no-mistake" | "no-key" | "capped" | "timeout" | "error";
 }
 
 const MAX_LINES = 12;
@@ -33,7 +33,13 @@ export function parseInput(body: unknown): ClassifyInput | null {
 /** The live classifier when ANTHROPIC_API_KEY is set, else null. */
 export const classifierFromEnv = (): Classifier | null => (process.env.ANTHROPIC_API_KEY ? liveClassifier() : null);
 
-export async function classifyWorking(body: unknown, classifier: Classifier | null, timeoutMs = TIMEOUT_MS): Promise<ClassifyOutput> {
+export async function classifyWorking(
+  body: unknown,
+  classifier: Classifier | null,
+  timeoutMs = TIMEOUT_MS,
+  /** Asked only right before a paid call (the daily spend cap, R-LIVE); false means no call. */
+  mayCall: () => Promise<boolean> = async () => true,
+): Promise<ClassifyOutput> {
   const input = parseInput(body);
   if (!input) return { label: null, why: "bad-input" };
   let facts;
@@ -44,6 +50,7 @@ export async function classifyWorking(body: unknown, classifier: Classifier | nu
   }
   if (facts.firstWrongLine === null) return { label: null, why: "no-mistake" };
   if (!classifier) return { label: null, why: "no-key" };
+  if (!(await mayCall())) return { label: null, why: "capped" };
   // Only the working up to the first crossed line: later lines are follow-through, not new evidence.
   const steps = input.lines.slice(0, facts.firstWrongLine);
   const req = buildRequest(linearDomain, { problem: input.problem, steps }, "pipeline", facts);

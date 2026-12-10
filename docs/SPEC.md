@@ -127,6 +127,6 @@ Every row has a stable ID. Tests cite it in a `describe`/`it` title as `[ID]`; c
 | T-CLASS | M4 | Simulated class: ~24 students, one 3-problem worksheet, timed replay; real tabs join |
 | R-README | M5 | README with architecture and the "simulated handwriting, no OCR" note |
 | R-CI | M5 | CI runs tests, typecheck and the spec check |
-| R-DEMO | M5 | 60 to 90 s demo |
-| R-LIVE | M5 | Live link with rate limit and daily spend cap |
+| R-DEMO | M5 | rev 1: 60 to 90 s demo: Claude writes the shot list (`docs/demo-script.md`), Carson records it with his voice |
+| R-LIVE | M5 | rev 1: live link on Netlify with the per-client rate limit and a $1/day spend cap (440 worst-case Haiku calls, Brisbane day, shared count in Netlify Blobs, fails closed); over the cap the tutor uses its generic wording |
 | X-DOMAIN2 | M6 | Optional second domain on the same engine |
