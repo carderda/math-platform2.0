@@ -12,13 +12,15 @@ Scope: one-variable linear equations, 3 to 5 line solutions, 8 misconceptions pl
 
 1. **Work.** Lines are written with no marking. The app checks every line silently; the student sees nothing.
 2. **Submit.** The whole working is shown with a colour per line, never colour alone (mark beside each):
-   - The problem line is shown plain, not boxed.
-   - Every working line is a 2px ink box with a hard offset shadow (the K3 box). The shadow colour is the verdict, and a word beside it says the same:
-     - green: correct given the problem ("✓ Correct")
-     - dark orange (accent `#e8590c`): the first wrong line ("✗ Mistake")
-     - yellow: wrong against the problem but correct given the student's own previous line ("→ Follows on")
+   - The problem line is shown plain, not boxed. No line numbers.
+   - Every working line is a 2px ink box with a hard offset shadow (the K3 box). All boxes take the width of the widest line, and the `=` signs line up in one column.
+   - The shadow colour is the verdict, with a mark in the margin (marks line up in one column). Icons only, no words, except where noted:
+     - green `#2f9e44`, green square with a white tick: correct given the problem
+     - dark orange `#e8590c`, orange square with a white ✕: a mistake. That is every line that does not follow from the line before it: the first wrong line, any later independent mistake, and a right value reached by a wrong step.
+     - yellow `#f5cf4a`: follow-through, a correct step from the student's own wrong line. Each such line gets two small yellow squares with words: a green tick "STEP" and an orange up-arrow "RESULT". These are the only working-line labels; to be revisited for an icon-only signal (Carson, 10 Dec 2026).
+     - all lines correct: the last line gets the green tick plus the word "SOLVED", with no box around it.
    - The wrong term is **not** marked. The student finds it; that is the point (Carson, 10 Dec 2026). No red anywhere on student screens.
-3. **Guided question.** One multiple-choice question about the wrong term, from a template per misconception. No skip, no "tell me".
+3. **Guided question.** One multiple-choice question about the wrong term in the first mistake, from a template per misconception. No skip, no "tell me".
 4. **Auto-fix.** On the chosen answer the wrong term fades out and the corrected term fades in. Lines below are erased. The student continues from the next line.
 5. **Re-submit.** If correct, a new problem (the generator picks one where repeating the misconception gives a different answer). Otherwise back to 2.
 
@@ -95,8 +97,8 @@ Every row has a stable ID. Tests cite it in a `describe`/`it` title as `[ID]`; c
 | C-CONFUSION | M2 | Confusion matrix |
 | S-INK | M3 | Ink composer from Carson's glyph library |
 | S-WORK | M3 | Student writes lines with no marking; silent check |
-| S-SUBMIT | M3 | Submit shows per-line colour plus mark; problem line unboxed (rev 1) |
-| S-COLOURS | M3 | Each working line in a K3 box whose hard shadow is green (correct) / dark orange (first wrong line) / yellow (follow-through); wrong term not marked (rev 1: was red on the wrong term) |
+| S-SUBMIT | M3 | Submit shows per-line colour plus mark; problem line unboxed; no line numbers (rev 2) |
+| S-COLOURS | M3 | Each working line in an equal-width K3 box, `=` aligned, shadow green (correct) / orange (mistake: any line not following from the one before) / yellow (follow-through); icon-only marks, STEP/RESULT on yellow lines, SOLVED on an all-correct last line; wrong term not marked (rev 2) |
 | S-GUIDED | M3 | One guided multiple-choice question per misconception, from templates, no skip |
 | S-AUTOFIX | M3 | Wrong term fades out, corrected term fades in, later lines erased |
 | S-NEXT | M3 | Re-submit leads to a generator problem where the misconception gives a different answer |
