@@ -29,7 +29,7 @@ The previous attempt is kept (attempt 1, attempt 2) so the teacher can see it.
 ## 3. Handwriting and typed
 
 - Handwriting is the input layer; text is the transcription. A line is stored as `ink` plus its transcription (`text`, and `latex` derived from it). The checker reads only `text`.
-- Simulated students: **all** student data is simulated (every benchmark and generated working). Their lines are shown as handwriting (`ink`), with the transcription beside them. There is no OCR or real transcription step, and the README says so (Carson, 10 Dec 2026).
+- Simulated students: **all** student data is simulated (every benchmark and generated working). The flow is three bookends: (1) the student's handwriting goes in; (2) it is transcribed to text/LaTeX, which the checker grades and nobody is shown; (3) the student gets their own handwriting back, graded in the boxes (Carson, 10 Dec 2026). There is no OCR or real transcription step, and the README says so (Carson, 10 Dec 2026).
 - "Test as student" (a real person trying the app) is **typed only**: lines are typed as text and shown as typed math. No handwriting and no transcription step.
 - Colours and marks are identical for handwritten and typed lines.
 - Ink comes from a **glyph library**: Carson handwrites about 20 symbols (0 to 9, x, + − × ÷ = ( ) / .) several times each, in 2 to 3 hands. Lines are assembled with small jitter in baseline, size and spacing. A capture page records strokes to `glyphs.json`.
@@ -97,7 +97,7 @@ Every row has a stable ID. Tests cite it in a `describe`/`it` title as `[ID]`; c
 | C-CI95 | M2 | Wilson 95% interval reported |
 | C-FALSEALARM | M2 | False-alarm rate on the 10 correct items, both for the pipeline (checker gates the LLM) and for the LLM alone (rev 1) |
 | C-CONFUSION | M2 | Confusion matrix |
-| S-INK | M3 | Ink composer from Carson's glyph library; every simulated student line is shown as ink with its text/LaTeX transcription (rev 1) |
+| S-INK | M3 | Ink composer from Carson's glyph library; simulated students see their own handwriting graded in the boxes; the text/LaTeX transcription is internal, not shown (rev 2) |
 | S-WORK | M3 | Student writes lines with no marking; silent check |
 | S-SUBMIT | M3 | Submit shows per-line colour plus mark; problem line unboxed; no line numbers (rev 2) |
 | S-COLOURS | M3 | Each working line in an equal-width K3 box, `=` aligned, shadow green (correct) / orange (mistake: any line not following from the one before) / yellow (follow-through); icon-only marks, STEP (tick) / RESULT (✕) on yellow lines, SOLVED on an all-correct last line; wrong term not marked (rev 3) |

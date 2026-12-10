@@ -19,7 +19,7 @@ export default function Home() {
       }
       right={
         <>
-          <p className="prompt">50 simulated students&apos; handwritten working, transcribed and marked.</p>
+          <p className="prompt">50 simulated students: their handwriting, graded.</p>
           <p className="note">Handwriting is simulated from a glyph library; there is no handwriting recognition.</p>
           <Link className="btn push" href="/sim" style={{ alignSelf: "flex-start", textDecoration: "none" }}>
             Open the list

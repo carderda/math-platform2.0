@@ -12,7 +12,10 @@ export function generateStaticParams() {
   return simulatedWorkings().map((w) => ({ id: w.id }));
 }
 
-/** A simulated student's handwritten working (ink), its transcription, and the marks after submit. */
+/**
+ * What the simulated student sees at review: their own handwriting, graded in the boxes. The text/LaTeX the
+ * checker graded from is internal (SPEC section 3) and is not shown here.
+ */
 // @spec S-INK
 export default async function SimPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -42,23 +45,9 @@ export default async function SimPage({ params }: { params: Promise<{ id: string
         </>
       }
       leftLegend="THEIR WORKING"
-      rightLegend="TRANSCRIPTION"
+      rightLegend=""
       left={<Working problem={problem} rows={rows} marking={marking} />}
-      right={
-        <>
-          <ol className="trans">
-            {w.lines.map((l, n) => (
-              <li key={n}>
-                <span className="k">LINE {n + 1}</span>
-                <span><TypedMath text={l.text} /></span>
-                <span className="k">LATEX</span>
-                <code>{l.latex}</code>
-              </li>
-            ))}
-          </ol>
-          <p className="note push">Handwriting is simulated from Carson&apos;s glyph library. Transcription is the stored text, not recognised.</p>
-        </>
-      }
+      right={null}
     />
   );
 }
