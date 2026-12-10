@@ -81,6 +81,7 @@ Source: the Style Contrast Board, rounds A to K. Final screen: K3 (https://claud
 2. **No escape hatch.** No "skip", "I don't know" or exit control on a question. [said, standing]
 3. **Previous working stays visible** on the left page while the question is answered. [said, standing]
 4. **The line to recheck is boxed, not circled.** 2px ink box with a hard accent shadow; no pencil circle. [said: "prefer a box or underline for neatness"]
+   After submit every working line gets that box (equal widths, `=` aligned, no line numbers); the shadow colour is the verdict (green / accent / yellow) with icon-only marks, except STEP / RESULT on follow-through lines and SOLVED on an all-correct last line. The problem line stays unboxed, and the wrong term itself is never marked, so the student has to find it. [said, 10 Dec 2026; SPEC section 2 has the detail]
 5. **Check is disabled until an option is picked.** Dashed grey, then solid ink once armed.
 6. **Light theme only** for now. [said: "light-only is fine"]
 7. **Maths in the serif.** Variables italic, true minus (U+2212), multiplication as x with proper spacing.
