@@ -42,9 +42,10 @@ Every attempt is kept (attempt 1, attempt 2). Only the teacher sees earlier atte
 
 ## 4. Teacher views (all MVP)
 
-- **3A Where students are:** rows by line number, name pills with time on the line. Long time is highlighted.
-- **3B Mistakes:** per problem, one column per distinct wrong working: previous line (green), wrong line (term in red), diagnosis, students. Outlined box per group. A repeat flag on students who keep making the same mistake.
-- **3C Needs attention:** students ordered by time on the slip, each with previous line and current line shown together.
+- **Layout (Carson, 10 Dec 2026):** one screen for the whole worksheet (direction 2, "progress bars"), plain words, no line-level detail. Header chips: working, finished, need you.
+- **3A Where students are (rev 1):** one row per question on the worksheet, not per line (Carson: "want insight into what problem they're on, don't care about what line"). Each row: the problem, a bar (finished it / has a mistake on it / not there yet), how many are on it, who is stuck. Clicking a row lists the names on it.
+- **3B Mistakes (rev 1):** grouped by misconception across the whole worksheet, biggest first: count, plain-words name, which questions, an example (previous line green, wrong line with the wrong term in red), the students, and Help all. A repeat flag on students who made the same mistake on more than one question.
+- **3C Needs attention (rev 1, "Go and see"):** one card per student with an unfixed mistake on any question, longest on the slip first, with the question, time, previous line and wrong line together, and Help.
 - **S3 Student panel:** the student's work up to the first mistake, the diagnosis, and Push question.
 - **Push question:** from 3A, 3B, 3C or S3, to one student or to everyone in a mistake group. It appears on the student's screen as step 3 above, even mid-working. The teacher sees the answer live.
 - Sync for the demo: BroadcastChannel between tabs. A real server is out of scope.
@@ -117,9 +118,9 @@ Every row has a stable ID. Tests cite it in a `describe`/`it` title as `[ID]`; c
 | S-NEXT | M3 | Re-submit leads to a generator problem where the misconception gives a different answer |
 | S-ATTEMPTS | M3 | Every attempt kept for the teacher views; the student sees only the current working (rev 1) |
 | S-TYPED | M3 | "Test as student" is typed text only, shown as typed math (rev 1: was typed display for the held-out items) |
-| T-STUCK | M4 | 3A where students are, with time on line |
-| T-MISTAKES | M4 | 3B mistakes grouped, only the wrong term highlighted, repeat flag |
-| T-ATTN | M4 | 3C needs attention with previous and current line |
+| T-STUCK | M4 | 3A where students are, per question: bar, count, who is stuck (rev 1) |
+| T-MISTAKES | M4 | 3B mistakes grouped by misconception across the worksheet, wrong term highlighted, repeat flag (rev 1) |
+| T-ATTN | M4 | 3C needs attention: per student, any question, previous and wrong line, time on slip (rev 1) |
 | T-PANEL | M4 | S3 student panel with diagnosis |
 | T-PUSH | M4 | Push question to one student or a mistake group, answer seen live |
 | T-SYNC | M4 | BroadcastChannel sync between student and teacher tabs |
