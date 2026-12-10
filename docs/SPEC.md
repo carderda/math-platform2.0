@@ -48,6 +48,10 @@ Every attempt is kept (attempt 1, attempt 2). Only the teacher sees earlier atte
 - **S3 Student panel:** the student's work up to the first mistake, the diagnosis, and Push question.
 - **Push question:** from 3A, 3B, 3C or S3, to one student or to everyone in a mistake group. It appears on the student's screen as step 3 above, even mid-working. The teacher sees the answer live.
 - Sync for the demo: BroadcastChannel between tabs. A real server is out of scope.
+- **The class (Carson, 10 Dec 2026):** about 24 simulated students on one shared worksheet (3 generator problems), each carrying at most one misconception, written in handwriting by the ink composer. They replay their working line by line on a timer so the views move like a live lesson. Any /student tab joins as one more student. A shared worksheet is needed for 3B to group (the 50 benchmark students each have their own problem).
+- **Diagnosis for simulated students:** the classifier's recorded label when one exists; until recordings are made (needs the API key), the generator's injected label stands in and is marked as such in code. Real tabs use the live label (S-LABEL).
+- **Push question (Carson, 10 Dec 2026):** sends the tutor (Find it, Fix it) for the student's first crossed line. The student's screen jumps to it even mid-working; the teacher sees each tap and pick live.
+- **Attempts** reach the teacher over the same channel (closes the S-ATTEMPTS sessionStorage gap).
 
 ## 5. Decisions so far
 
@@ -119,6 +123,7 @@ Every row has a stable ID. Tests cite it in a `describe`/`it` title as `[ID]`; c
 | T-PANEL | M4 | S3 student panel with diagnosis |
 | T-PUSH | M4 | Push question to one student or a mistake group, answer seen live |
 | T-SYNC | M4 | BroadcastChannel sync between student and teacher tabs |
+| T-CLASS | M4 | Simulated class: ~24 students, one 3-problem worksheet, timed replay; real tabs join |
 | R-README | M5 | README with architecture and the "simulated handwriting, no OCR" note |
 | R-CI | M5 | CI runs tests, typecheck and the spec check |
 | R-DEMO | M5 | 60 to 90 s demo |
