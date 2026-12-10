@@ -18,4 +18,10 @@ describe("[R-LIVE] daily spend cap", () => {
     const broken: CountStore = { get: () => Promise.reject(new Error("down")), set: () => Promise.resolve() };
     expect(await makeSpendCap(broken)()).toBe(false);
   });
+  it("[R-LIVE] a count that never answers fails closed, quickly", async () => {
+    const hung: CountStore = { get: () => new Promise(() => {}), set: () => Promise.resolve() };
+    const t0 = Date.now();
+    expect(await makeSpendCap(hung, 10, Date.now, 20)()).toBe(false);
+    expect(Date.now() - t0).toBeLessThan(1_000);
+  });
 });
