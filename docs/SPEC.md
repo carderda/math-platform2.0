@@ -12,10 +12,13 @@ Scope: one-variable linear equations, 3 to 5 line solutions, 8 misconceptions pl
 
 1. **Work.** Lines are written with no marking. The app checks every line silently; the student sees nothing.
 2. **Submit.** The whole working is shown with a colour per line, never colour alone (mark beside each):
-   - green: correct given the problem
-   - red: the first wrong line, with only the wrong term highlighted, labelled "Mistake"
-   - yellow: wrong against the problem but correct given the student's own previous line (follow-through)
-3. **Guided question.** One multiple-choice question about the red term, from a template per misconception. No skip, no "tell me".
+   - The problem line is shown plain, not boxed.
+   - Every working line is a 2px ink box with a hard offset shadow (the K3 box). The shadow colour is the verdict, and a word beside it says the same:
+     - green: correct given the problem ("✓ Correct")
+     - dark orange (accent `#e8590c`): the first wrong line ("✗ Mistake")
+     - yellow: wrong against the problem but correct given the student's own previous line ("→ Follows on")
+   - The wrong term is **not** marked. The student finds it; that is the point (Carson, 10 Dec 2026). No red anywhere on student screens.
+3. **Guided question.** One multiple-choice question about the wrong term, from a template per misconception. No skip, no "tell me".
 4. **Auto-fix.** On the chosen answer the wrong term fades out and the corrected term fades in. Lines below are erased. The student continues from the next line.
 5. **Re-submit.** If correct, a new problem (the generator picks one where repeating the misconception gives a different answer). Otherwise back to 2.
 
@@ -83,7 +86,7 @@ Every row has a stable ID. Tests cite it in a `describe`/`it` title as `[ID]`; c
 | E-TAXON | M1 | Taxonomy `linear-misconceptions-0` (8 misconceptions plus labels) |
 | E-SIM | M1 | Buggy-procedure simulator with verified items per label |
 | E-GEN | M1 | Problem generator and correct-solution generator |
-| E-TERM | M1 | "Which term differs" for term-level red highlighting |
+| E-TERM | M1 | "Which term differs", for the guided question, auto-fix and teacher views (rev 1: not shown to the student at submit) |
 | C-PROMPT | M2 | LLM classifier prompt, pinned model `claude-haiku-5-5` at effort `high` so it thinks before answering, structured JSON, given the checker's wrong line and wrong term; answers recorded and replayed (rev 2: temp 0 is not available on current models; effort high added) |
 | C-DOMAIN | M2 | `Domain` interface (taxonomy, checker, simulator) |
 | C-EVAL | M2 | Eval harness: top-1 accuracy on the 10 held-out items |
@@ -92,8 +95,8 @@ Every row has a stable ID. Tests cite it in a `describe`/`it` title as `[ID]`; c
 | C-CONFUSION | M2 | Confusion matrix |
 | S-INK | M3 | Ink composer from Carson's glyph library |
 | S-WORK | M3 | Student writes lines with no marking; silent check |
-| S-SUBMIT | M3 | Submit shows per-line colour plus mark |
-| S-COLOURS | M3 | Green / red (first wrong term only) / yellow (follow-through) |
+| S-SUBMIT | M3 | Submit shows per-line colour plus mark; problem line unboxed (rev 1) |
+| S-COLOURS | M3 | Each working line in a K3 box whose hard shadow is green (correct) / dark orange (first wrong line) / yellow (follow-through); wrong term not marked (rev 1: was red on the wrong term) |
 | S-GUIDED | M3 | One guided multiple-choice question per misconception, from templates, no skip |
 | S-AUTOFIX | M3 | Wrong term fades out, corrected term fades in, later lines erased |
 | S-NEXT | M3 | Re-submit leads to a generator problem where the misconception gives a different answer |
