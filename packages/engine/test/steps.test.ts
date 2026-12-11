@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { Q, gradeSteps, inferOpRow, inferOpRows, movesLeft, parseEquation, parseOpRow } from "../src";
+import {
+  expectedBefore, Q, gradeSteps, inferOpRow, inferOpRows, movesLeft, parseEquation, parseOpRow } from "../src";
 
 const P = "4x - 1 = 8x - 9";
 const kinds = (lines: string[]) => gradeSteps(P, lines).steps.map((s) => (s.kind === "eq" ? `${s.verdict}${s.gap ? "+gap" : ""}` : s.kind === "op" ? `op:${s.verdict}${s.extra ? "+extra" : ""}` : "unclear"));
@@ -130,9 +131,14 @@ describe("right but not finished [G-UNFINISHED]", () => {
 });
 
 describe("extra moves [G-EXTRA]", () => {
-  it("moving a term that was already in place", () => {
-    const g = gradeSteps("-4x - 1 = -9", ["+4x +4x", "-1 = -9 + 4x"]);
+  it("a move that cancels no term", () => {
+    const g = gradeSteps("2x + 4 = 10", ["+3 +3", "2x + 7 = 13"]);
     expect(g.steps[0]).toMatchObject({ kind: "op", verdict: "ok", extra: true });
+  });
+  it("moving x to the other side cancels a term, so it is not extra (reviewers, 11 Dec)", () => {
+    expect(gradeSteps("-4x - 1 = -9", ["+4x +4x", "-1 = -9 + 4x"]).steps[0]).toMatchObject({ verdict: "ok", extra: false });
+    expect(gradeSteps("9x - 2 = 10x + 6", ["-10x -10x", "-x - 2 = 6"]).steps[0]).toMatchObject({ verdict: "ok", extra: false });
+    expect(gradeSteps("3x + 12 = 27", ["÷3 ÷3", "x + 4 = 9"]).steps[0]).toMatchObject({ verdict: "ok", extra: false });
   });
   it("a useful move is not extra, whichever side x ends up on", () => {
     expect(gradeSteps(P, ["-4x -4x", "-1 = 4x - 9"]).steps[0]).toMatchObject({ verdict: "ok", extra: false });
@@ -153,12 +159,50 @@ describe("quicker way [G-TIP]", () => {
     expect(g.tip).toMatchObject({ kind: "collect", op: "-8x", terms: "4x - 8x", next: "-4x - 1 = -9" });
   });
   it("an extra move", () => {
-    const g = gradeSteps("-4x - 1 = -9", ["+4x +4x", "-1 = -9 + 4x", "+9 +9", "8 = 4x", "÷4 ÷4", "2 = x"]);
+    const g = gradeSteps("2x + 4 = 10", ["+3 +3", "2x + 7 = 13", "-7 -7", "2x = 6", "÷2 ÷2", "x = 3"]);
     expect(g.state).toBe("solved");
-    expect(g.tip).toMatchObject({ kind: "extra", op: "+4x", used: 3, needed: 2 });
+    expect(g.tip).toMatchObject({ kind: "extra", op: "+3", used: 3, needed: 2 });
   });
   it("no tip for complete, short working, or before SOLVED", () => {
     expect(gradeSteps(P, ["-8x -8x", "-4x - 1 = -9", "+1 +1", "-4x = -8", "÷-4 ÷-4", "x = 2"]).tip).toBeNull();
     expect(gradeSteps(P, ["-8x -8x", "4x - 8x - 1 = -9", "-4x - 1 = -9"]).tip).toBeNull();
+  });
+});
+
+describe("[G-WRONGOP] a row that undoes the wrong way", () => {
+  it("[G-WRONGOP] −3 on 3x, ÷2 on x/2, ×3 on 3x, +8x where 8x is: crossed, with the move that undoes it", () => {
+    expect(gradeSteps("3x = 24", ["-3 -3", "x = 21"]).steps[0]).toMatchObject({ kind: "op", verdict: "wrong-op", undo: "÷ 3" });
+    expect(gradeSteps("x/2 = 7", ["÷2 ÷2", "x = 3.5"]).steps[0]).toMatchObject({ verdict: "wrong-op", undo: "× 2" });
+    expect(gradeSteps("3x = 24", ["×3 ×3", "9x = 72"]).steps[0]).toMatchObject({ verdict: "wrong-op", undo: "÷ 3" });
+    expect(gradeSteps(P, ["+8x +8x", "12x - 1 = 16x - 9"]).steps[0]).toMatchObject({ verdict: "wrong-op", undo: "−8x" });
+  });
+  it("[G-WRONGOP] the line under it follows the student's own move: follow-through, not the first mistake", () => {
+    const g = gradeSteps("3x = 24", ["-3 -3", "x = 21"]);
+    expect(g.firstMistake).toBeNull();
+    expect(g.state).toBe("op-problem");
+    expect(g.steps[1]).toMatchObject({ kind: "eq", verdict: "ok", followThrough: true, gap: false });
+  });
+});
+
+describe("[G-MOVE] the line a row should give", () => {
+  it("[G-MOVE] expectedBefore applies the rows since the last equation", () => {
+    expect(expectedBefore(P, ["-8x -8x", "-4x - 1 = -9", "+1 +1", "-5x = -8"], 4)).toBe("-4x = -8");
+    expect(expectedBefore(P, ["-8x -8x", "-4x - 1 = 9"], 2)).toBe("-4x - 1 = -9");
+    expect(expectedBefore(P, ["-4x - 1 = -9"], 1)).toBeNull();
+  });
+});
+
+describe("[G-YEAR7] how Year 7s write", () => {
+  it("[G-YEAR7] dividing in place (4x/4 = 8/4) shows the move: no gap", () => {
+    expect(gradeSteps("4x = 8", ["4x/4 = 8/4", "x = 2"])).toMatchObject({ state: "solved" });
+  });
+  it("[G-YEAR7] a check line after the answer is right and doesn't stop SOLVED", () => {
+    const g = gradeSteps(P, ["-8x -8x", "-4x - 1 = -9", "+1 +1", "-4x = -8", "÷-4 ÷-4", "x = 2", "4(2) - 1 = 8(2) - 9"]);
+    expect(g.state).toBe("solved");
+    expect(g.steps[6]).toMatchObject({ kind: "eq", verdict: "ok", check: true });
+  });
+  it("[G-YEAR7] two moves in one row are read as one row per side", () => {
+    expect(parseOpRow("-4x - 9  -4x - 9")).toMatchObject({ left: { kind: "+" }, right: { kind: "+" } });
+    expect(gradeSteps("2x + 9 = 4x + 1", ["-4x-9  -4x-9", "-2x = -8", "÷-2 ÷-2", "x = 4"]).state).toBe("solved");
   });
 });

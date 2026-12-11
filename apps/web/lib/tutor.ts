@@ -1,4 +1,4 @@
-import { type Lin, Q, type TermSpan, checkSolution, lin, parseEquation, splitTerms, wrongTerm } from "@mf/engine";
+import { type Lin, Q, type TermSpan, checkSolution, expectedBefore, lin, parseEquation, splitTerms, wrongTerm } from "@mf/engine";
 import { previousEquation, workingLines } from "./marks";
 import { wordingFor } from "./tutor-wording";
 
@@ -68,7 +68,12 @@ export function planTutor(problem: string, rawLines: readonly string[], firstMis
   if (wrong === undefined) return null;
   const prev = previousEquation(problem, lines, firstMistake); // a both-sides row above it is skipped (SPEC 2a)
   const base = { line: firstMistake, prev, wrong };
-  const wt = wrongTerm(prev, wrong);
+  // With both-sides rows above, judge against what those rows give (−4x − 1 = −9, +1 +1 → −4x = −8), so the
+  // wrong term is the one that breaks the student's own move; fall back to the equation above.
+  const ref = expectedBefore(problem, lines, firstMistake);
+  const byRef = ref ? wrongTerm(ref, wrong) : null;
+  const wt = byRef ?? wrongTerm(prev, wrong);
+  const judgeAgainst = byRef ? ref! : prev;
   const terms = splitTerms(wrong);
   if (!wt || !terms) return { kind: "rewrite", ...base };
   const target = terms.findIndex((t) => t.start === wt.term.start);
@@ -88,7 +93,7 @@ export function planTutor(problem: string, rawLines: readonly string[], firstMis
   const sideFix = sideFixFor(problem, lines, firstMistake, prev, wrong, t);
   // A line with no x left can't be repaired by one term into a useful step.
   const noX = terms.every((u) => u.value.a.isZero());
-  if (noX || !explainable(prev, terms, t, wt.expected)) {
+  if (noX || !explainable(judgeAgainst, terms, t, wt.expected)) {
     if (sideFix && !noX) return { kind: "term", ...base, terms, target, skipFind: false, fixed, expected: wt.expected, sideFix, sideMode: true };
     return { kind: "rewrite", ...base };
   }
