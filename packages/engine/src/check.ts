@@ -51,6 +51,11 @@ export function checkSolution(problem: string, lines: readonly string[]): CheckR
     const line = i + 1;
     try {
       const eq = parseEquation(text);
+      // A check (x put back in, both sides equal): right, and changes nothing (G-MOVE, Year 7 checks).
+      if (eq.lhs.a.isZero() && eq.rhs.a.isZero() && eq.lhs.b.eq(eq.rhs.b)) {
+        verdicts.push({ line, text, verdict: "ok", followThrough: false });
+        continue;
+      }
       const sol = solveEquation(eq);
       const verdict: Verdict = sameSolution(sol, prev) ? "ok" : "wrong";
       if (verdict === "wrong" && firstWrongLine === null) firstWrongLine = line;

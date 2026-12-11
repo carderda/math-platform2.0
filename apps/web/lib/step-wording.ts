@@ -3,13 +3,13 @@ import { type Marking, workingLines } from "./marks";
 
 /**
  * Plain words for the step grader's verdicts (SPEC 2a), written for a Year 7 student. One sentence each; the
- * page already shows where (the dashed gap, the crossed row, the dashed x = ? line).
+ * page already shows where (the dashed gap, the boxed row, the dashed x = ? line).
  */
 
 // @spec G-UNFINISHED
 export function stateNote(m: Extract<Marking, { kind: "marked" }>, rawLines: readonly string[]): string {
   const lines = workingLines(rawLines);
-  const extra = m.marks.includes("op-extra") ? " The EXTRA MOVE row moved a term that was already in place, which adds a step." : "";
+  const extra = m.marks.includes("op-extra") ? " The EXTRA MOVE row doesn’t cancel any term, so it adds a step." : "";
   switch (m.state) {
     case "unfinished":
       return `Every step is right. Keep going until x is on its own.${extra}`;
@@ -22,6 +22,11 @@ export function stateNote(m: Extract<Marking, { kind: "marked" }>, rawLines: rea
     case "gaps":
       return `Every line is right, but show each move: click the dashed gap and write what you did to both sides.${extra}`;
     case "op-problem": {
+      const w = m.marks.indexOf("op-wrong-op");
+      if (w >= 0) {
+        const row = (lines[w] ?? "").trim().split(/\s{2,}|\s(?=[+\-−×÷*/])/)[0] ?? "";
+        return `${row.replace(/-/g, "−")} doesn’t undo it. Use the opposite: ${m.undo?.[w] ?? "the opposite operation"} on both sides. Click the row in the box to change it.`;
+      }
       const bad = m.marks.find((k) => k === "op-one-side" || k === "op-mismatch" || k === "op-invalid");
       const why =
         bad === "op-one-side"
@@ -29,7 +34,7 @@ export function stateNote(m: Extract<Marking, { kind: "marked" }>, rawLines: rea
           : bad === "op-mismatch"
             ? "Do the same thing to both sides."
             : "Multiplying or dividing both sides by 0 doesn’t keep them equal.";
-      return `${why} Click the crossed row to change it.`;
+      return `${why} Click the row in the box to change it.`;
     }
     default:
       return "";
@@ -52,6 +57,6 @@ export function tipParts(tip: StepTip): { text: string; math?: boolean }[] {
   return [
     { text: `Right, in ${tip.used} moves. ${tip.needed} would do: ` },
     { text: tip.op, math: true },
-    { text: " moved a term that was already where it needed to be." },
+    { text: " doesn’t cancel any term." },
   ];
 }

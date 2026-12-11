@@ -199,6 +199,10 @@ svg.coil .gloss { fill: none; stroke: var(--ground); stroke-width: 1.1; stroke-l
 .op-anchor-end > .op-out-lhs { position: absolute; top: 0; right: calc(100% + 0.35em); white-space: nowrap; }
 .eqn.opline.unreadable { border: 2px dashed var(--ink); }
 .mark.small { gap: 8px; font-size: 10.5px; }
+/* A wrong both-sides row and the line written from it: one mistake box round both (Carson, 11 Dec 2026). */
+.opgroup { grid-column: 1 / 4; justify-self: stretch; display: grid; grid-template-columns: subgrid; row-gap: 10px; padding: 6px 0; border: 2px solid var(--ink); background: var(--surface); box-shadow: 4px 4px 0 var(--bad); }
+.opgroup > .eqn { grid-column: 1 / 4; }
+.opgroup > .eqn.ingroup { background: transparent; }
 /* G-MOVE: the gap above a line whose move was not written. */
 .gapnote { grid-column: 1 / -1; justify-self: start; border: 0; border-left: 3px dashed var(--accent, #e8590c); background: transparent; margin: -4px 0 -4px 16px; padding: 3px 12px; font: 700 11px var(--font-mono), monospace; letter-spacing: 0.06em; color: var(--ink); text-align: left; }
 button.gapnote { cursor: pointer; }

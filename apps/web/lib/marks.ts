@@ -4,7 +4,7 @@ import { type StepState, type StepTip, gradeSteps, parseOpRow } from "@mf/engine
  * What the student sees beside one working line after Submit. Equation lines: correct / mistake / follow.
  * Both-sides rows (SPEC 2a): a small tick, a tick with EXTRA MOVE, or a small ✕ with its reason.
  */
-export type LineMark = "correct" | "mistake" | "follow" | "op-ok" | "op-extra" | "op-one-side" | "op-mismatch" | "op-invalid";
+export type LineMark = "correct" | "mistake" | "follow" | "op-ok" | "op-extra" | "op-one-side" | "op-mismatch" | "op-invalid" | "op-wrong-op";
 
 export type Marking =
   /**
@@ -21,6 +21,8 @@ export type Marking =
       skipped: number[];
       /** First line that doesn't follow from the line before it (1-based), or null. */
       firstMistake: number | null;
+      /** For each line: the move that would undo the term a wrong-op row aimed at ("÷ 3"), else null. */
+      undo?: (string | null)[];
       /** Every line right, every move shown, and the last line is x = a number in simplest form. */
       solved: boolean;
       state: StepState;
@@ -68,5 +70,6 @@ export function markWorking(problem: string, rawLines: readonly string[]): Marki
   });
   const gaps = g.steps.map((s) => s.kind === "eq" && s.gap);
   const skipped = g.steps.map((s) => (s.kind === "eq" ? s.skipped : 0));
-  return { kind: "marked", marks, gaps, skipped, firstMistake: g.firstMistake, solved: g.state === "solved", state: g.state, tip: g.tip };
+  const undo = g.steps.map((s) => (s.kind === "op" && s.undo ? s.undo : null));
+  return { kind: "marked", marks, gaps, skipped, undo, firstMistake: g.firstMistake, solved: g.state === "solved", state: g.state, tip: g.tip };
 }

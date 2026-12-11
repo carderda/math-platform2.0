@@ -71,11 +71,20 @@ export function parseOpRow(src: string): OpRow | null {
     parts.push({ text: s.slice(start, i).trim(), kind, amount });
     ws();
   }
+  // Two moves in one row ("-4x + 9  -4x + 9"): the same terms twice, read as one part per side.
+  if (parts.length >= 4 && parts.length % 2 === 0 && parts.every((p) => p.kind === "+" || p.kind === "-")) {
+    const h = parts.length / 2;
+    const signed = (p: OpPart): Lin => (p.kind === "+" ? p.amount : lin(p.amount.a.neg(), p.amount.b.neg()));
+    const sum = (ps: OpPart[]): Lin => ps.map(signed).reduce((acc, v) => linAdd(acc, v), lin(0, 0));
+    const L = parts.slice(0, h), R = parts.slice(h);
+    const mk = (ps: OpPart[]): OpPart => ({ text: ps.map((p) => p.text).join(" "), kind: "+", amount: sum(ps) });
+    return { left: mk(L), right: mk(R) };
+  }
   if (parts.length === 0 || parts.length > 2) return null;
   return parts.length === 2 ? { left: parts[0]!, right: parts[1]! } : { left: parts[0]!, right: null };
 }
 
-type Effect = { add: Lin } | { scale: Q };
+export type Effect = { add: Lin } | { scale: Q };
 
 const effectOf = (p: OpPart): Effect | null => {
   if (p.kind === "+") return { add: p.amount };
@@ -91,6 +100,52 @@ const sameEffect = (e: Effect, f: Effect): boolean =>
 
 const apply = (eq: Equation, e: Effect): Equation =>
   "add" in e ? { lhs: linAdd(eq.lhs, e.add), rhs: linAdd(eq.rhs, e.add) } : { lhs: linScale(eq.lhs, e.scale), rhs: linScale(eq.rhs, e.scale) };
+
+const mag = (q: Q): Q => (q.sign() < 0 ? q.neg() : q);
+const showNum = (q: Q): string => (q.sign() < 0 ? `(−${q.neg()})` : `${q}`);
+const showTerm = (v: Lin): string => {
+  const c = v.a.isZero() ? v.b : v.a;
+  const body = v.a.isZero() ? `${mag(c)}` : mag(c).eq(Q.ONE) ? "x" : `${mag(c)}x`;
+  return `${c.sign() < 0 ? "−" : "+"}${body}`;
+};
+
+/**
+ * What a right-on-both-sides move does for this equation (Year 7: every move should undo something).
+ * "useful": it cancels a term or makes progress; "extra": it cancels nothing; "wrong-op": it is aimed at a term
+ * but uses the wrong opposite, with the move that would undo that term.
+ */
+// @spec G-EXTRA
+export function judgeMove(eq: Equation, e: Effect): { kind: "useful" } | { kind: "extra" } | { kind: "wrong-op"; undo: string } {
+  const sides = [eq.lhs, eq.rhs];
+  if ("add" in e) {
+    const v = e.add;
+    if (!v.a.isZero() && !v.b.isZero()) {
+      // Two moves at once: useful if either part cancels a term.
+      const cancels = sides.some((s) => (!s.a.isZero() && s.a.add(v.a).isZero()) || (!s.b.isZero() && s.b.add(v.b).isZero()));
+      return cancels ? { kind: "useful" } : { kind: "extra" };
+    }
+    const isX = !v.a.isZero();
+    // Cancels a term of its kind on some side: the normal move.
+    if (sides.some((s) => (isX ? !s.a.isZero() && s.a.add(v.a).isZero() : !s.b.isZero() && s.b.add(v.b).isZero()))) return { kind: "useful" };
+    // The same term again (adds +8x where 8x is): the right term, the wrong way.
+    const same = sides.find((s) => (isX ? !s.a.isZero() && s.a.eq(v.a) : !s.b.isZero() && s.b.eq(v.b)));
+    if (same) return { kind: "wrong-op", undo: showTerm(lin(v.a.neg(), v.b.neg())) };
+    // A number equal to a coefficient, on a side with x and no number (3x = 24 with −3): undo × by ÷.
+    if (!isX) {
+      const coef = sides.find((s) => !s.a.isZero() && s.b.isZero() && !mag(s.a).eq(Q.ONE) && mag(s.a).eq(mag(v.b)));
+      if (coef) return { kind: "wrong-op", undo: `÷ ${showNum(coef.a)}` };
+    }
+    return { kind: "extra" };
+  }
+  const k = e.scale;
+  for (const s of sides) {
+    if (s.a.isZero() || !s.b.isZero() || mag(s.a).eq(Q.ONE)) continue;
+    // ×3 on 3x, or ÷2 on x/2 (× ½ on ½x): the operation x already has, done again.
+    if (!k.eq(s.a)) continue;
+    return { kind: "wrong-op", undo: s.a.isInt() ? `÷ ${showNum(s.a)}` : `× ${showNum(Q.ONE.div(s.a))}` };
+  }
+  return { kind: "useful" };
+}
 
 /** Same sides, or the same sides swapped: collecting, reordering and swapping need no both-sides row. */
 const sameUpToSwap = (p: Equation, q: Equation): boolean =>
@@ -121,10 +176,15 @@ export type StepGrade =
       gap: boolean;
       /** For a gap: how many moves the line skipped (at least 1). */
       skipped: number;
+      /** A check line: x put back in to test the answer. Right; not part of the solving. */
+      check?: boolean;
     }
   | {
       kind: "op";
-      verdict: "ok" | "one-side" | "mismatch" | "invalid";
+      /** "wrong-op": a real move that undoes the wrong way (3x = 24 with −3, x/2 = 7 with ÷2); see `undo`. */
+      verdict: "ok" | "one-side" | "mismatch" | "invalid" | "wrong-op";
+      /** For "wrong-op": what undoes the term it was aimed at, as a student would write it ("÷ 3", "× 2", "−8x"). */
+      undo?: string;
       /** Right, but brings the equation no closer to solved (G-EXTRA). */
       extra: boolean;
     }
@@ -165,6 +225,18 @@ export function finishedText(line: string): boolean {
 
 const isEqLine = (s: string): boolean => s.includes("=");
 
+/**
+ * The move written into the line itself, Year 7 style: "4x/4 = 8/4" divides both sides of 4x = 8 by 4 in place,
+ * so it shows the move and needs no row of its own.
+ */
+function shownInline(text: string, before: Equation, eq: Equation): boolean {
+  const sides = text.replace(/[−–—]/g, "-").split("=");
+  if (sides.length !== 2) return false;
+  const den = sides.map((t) => /\/\s*\(?\s*(-?\s*\d+)\s*\)?\s*$/.exec(t.trim())?.[1]?.replace(/\s/g, ""));
+  if (!den[0] || den[0] !== den[1] || Number(den[0]) === 0) return false;
+  return sameUpToSwap(apply(before, { scale: Q.ONE.div(Q.of(BigInt(den[0]))) }), eq);
+}
+
 /** Grades a working (blank lines already removed) against its problem. */
 // @spec G-MOVE
 export function gradeSteps(problem: string, lines: readonly string[]): StepResult {
@@ -177,6 +249,8 @@ export function gradeSteps(problem: string, lines: readonly string[]): StepResul
   let firstMistake: number | null = null;
   const rows: (OpRow | null)[] = [];
   const eqs: (Equation | null)[] = [];
+  /** A wrong-op row came just before: the next equation follows the student's move, so it is not the mistake. */
+  let wrongMoveBefore = false;
 
   for (const [i, text] of lines.entries()) {
     if (isEqLine(text)) {
@@ -190,13 +264,21 @@ export function gradeSteps(problem: string, lines: readonly string[]): StepResul
         eqs.push(null);
         continue;
       }
+      // A check: x put back in, no x left, both sides equal ("4(2) - 1 = 8(2) - 9"). Right, and changes nothing.
+      if (eq.lhs.a.isZero() && eq.rhs.a.isZero() && eq.lhs.b.eq(eq.rhs.b)) {
+        eqs.push(null);
+        steps.push({ kind: "eq", verdict: "ok", followThrough: false, gap: false, skipped: 0, check: true });
+        continue;
+      }
       eqs.push(eq);
       const sol = solveEquation(eq);
-      const ok = sameSolution(sol, prevSol);
+      const followsWrongMove = wrongMoveBefore;
+      wrongMoveBefore = false;
+      const ok = sameSolution(sol, prevSol) || followsWrongMove;
       if (!ok && firstMistake === null) firstMistake = i + 1;
-      const gap = ok && expected !== null && !sameUpToSwap(eq, expected);
+      const gap = ok && expected !== null && !sameUpToSwap(eq, expected) && !shownInline(text, expected, eq);
       const skipped = gap && expected ? Math.max(1, movesLeft(expected) - movesLeft(eq)) : 0;
-      steps.push({ kind: "eq", verdict: ok ? "ok" : "wrong", followThrough: ok && !sameSolution(sol, problemSol), gap, skipped });
+      steps.push({ kind: "eq", verdict: ok ? "ok" : "wrong", followThrough: ok && !sameSolution(sol, problemSol), gap: gap && !followsWrongMove, skipped: followsWrongMove ? 0 : skipped });
       prevSol = sol;
       expected = eq;
       continue;
@@ -226,14 +308,23 @@ export function gradeSteps(problem: string, lines: readonly string[]): StepResul
     }
     let extra = false;
     if (expected) {
-      const after = apply(expected, l);
-      extra = movesLeft(after) >= movesLeft(expected);
-      expected = after;
+      const j = judgeMove(expected, l);
+      if (j.kind === "wrong-op") {
+        steps.push({ kind: "op", verdict: "wrong-op", extra: false, undo: j.undo });
+        // The next equation line carries the student's own move: judged as follow-through, not a new mistake.
+        expected = null;
+        wrongMoveBefore = true;
+        continue;
+      }
+      extra = j.kind === "extra";
+      expected = apply(expected, l);
     }
     steps.push({ kind: "op", verdict: "ok", extra });
   }
 
-  const last = lines.length - 1;
+  // Check lines after the answer don't count as the last line of the solving.
+  let last = lines.length - 1;
+  while (last > 0 && steps[last]?.kind === "eq" && (steps[last] as { check?: boolean }).check) last--;
   const lastStep = steps[last];
   let state: StepState;
   if (steps.some((s) => s.kind === "unclear")) state = "unclear";
@@ -333,4 +424,45 @@ export function inferOpRows(prev: Equation, next: Equation): string[] | null {
     if (x && c) return [`${x} ${x}`, `${c} ${c}`];
   }
   return null;
+}
+
+const renderSide = (v: Lin): string => {
+  const parts: string[] = [];
+  if (!v.a.isZero()) parts.push(showTerm(lin(v.a, 0)));
+  if (!v.b.isZero()) parts.push(showTerm(lin(0, v.b)));
+  if (!parts.length) return "0";
+  return parts.map((t, i) => (i === 0 ? (t.startsWith("+") ? t.slice(1) : t) : ` ${t[0]} ${t.slice(1)}`)).join("").replace(/−/g, "-");
+};
+
+/**
+ * What line n (1-based) should say: the equation above it with the both-sides rows since then applied, written
+ * collected ("-4x = -8"). Null when no row sits between them or a row is not a clean move. The tutor judges the
+ * crossed line against this, so the wrong term is the one that breaks the student's own written move.
+ */
+// @spec G-MOVE
+export function expectedBefore(problem: string, lines: readonly string[], n: number): string | null {
+  let cur: Equation;
+  try {
+    cur = parseEquation(problem);
+  } catch {
+    return null;
+  }
+  let rowsSince = 0;
+  for (const text of lines.slice(0, n - 1)) {
+    if (isEqLine(text)) {
+      try {
+        cur = parseEquation(text);
+      } catch {
+        return null;
+      }
+      rowsSince = 0;
+      continue;
+    }
+    const row = parseOpRow(text);
+    const l = row?.left && effectOf(row.left), r = row?.right && effectOf(row.right);
+    if (!l || !r || !sameEffect(l, r)) return null;
+    cur = apply(cur, l);
+    rowsSince++;
+  }
+  return rowsSince ? `${renderSide(cur.lhs)} = ${renderSide(cur.rhs)}` : null;
 }

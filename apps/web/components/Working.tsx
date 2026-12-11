@@ -63,6 +63,17 @@ export function Working({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const marks = marking?.kind === "marked" ? marking.marks : [];
+  // A wrong both-sides row and the line written from it are one mistake (Carson, 11 Dec 2026): one red box round
+  // both, one plain ✕. `groupWith[i]` is the line index the row at i is boxed with (itself if no line follows).
+  const BAD_ROW = new Set(["op-one-side", "op-mismatch", "op-invalid", "op-wrong-op"]);
+  const inGroup = new Map<number, number>();
+  rows.forEach((r, i) => {
+    if (!r.op || !BAD_ROW.has(marks[i] ?? "")) return;
+    inGroup.set(i, i);
+    const next = rows[i + 1];
+    if (next && !next.op && !next.input && !(marking?.kind === "marked" && marking.gaps[i + 1])) inGroup.set(i + 1, i);
+  });
   const unreadable = new Set(marking?.kind === "unreadable" ? marking.lines : []);
   const noEquals = new Set(marking?.kind === "unreadable" ? marking.noEquals : []);
   const otherLetter = new Set(marking?.kind === "unreadable" ? marking.otherLetter : []);
@@ -77,6 +88,37 @@ export function Working({
       </div>
       {rows.map((r, i) => {
         const n = i + 1;
+        if (inGroup.has(i)) {
+          if (inGroup.get(i) !== i) return null; // drawn inside the group that starts at its row
+          const members = rows.flatMap((m, j) => (inGroup.get(j) === i ? [{ m, j }] : []));
+          const gap = marking?.kind === "marked" && marking.gaps[i] ? (
+            <div className="row" key={`gap${r.key}`}>
+              <GapNote skipped={marking.skipped[i] ?? 1} onClick={onGap ? () => onGap(i) : undefined} />
+            </div>
+          ) : null;
+          return [
+            gap,
+            <div className="row" key={`grp${r.key}`}>
+              <div className="opgroup" data-group={n} data-mark="op-group">
+                {members.map(({ m, j }) => (
+                  <div
+                    key={m.key}
+                    className={`eqn ${m.op ? "opline" : "ingroup"}`}
+                    data-line={j + 1}
+                    data-mark={marks[j] ?? "none"}
+                    onClick={m.onClick}
+                    {...(m.onClick ? { role: "button", tabIndex: 0, onKeyDown: (e: { key: string; preventDefault(): void }) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); m.onClick!(); } } } : {})}
+                  >
+                    <span className="l">{m.lhs}</span>
+                    <span>{m.eq}</span>
+                    <span className="r">{m.rhs}</span>
+                  </div>
+                ))}
+              </div>
+              <div className="mark"><Mark mark="mistake" /></div>
+            </div>,
+          ];
+        }
         if (r.input)
           return (
             <div className="row" key={r.key}>
