@@ -200,6 +200,7 @@ export function TeacherBoard({ classId }: { classId: string }) {
                   </button>
                   {helpButton(s, !stuck)}
                 </div>
+                {s.open!.label === "no-match" ? <p className="t-sub t-nomatch">Didn’t match a known mistake: worth a look.</p> : null}
                 <SlipLines slip={s.open!} />
               </article>
             );

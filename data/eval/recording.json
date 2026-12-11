@@ -1,304 +1,586 @@
 {
   "model": "claude-haiku-5-5",
   "entries": {
-    "00263f81c355a0ac": {
-      "tag": "d07/pipeline",
-      "label": "distribute-first",
-      "reason": "Line 1 multiplies the 3 only into the first term inside the bracket (3x) and leaves the +4 unmultiplied, so it should read 3x + 12 = 2x + 15 instead of 3x + 4 = 2x + 15.",
-      "thought": false
-    },
-    "0f187123c2ee651e": {
-      "tag": "c03/alone",
-      "label": "correct",
-      "reason": "Every line follows from the one before: line 1 correctly distributes the minus sign over both terms in the bracket, line 2 combines 7 + 2 to 9, line 3 adds x to both sides to get 12 = 3x, and x = 4 checks in the original equation (5 = 5).",
-      "thought": true
-    },
-    "10ea6ca784e040cd": {
-      "tag": "h06/pipeline",
-      "label": "divide-some-terms",
-      "reason": "Line 1 divides the common factor 3 out of 9x, 6 and 3x but not out of the constant 24 on the right, which should have become 8, giving x + 24 instead of x + 8.",
-      "thought": true
-    },
-    "1a91bb526ee3a329": {
-      "tag": "d17/pipeline",
-      "label": "divide-some-terms",
-      "reason": "Line 1 divides 6x and 15 by 3 to get 2x and 5, but leaves the constant -9 undivided when it should become -3, so the common factor was applied to only some terms.",
-      "thought": true
-    },
-    "1ef6946dd8be88fb": {
-      "tag": "c08/alone",
-      "label": "correct",
-      "reason": "Line 1 multiplies every term by 4 (3x − 4 = 32), line 2 adds 4 to both sides (3x = 36), and line 3 divides by 3 (x = 12), so each line follows from the one before and the answer is right.",
-      "thought": true
-    },
-    "2bd3a3fda40c7e65": {
-      "tag": "d14/pipeline",
-      "label": "combine-unlike",
-      "reason": "On line 1 the student combined the constant 4 with the x-term 2x to get 6x, which is an illegal combination of unlike terms, so 3x + 4 + 2x should stay as 5x + 4 (or 3x + 2x + 4).",
-      "thought": true
-    },
-    "2d3ac8b12e0bc162": {
-      "tag": "d03/pipeline",
-      "label": "transpose-sign",
-      "reason": "In line 1 the student moved -2x from the left side to the right side but kept its sign as -2x instead of changing it to +2x, which gives 9 = 3x - 6 - 2x.",
-      "thought": true
-    },
-    "35b5bcb062517f19": {
-      "tag": "h08/pipeline",
-      "label": "neg-coef-sign",
-      "reason": "In line 3 the student divided -3x = -9 by -3 and wrote x = -3 instead of x = 3, so the sign of the answer is wrong when dividing by a negative coefficient.",
-      "thought": true
-    },
-    "38e91524d6f034bb": {
-      "tag": "c01/alone",
+    "05956a6e57eb4538": {
+      "tag": "v13/pipeline",
       "label": "one-side-only",
-      "reason": "On line 1 the student subtracted 2x from the left side (5x - 2x) but dropped the 2x from the right side, leaving 21 instead of 2x + 21.",
+      "reason": "On line 1 the student multiplied the left side by 4 (x/4 became x and -2 became -8) but left the right side as 3 instead of 12, so the operation was applied to one side only.",
       "thought": true
     },
-    "3b4d97f3c243e608": {
-      "tag": "d16/pipeline",
-      "label": "divide-some-terms",
-      "reason": "On line 1 the student divided 4x and 28 by 4 but left the constant 12 undivided, so it should read x + 3 = 7 rather than x + 12 = 7.",
-      "thought": true
-    },
-    "3e86e1a2443b4341": {
-      "tag": "h03/pipeline",
-      "label": "distribute-first",
-      "reason": "In line 1 the student multiplied only the first term inside the bracket by 5 (5 × 2x = 10x) and left the second term unchanged as −1 instead of −5, so the expansion should read 10x − 5 − 3x = 16.",
-      "thought": true
-    },
-    "414979b91ff6eaed": {
-      "tag": "h04/pipeline",
-      "label": "minus-bracket",
-      "reason": "In line 1 the leading minus before the bracket (x - 5) was applied only to the x, so the -5 kept its sign and became -5 instead of +5.",
-      "thought": true
-    },
-    "449bd84c2d76d65a": {
-      "tag": "d05/pipeline",
-      "label": "one-side-only",
-      "reason": "Line 1 drops the 2x from the right side without subtracting 2x from the left side, so the operation was applied to one side only and the equation changed.",
-      "thought": true
-    },
-    "491741c10b02fbcb": {
-      "tag": "d10/pipeline",
-      "label": "minus-bracket",
-      "reason": "On line 1 the student expanded 10 − (x − 3) as 10 − x − 3, applying the leading minus only to the x and leaving the −3 unchanged, when it should give 10 − x + 3.",
-      "thought": true
-    },
-    "4972f79b29d37c3d": {
-      "tag": "c10/alone",
-      "label": "correct",
-      "reason": "Every line follows from the one before: line 1 correctly distributes -2 across both terms inside the bracket, lines 2 and 3 combine and subtract correctly, and x = 5 checks out in the original equation.",
-      "thought": true
-    },
-    "4b89b5f91b199288": {
-      "tag": "d26/pipeline",
-      "label": "arithmetic-slip",
-      "reason": "Line 3 writes x = 11, but line 2 correctly reduces to x = 17 − 8, which is 9; the method is sound and only the subtraction 17 − 8 was miscalculated.",
-      "thought": true
-    },
-    "4d0eb57fd8c54858": {
-      "tag": "d23/pipeline",
-      "label": "neg-coef-sign",
-      "reason": "In line 3 the student divided -4x = -8 by -4 but wrote x = -2 instead of x = 2, so the sign of the quotient was wrong when dividing by a negative coefficient.",
-      "thought": true
-    },
-    "5102ac2e06978611": {
-      "tag": "d01/pipeline",
-      "label": "transpose-sign",
-      "reason": "In line 1 the +7 was moved across the equals sign to the right side but kept its plus sign, when it should have become -7 (giving 4x = 2x + 12 instead of 4x = 2x + 26).",
-      "thought": false
-    },
-    "54b51a4dc52f4efc": {
-      "tag": "d11/pipeline",
-      "label": "minus-bracket",
-      "reason": "In line 1 the leading minus in front of (2x + 4) was applied only to the 2x, so the +4 kept its positive sign and became +4 instead of -4.",
-      "thought": true
-    },
-    "54f3f88e167031c7": {
-      "tag": "c02/alone",
-      "label": "correct",
-      "reason": "Every line follows from the one before: the distribution in line 1 is right, moving terms in line 2 is right (-4 becomes +4 and 6x moves to the left as -6x), line 3 divides correctly, and x = 3 checks in the original equation.",
-      "thought": true
-    },
-    "58b430618e299483": {
-      "tag": "h05/pipeline",
-      "label": "combine-unlike",
-      "reason": "On line 1 the student combined the constant 2 with the x-term 3x, turning 2 + 3x into 5x, when only like terms (5x and 3x) should be combined and the 2 should stay as a constant.",
-      "thought": true
-    },
-    "5d392ee225bf8663": {
-      "tag": "d28/pipeline",
-      "label": "distribute-first",
-      "reason": "In line 1, the student multiplied 4 by x but left the -3 inside the bracket unchanged, so 4(x - 3) became 4x - 3 instead of 4x - 12.",
-      "thought": true
-    },
-    "60af9c6809014aa0": {
-      "tag": "d18/pipeline",
-      "label": "divide-some-terms",
-      "reason": "On line 1 the student divided 10x, 5x and 15 by 5 but left the constant -5 undivided (it should be -1), so the common factor 5 was removed from only some terms.",
-      "thought": true
-    },
-    "76b07a11ce8eb13b": {
-      "tag": "d20/pipeline",
-      "label": "fraction-one-term",
-      "reason": "On line 1 the student multiplied only the fractional x-terms by 6 (x/2 becomes 3x and x/3 becomes 2x) and left the constants 5 and 7 unscaled, when they should have become 30 and 42.",
-      "thought": true
-    },
-    "78c4118323c756af": {
-      "tag": "c04/alone",
-      "label": "correct",
-      "reason": "Line 1 correctly multiplies every term by 6 to get 2x + 12 = x + 30, line 2 moves the x-term and constant to opposite sides correctly, and x = 18 is right (both sides equal 8 when x = 18).",
-      "thought": true
-    },
-    "7feacdba15ff7b8f": {
-      "tag": "d29/pipeline",
-      "label": "combine-unlike",
-      "reason": "On line 1 the student combined the constant 2 with the x-term 3x to get 5x, turning 2 + 3x into 5x instead of moving the 2 across or leaving it in place.",
-      "thought": true
-    },
-    "8561537815ac5712": {
-      "tag": "d08/pipeline",
-      "label": "distribute-first",
-      "reason": "In line 1 the student multiplied only the first term inside the bracket, turning 2(3x - 5) into 6x - 5 when the 2 should also multiply the -5 to give 6x - 10.",
-      "thought": true
-    },
-    "860457e10b38cdbd": {
-      "tag": "h09/pipeline",
-      "label": "arithmetic-slip",
-      "reason": "Line 2 is wrong only because 20 + 12 was evaluated as 30 instead of 32, while the method of moving terms in line 1 was correct.",
-      "thought": true
-    },
-    "88d5f770ede05db3": {
-      "tag": "h01/pipeline",
-      "label": "transpose-sign",
-      "reason": "In line 1 the student moved 7x from the right side to the left but kept its + sign (writing 3x + 7x instead of 3x − 7x), which is the transpose-sign misconception.",
-      "thought": true
-    },
-    "91cdef5f802724da": {
-      "tag": "c05/alone",
-      "label": "correct",
-      "reason": "Line 1 correctly subtracts 6 from both sides to get -4x = 8, line 2 simplifies 14 - 6 to 8 correctly, and line 3 divides both sides by -4 to get x = -2, which checks out in the original equation.",
-      "thought": true
-    },
-    "974a7de5cdf36c5d": {
-      "tag": "c06/alone",
-      "label": "correct",
-      "reason": "Line 1 correctly moves -12 to the right as +12, line 2 correctly computes 20 + 12 = 32, and line 3 correctly divides by 8 to give x = 4, so every step follows and the answer is right.",
-      "thought": true
-    },
-    "996120db931cc4ac": {
-      "tag": "d24/pipeline",
-      "label": "neg-coef-sign",
-      "reason": "In line 3 the student divided -8x = 16 by -8 but wrote x = 2 instead of x = -2, so the sign of the result was lost when dividing by a negative coefficient.",
-      "thought": true
-    },
-    "9a982ce8e709e9ab": {
-      "tag": "c07/alone",
-      "label": "correct",
-      "reason": "Every line follows from the previous one: line 1 correctly distributes the 3 to both terms, line 2 correctly combines 6x and 4x, line 3 correctly moves -3 across as +3 to get 10x = 30, and line 4 gives x = 3, which checks in the original equation.",
-      "thought": true
-    },
-    "9cd5355b9628cbdb": {
-      "tag": "c09/alone",
-      "label": "correct",
-      "reason": "Line 1 moves -3x to the right as +3x and +4 to the left as -4, both correct sign changes, line 2 gives 8 = 4x, and line 3 gives x = 2, which checks in the original equation (12 - 6 = 6 = 2 + 4).",
-      "thought": true
-    },
-    "9ceb0b0e3d567c15": {
-      "tag": "d22/pipeline",
-      "label": "neg-coef-sign",
-      "reason": "Line 3 divides -3x = 15 by -3 but writes x = 5 instead of x = -5, so the sign of the answer is wrong for a negative coefficient.",
-      "thought": false
-    },
-    "9ddb953b36da95dc": {
-      "tag": "d19/pipeline",
-      "label": "fraction-one-term",
-      "reason": "On line 1 the student multiplied the fractional term (2x)/3 by 3 to get 2x and scaled the right side 10 to 30, but left the constant +4 unscaled instead of making it +12.",
-      "thought": true
-    },
-    "a17a81dd22836beb": {
-      "tag": "d06/pipeline",
-      "label": "one-side-only",
-      "reason": "Line 1 divides the left side 2x + 8 by 2 to get x + 4 but leaves the right side 10x − 16 unchanged, so the operation was applied to only one side of the equation.",
-      "thought": true
-    },
-    "a229e5f90dba3ee8": {
-      "tag": "d13/pipeline",
-      "label": "combine-unlike",
-      "reason": "Line 1 (7x = 2x + 11) combines the constant 3 with the x-term 4x to get 7x, which is an unlike-term combination, so the 3 should have been moved across as -3 instead.",
-      "thought": true
-    },
-    "b6b73a5aa462a525": {
-      "tag": "d12/pipeline",
-      "label": "minus-bracket",
-      "reason": "On line 1, the leading minus in front of (3 - 2x) was applied only to the 3, so -2x kept its sign; it should be 8 - 3 + 2x.",
-      "thought": true
-    },
-    "be2a1458dd387e26": {
-      "tag": "d02/pipeline",
-      "label": "transpose-sign",
-      "reason": "In line 2 the student moved the constant -3 from the left side to the right side but kept its minus sign, writing 9 - 3 instead of 9 + 3, so the term did not change sign when transposed.",
-      "thought": true
-    },
-    "be5b83c7d3d5c19c": {
-      "tag": "d27/pipeline",
-      "label": "arithmetic-slip",
-      "reason": "Line 2 is the first wrong line: the method in line 1 (9 + 5) is correct, but 9 + 5 was calculated as 15 instead of 14, so the line should read 7x = 14.",
-      "thought": true
-    },
-    "c1049c9eeaa9d3f3": {
-      "tag": "d21/pipeline",
-      "label": "fraction-one-term",
-      "reason": "In line 1 the student multiplied the fractional term (3x)/5 and the right side 7 by 5 but left the constant -2 unscaled, so it should read 3x - 10 = 35.",
-      "thought": true
-    },
-    "c301016af131c57a": {
-      "tag": "h07/pipeline",
-      "label": "fraction-one-term",
-      "reason": "On line 1 the student multiplied the fractional terms x/3 and x/6 by 6 to get 2x and x, but left the constants 1 and 4 unscaled instead of making them 6 and 24.",
-      "thought": true
-    },
-    "da1a1153e33544cf": {
-      "tag": "d25/pipeline",
-      "label": "arithmetic-slip",
-      "reason": "Line 2 is the first wrong line: the student correctly moved terms to get 5x - 2x = 13 + 8, then wrote 13 + 8 as 20 instead of 21, so the method is right and only the addition is off.",
-      "thought": true
-    },
-    "dc108c1d032b0805": {
+    "05cf3264f8ed421a": {
       "tag": "d04/pipeline",
       "label": "one-side-only",
-      "reason": "Line 1 removes the +4 from the left side only (5x + 4 = 3x + 14 becomes 5x = 3x + 14) without making the matching change to the right side, so the equation is no longer balanced.",
+      "reason": "Line 1 removes the +4 from the left side only, going from 5x + 4 = 3x + 14 to 5x = 3x + 14, while the right side is left unchanged, so the equation is no longer balanced.",
       "thought": true
     },
-    "e43e4d605419efb3": {
+    "064d5126d389ef4c": {
+      "tag": "v46/pipeline",
+      "label": "detached-minus",
+      "reason": "Line 1 rewrites 7 - 2x = 1 as 7 + 2x = 1, so the minus in front of the 2x term was dropped without moving the term across the equals sign.",
+      "thought": true
+    },
+    "078cc34ca5a2a147": {
+      "tag": "v25/pipeline",
+      "label": "detached-minus",
+      "reason": "Line 2 changes -2x = 6 to 2x = 6 by dropping the minus sign on the 2x term without moving it across the equals sign, so the term's sign is lost.",
+      "thought": true
+    },
+    "07aec70b52dd121c": {
+      "tag": "v35/pipeline",
+      "label": "transpose-sign",
+      "reason": "In line 1 the student moved +2x from the right side to the left but kept its plus sign, writing 5x + 2x instead of 5x - 2x, so the line is no longer equivalent to 5x - 3 = 2x + 9.",
+      "thought": true
+    },
+    "07af4ed03517a241": {
+      "tag": "d12/pipeline",
+      "label": "minus-bracket",
+      "reason": "On line 1 the leading minus in front of (3 - 2x) was applied only to the 3, giving 8 - 3 - 2x, when the -2x inside the bracket should have become +2x (it should read 8 - 3 + 2x).",
+      "thought": true
+    },
+    "0d954e6b2fcb1ac4": {
+      "tag": "h08/pipeline",
+      "label": "neg-coef-sign",
+      "reason": "Line 3 divides -3x = -9 by -3 but writes x = -3 instead of x = 3, so the sign of the answer is wrong after dividing by a negative coefficient.",
+      "thought": true
+    },
+    "0e86fb28a94a0811": {
+      "tag": "v12/alone",
+      "label": "correct",
+      "reason": "Each line follows from the one before: subtracting 3x from both sides gives 2x - 4 = 10, adding 4 to both sides gives 2x = 14, and dividing by 2 gives x = 7, which checks out in the original equation (31 = 31).",
+      "thought": true
+    },
+    "11367e87e2210956": {
+      "tag": "v08/pipeline",
+      "label": "distribute-first",
+      "reason": "In line 1, the student multiplied only the x inside the bracket by 3 and left the 4 unmultiplied, giving 3x + 4 = 27 instead of 3x + 12 = 27.",
+      "thought": true
+    },
+    "1136d34316d8b0e7": {
+      "tag": "d21/pipeline",
+      "label": "fraction-one-term",
+      "reason": "Line 1 multiplies the fractional term 3x/5 by 5 to get 3x but leaves the constant -2 unscaled, when it should become -10 so that 3x - 10 = 35.",
+      "thought": true
+    },
+    "154f74d4bae1b695": {
+      "tag": "v16/pipeline",
+      "label": "divide-some-terms",
+      "reason": "Line 1 divides every term by 2 except the -18 (6x becomes 3x, 2x becomes x, and +6 becomes +3, but -18 stays unchanged), so the common factor was not applied to all terms.",
+      "thought": true
+    },
+    "1a12e59af7d17d14": {
+      "tag": "d28/pipeline",
+      "label": "distribute-first",
+      "reason": "In line 1, the student wrote 4(x - 3) as 4x - 3, applying the multiplier 4 only to the first term inside the bracket and leaving -3 unmultiplied (it should be -12).",
+      "thought": true
+    },
+    "1ac0f0fd2461ccec": {
+      "tag": "d11/pipeline",
+      "label": "minus-bracket",
+      "reason": "On line 1 the leading minus in front of the bracket (2x + 4) is applied only to 2x, so the 4 becomes +4 instead of −4, giving 5x − 2x + 4 = 11 when it should be 5x − 2x − 4 = 11.",
+      "thought": true
+    },
+    "1dc326db85cd9d00": {
+      "tag": "d08/pipeline",
+      "label": "distribute-first",
+      "reason": "On line 1 the student multiplied 3x by 2 but left the -5 inside the bracket unscaled, writing 6x - 5 where 2(3x - 5) should give 6x - 10.",
+      "thought": true
+    },
+    "1e2219ac6d5c0aa4": {
+      "tag": "c07/alone",
+      "label": "correct",
+      "reason": "Each line follows from the one before: the bracket is expanded correctly in line 1, like terms are combined in line 2, the -3 is moved across correctly in line 3, and x = 3 is right since 3(2·3 − 1) + 4·3 = 27.",
+      "thought": true
+    },
+    "23cef987cfa958e8": {
+      "tag": "v39/pipeline",
+      "label": "distribute-first",
+      "reason": "In line 1 the student multiplied only the first term inside the bracket by 2 (2 × 3x = 6x) and left the -5 unchanged instead of writing -10, so the line should read 6x - 10 = 4x + 6.",
+      "thought": true
+    },
+    "248159239c6ea5fc": {
+      "tag": "d25/pipeline",
+      "label": "arithmetic-slip",
+      "reason": "Line 1 correctly moves the terms with their signs, giving 5x - 2x = 13 + 8, but line 2 writes 13 + 8 as 20 when it equals 21, so the method is right and only the addition is wrong.",
+      "thought": true
+    },
+    "28681626e59497c7": {
+      "tag": "d29/pipeline",
+      "label": "combine-unlike",
+      "reason": "On line 1 the student combined the constant 2 with the x-term 3x to get 5x, which merges unlike terms and drops the 2 from the left side.",
+      "thought": true
+    },
+    "29ff028723e5ff82": {
+      "tag": "c10/alone",
+      "label": "correct",
+      "reason": "Each line follows from the one before: 2(x − 3) expands to 2x − 6 with the minus sign kept, 3x + 6 = 21 gives 3x = 15, and x = 5 checks out in the original equation.",
+      "thought": true
+    },
+    "30182c635d955e47": {
+      "tag": "v42/pipeline",
+      "label": "one-side-only",
+      "reason": "Line 1 drops the +5 from the left side (6x + 5 becomes 6x) without subtracting 5 from the right side (2x + 25), so the operation was applied to only one side of the equation.",
+      "thought": true
+    },
+    "32910f6c9bb80293": {
+      "tag": "c08/alone",
+      "label": "correct",
+      "reason": "Line 1 correctly multiplies every term by 4 (3x − 4 = 32), line 2 correctly adds 4 to both sides, line 3 correctly divides by 3, and x = 12 checks in the original equation.",
+      "thought": true
+    },
+    "37fffc8344bb8340": {
+      "tag": "d06/pipeline",
+      "label": "one-side-only",
+      "reason": "In line 1 the student divided the left side 2x + 8 by 2 to get x + 4 but left the right side 10x - 16 unchanged, so the operation was applied to one side of the equation only.",
+      "thought": true
+    },
+    "388d22f1f676f315": {
+      "tag": "v30/pipeline",
+      "label": "detached-minus",
+      "reason": "Line 3 rewrites 3x = -6 as 3x = 6, so the minus sign on the constant is dropped without the term being moved across the equals sign.",
+      "thought": true
+    },
+    "3cd9c43aa82e8cb4": {
+      "tag": "v19/pipeline",
+      "label": "fraction-one-term",
+      "reason": "On line 1 the student multiplied both fractional terms by 6 (x/2 became 3x and x/3 became 2x) but left the right-hand side 10 unscaled, when it should be 60.",
+      "thought": true
+    },
+    "3cdc7bedc7a98fbe": {
+      "tag": "d26/pipeline",
+      "label": "arithmetic-slip",
+      "reason": "Line 3 writes x = 11, but line 2 correctly reduces to x = 17 − 8, which is 9; the method is right and only the subtraction 17 − 8 is miscalculated.",
+      "thought": true
+    },
+    "3e9b8506d751c979": {
+      "tag": "v49/pipeline",
+      "label": "one-side-only",
+      "reason": "In line 1 the student subtracted 2x from the left side (6x becoming 4x) but left the right side as 2x + 10 unchanged, and the −2 on the left also disappeared without any matching change on the right.",
+      "thought": true
+    },
+    "3ea7a85d3dc2fb87": {
+      "tag": "v48/pipeline",
+      "label": "wrong-inverse-op",
+      "reason": "In line 2 the student undid the division by 3 with another division, writing x = 7/3 where multiplying gives x = 21, so the wrong inverse operation was used on x/3 = 7.",
+      "thought": true
+    },
+    "4175611aa2737596": {
+      "tag": "h05/pipeline",
+      "label": "combine-unlike",
+      "reason": "In line 1 the student combined the constant 2 with the x-term 3x to get 5x, producing 5x + 5x = 26 when 2 and 3x are unlike terms that cannot be combined.",
+      "thought": true
+    },
+    "42bbd2d306978dc3": {
+      "tag": "h07/pipeline",
+      "label": "fraction-one-term",
+      "reason": "On line 1, the student multiplied only the fractional terms by 6 (x/3 became 2x, x/6 became x) and left the constants 1 and 4 unscaled, so the correct line should be 2x + 6 = x + 24.",
+      "thought": true
+    },
+    "44b5e6c3ce3f05dd": {
+      "tag": "v34/pipeline",
+      "label": "arithmetic-slip",
+      "reason": "Line 1 (4x = 9) correctly moves the -5 across as +5, but the student adds 3 + 5 to get 9 instead of 8, so the method is right and only the arithmetic is wrong.",
+      "thought": true
+    },
+    "44d998763a975641": {
+      "tag": "d05/pipeline",
+      "label": "one-side-only",
+      "reason": "In line 1 the student dropped the 2x from the right side without subtracting 2x from the left side, so the equation was changed on one side only (7x + 3 = 18 instead of 5x + 3 = 18).",
+      "thought": true
+    },
+    "453d2be935ae98a7": {
+      "tag": "v32/alone",
+      "label": "correct",
+      "reason": "Each line follows from the previous one: subtracting x from both sides gives 2x + 11 = 3, subtracting 11 gives 2x = -8, and dividing by 2 gives x = -4, which checks in the original equation.",
+      "thought": true
+    },
+    "45c7940733554c21": {
+      "tag": "c09/alone",
+      "label": "correct",
+      "reason": "Line 1 correctly moves -3x to the right as +3x and +4 to the left as -4, line 2 correctly simplifies to 8 = 4x, and line 3 correctly gives x = 2, which checks in the original equation (12 - 6 = 6 = 2 + 4).",
+      "thought": true
+    },
+    "4a93377d04af0a18": {
+      "tag": "c06/alone",
+      "label": "correct",
+      "reason": "Each line follows from the one before: adding 12 to both sides gives 8x = 20 + 12, which correctly simplifies to 8x = 32, and dividing by 8 gives x = 4, which checks out in the original equation.",
+      "thought": true
+    },
+    "4bdd014413ce523f": {
+      "tag": "h04/pipeline",
+      "label": "minus-bracket",
+      "reason": "On line 1 the leading minus in front of the bracket (x - 5) was applied to the x only, so -(x - 5) became -x - 5 instead of -x + 5, which is the same error as 10 - (x - 3) becoming 10 - x - 3.",
+      "thought": true
+    },
+    "4f4ecae5ceee3337": {
+      "tag": "v37/pipeline",
+      "label": "transpose-sign",
+      "reason": "In line 1 the student moved the +9 term across the equals sign but kept its positive sign, writing -2x = 3 + 9 instead of -2x = 3 - 9, so the moved term should have changed sign.",
+      "thought": true
+    },
+    "51b235dc8936affb": {
+      "tag": "d01/pipeline",
+      "label": "transpose-sign",
+      "reason": "In line 1, the student moved +7 from the left side to the right side but kept its plus sign (giving + 19 + 7) instead of changing it to -7, so the line should read 4x = 2x + 19 - 7.",
+      "thought": true
+    },
+    "553adf8a31b62f31": {
+      "tag": "v06/alone",
+      "label": "correct",
+      "reason": "Each line follows from the previous one: 3(2x − 1) expands to 6x − 3, subtracting 4x gives 2x − 3 = 9, adding 3 gives 2x = 12, and dividing by 2 gives x = 6, which checks in the original equation (33 = 33).",
+      "thought": true
+    },
+    "55f94c62897cae09": {
+      "tag": "v20/alone",
+      "label": "correct",
+      "reason": "Line 1 correctly subtracts 9 from both sides to get -2x = -8, and line 2 correctly divides both sides by -2 to get x = 4, so every step follows and the answer is right.",
+      "thought": true
+    },
+    "574d0dcf35af705e": {
+      "tag": "v17/alone",
+      "label": "correct",
+      "reason": "Each line follows from the one before: subtracting 1 gives 2x/5 = 6, multiplying by 5 gives 2x = 30, and dividing by 2 gives x = 15, which checks out in the original equation.",
+      "thought": true
+    },
+    "5815530bf8519b98": {
+      "tag": "v41/pipeline",
+      "label": "arithmetic-slip",
+      "reason": "Line 1 moves -7 to +7 and x to -x correctly, but writes an extra +1 on the right side that appears from nowhere, so the method is sound and only a stray term was introduced by calculation error.",
+      "thought": true
+    },
+    "5f87b68d080fed71": {
+      "tag": "v14/pipeline",
+      "label": "fraction-one-term",
+      "reason": "In line 1 the student multiplied the fractional term x/5 and the right-hand side 1 by 5, but left the constant -3 unscaled, so it should have been x - 15 = 5.",
+      "thought": true
+    },
+    "626deac8ab14d89e": {
+      "tag": "d22/pipeline",
+      "label": "neg-coef-sign",
+      "reason": "In line 3 the student divided -3x = 15 by -3 but kept the sign of 15 in the answer, writing x = 5 where x = -5 is correct.",
+      "thought": true
+    },
+    "654d645cd1563dac": {
+      "tag": "d17/pipeline",
+      "label": "divide-some-terms",
+      "reason": "On line 1 the student divided 6x and 15 by 3 but left the -9 unchanged, so the line should have read 2x - 3 = 5.",
+      "thought": true
+    },
+    "6ad6adc064874ad9": {
+      "tag": "d27/pipeline",
+      "label": "arithmetic-slip",
+      "reason": "Line 2 follows the method correctly from line 1 (2x + 5x = 9 + 5 gives 7x = 14), but the student wrote 15 for 9 + 5, so this is a calculation error rather than a misconception.",
+      "thought": true
+    },
+    "6ef586e9dbf9548c": {
+      "tag": "v26/pipeline",
+      "label": "one-side-only",
+      "reason": "On line 1 the student removed the x term from the right side (x + 10 became 10) without subtracting x from the left side, so the equation was changed on one side only.",
+      "thought": true
+    },
+    "72a2bf83788bb172": {
+      "tag": "c05/alone",
+      "label": "correct",
+      "reason": "Each line follows from the one before: subtracting 6 from both sides gives -4x = 8, and dividing by -4 gives x = -2, which checks in the original equation.",
+      "thought": true
+    },
+    "78e90abe6202e360": {
+      "tag": "d14/pipeline",
+      "label": "combine-unlike",
+      "reason": "On line 1 the student combined the constant 4 with the x-term 2x to get 6x, when the 4 should have stayed as a separate constant, giving 3x + 2x + 4 = 29.",
+      "thought": true
+    },
+    "79cbc2b13ce863c4": {
+      "tag": "v05/pipeline",
+      "label": "minus-bracket",
+      "reason": "In line 1 the leading minus in front of (2x + 5) was applied to 2x only, so 4x - (2x + 5) became 4x - 2x + 5 when the +5 should have become -5.",
+      "thought": true
+    },
+    "79d3b8c9c2f395e4": {
       "tag": "d09/pipeline",
       "label": "distribute-first",
-      "reason": "In line 1, the multiplier 4 was applied only to the x inside 4(x - 2), giving 4x - 2 instead of 4x - 8, so the -2 was never multiplied by 4.",
+      "reason": "On line 1 the student multiplied only the first term inside each bracket: 4(x - 2) became 4x - 2 instead of 4x - 8, and 2(x + 6) became 2x + 6 instead of 2x + 12.",
       "thought": true
     },
-    "e5a4b8530a47b4a4": {
-      "tag": "d15/pipeline",
-      "label": "combine-unlike",
-      "reason": "In line 1 the student combined the constant 8 with the x-term 3x to get 11x, when 8 and 3x are unlike terms that cannot be combined.",
+    "7a400b1d31054a4e": {
+      "tag": "v03/pipeline",
+      "label": "wrong-inverse-op",
+      "reason": "Line 2 (x = 12 - 3) undoes the coefficient 3 by subtracting it from 12 instead of dividing 12 by 3, which gives x = 4.",
       "thought": true
     },
-    "e72850992d6c3329": {
-      "tag": "d30/pipeline",
+    "7f693f33ef875185": {
+      "tag": "v43/pipeline",
+      "label": "one-side-only",
+      "reason": "Line 1 subtracts 9 from the right side (21 becomes 12) while the left side keeps its -9, so the operation is applied to one side only and the equation is no longer balanced.",
+      "thought": true
+    },
+    "7fe70e9f6c390014": {
+      "tag": "v10/pipeline",
+      "label": "neg-coef-sign",
+      "reason": "In line 2 the student divided -3x = 15 by -3 but kept the sign of 15 as positive, giving x = 5 when it should be x = -5.",
+      "thought": true
+    },
+    "800946d317cda1de": {
+      "tag": "d24/pipeline",
+      "label": "neg-coef-sign",
+      "reason": "Line 3 divides -8x = 16 by -8 but drops the negative sign, writing x = 2 where x = -2 is correct.",
+      "thought": true
+    },
+    "805a84196843bef0": {
+      "tag": "v21/pipeline",
+      "label": "transpose-sign",
+      "reason": "In line 1 the student moved +7 from the left side to the right side but kept its sign, writing + 7 instead of - 7, so the line should read 4x = 2x + 19 - 7.",
+      "thought": true
+    },
+    "8171c4806f923628": {
+      "tag": "d03/pipeline",
+      "label": "transpose-sign",
+      "reason": "In line 1 the student moved -2x from the left side to the right but kept its minus sign, writing -2x where it should be +2x, giving 9 = 3x - 6 - 2x instead of 9 = 3x - 6 + 2x.",
+      "thought": true
+    },
+    "83dddf6c0944f557": {
+      "tag": "v33/pipeline",
+      "label": "neg-coef-sign",
+      "reason": "Line 3 divides -3x = -15 by -3 but gives x = -5 instead of x = 5, so the sign is wrong on the final division by a negative coefficient.",
+      "thought": true
+    },
+    "86a4273ce5679054": {
+      "tag": "d19/pipeline",
       "label": "fraction-one-term",
-      "reason": "In line 1 the student multiplied the fractional term (2x)/3 by 3 to get 2x but left the constant +1 unscaled, so it should read 2x + 3 = 21 and the 7 was scaled correctly.",
+      "reason": "On line 1 the student multiplied the fractional term (2x)/3 by 3 to get 2x but left the constant 4 unscaled, giving 2x + 4 = 30 where it should be 2x + 12 = 30.",
       "thought": true
     },
-    "e98fc8cb17ff12e5": {
+    "8c738c3219c51faf": {
+      "tag": "h01/pipeline",
+      "label": "transpose-sign",
+      "reason": "In line 1 the student moved 7x from the right side to the left but kept its + sign, writing 3x + 7x + 10 = -6 when it should be 3x + 10 - 7x = -6 (giving -7x).",
+      "thought": true
+    },
+    "8e0849face8107fa": {
+      "tag": "v24/pipeline",
+      "label": "divide-wrong-way",
+      "reason": "On line 3 the student turned 3x = 15 into x = 3/15 by putting the coefficient 3 over 15, when dividing both sides by 3 should give x = 15/3 = 5.",
+      "thought": true
+    },
+    "8f12dfe55a94d764": {
+      "tag": "v02/pipeline",
+      "label": "combine-unlike",
+      "reason": "In line 1 the student combined the constant 3 with the x-term 4x to get 7x, instead of subtracting 3 from both sides to get 4x = 18.",
+      "thought": true
+    },
+    "92f59cf9dbb1643b": {
+      "tag": "d13/pipeline",
+      "label": "combine-unlike",
+      "reason": "Line 1 turns 4x + 3 into 7x by adding the constant 3 to the x-coefficient, combining unlike terms, so the line should read 4x = 2x + 8.",
+      "thought": true
+    },
+    "973d27682b2c98ba": {
+      "tag": "v23/pipeline",
+      "label": "fraction-one-term",
+      "reason": "On line 1 the student multiplied the fractional term 2x/3 and the right side 10 by 3 but left the constant 4 unscaled, so it should read 2x + 12 = 30.",
+      "thought": true
+    },
+    "9812f27184980d5c": {
+      "tag": "v22/pipeline",
+      "label": "arithmetic-slip",
+      "reason": "Line 1 swaps the coefficient 3 and the constant 5 from 3x + 5 = 20 to give 5x + 3 = 20, which is a copying error rather than a misconception, and the later steps correctly follow from that wrong line.",
+      "thought": true
+    },
+    "98f1922102204f2a": {
+      "tag": "v28/pipeline",
+      "label": "divide-some-terms",
+      "reason": "Line 1 divides 10x and 45 by 5 to get 2x and 9 but leaves the constant +5 undivided, so the common factor was applied to only some terms.",
+      "thought": true
+    },
+    "995233dbbbb45813": {
+      "tag": "v47/alone",
+      "label": "correct",
+      "reason": "Each line follows from the one before: the minus distributes correctly over (x + 2), the constants combine to 6 - x, the -x moves across as +x to give 6 = 3x, dividing by 3 gives x = 2, and the answer checks (8 - 4 = 4 = 2·2).",
+      "thought": true
+    },
+    "9c3b58e967a9ee13": {
+      "tag": "c04/alone",
+      "label": "correct",
+      "reason": "Multiplying by 6 gives 2x + 12 = x + 30, moving terms with sign changes gives x = 18, and x = 18 satisfies the original equation (6 + 2 = 3 + 5 = 8), so every line follows from the one before.",
+      "thought": true
+    },
+    "9daeb732e6f8579a": {
+      "tag": "v18/pipeline",
+      "label": "divide-some-terms",
+      "reason": "Line 1 (x + 12 = 7) divides 4x and 28 by 4 but leaves the 12 undivided, so the common factor was applied to only some terms of 4x + 12 = 28.",
+      "thought": true
+    },
+    "9f52691e3e8410b3": {
+      "tag": "v36/pipeline",
+      "label": "combine-unlike",
+      "reason": "In line 1 the student combined the constant 5 with the x-term 3x to get 8x, when only like terms (2x and 3x) should be combined, giving 5x + 5 = 30.",
+      "thought": true
+    },
+    "a1959db464014e74": {
       "tag": "h10/pipeline",
       "label": "distribute-first",
-      "reason": "Line 1 multiplies only the first term inside the bracket by 2 (giving 2x), leaving + 5 unscaled, so it should read 2x + 10 = 3x - 4.",
+      "reason": "In line 1 the student multiplied the 2 by the x inside the bracket but not by the 5, writing 2x + 5 instead of 2x + 10.",
       "thought": true
     },
-    "fe81dd245c74b6ea": {
+    "a3d8cbb20894ea36": {
+      "tag": "h06/pipeline",
+      "label": "divide-some-terms",
+      "reason": "In line 1 the student divided by 3 on the left (9x to 3x, 6 to 2) and on the right (3x to x), but left the constant 24 undivided, so the common factor was not divided out of every term.",
+      "thought": true
+    },
+    "a4b83f8bf9e3856b": {
+      "tag": "v38/pipeline",
+      "label": "arithmetic-slip",
+      "reason": "Line 3 (x = 6) follows the right method of dividing both sides of 6x = 42 by 6, but 42 ÷ 6 is 7, not 6, so this is a calculation error rather than a misconception.",
+      "thought": true
+    },
+    "a99370283b723e01": {
+      "tag": "v11/pipeline",
+      "label": "no-match",
+      "reason": "In line 1 the student turned the multiplier 2 in 2(x + 3) into an added term, giving 2 + x + 3 = 16. This is not a case of the multiplier reaching only the first term, which would give 2x + 3, so no listed label explains how the line was produced.",
+      "thought": true
+    },
+    "abe9c09f07879c0a": {
+      "tag": "d20/pipeline",
+      "label": "fraction-one-term",
+      "reason": "Line 1 multiplies the fractional terms x/2 and x/3 by 6 to get 3x and 2x but leaves the constants 5 and 7 unscaled, when they should become 30 and 42.",
+      "thought": true
+    },
+    "ad25ea8c6c715dce": {
+      "tag": "h03/pipeline",
+      "label": "distribute-first",
+      "reason": "In line 1 the student multiplied only the first term inside the bracket (5 × 2x = 10x) and left the -1 unchanged instead of writing -5, so the line should read 10x - 5 - 3x = 16.",
+      "thought": true
+    },
+    "addf84e76e7c2c4c": {
+      "tag": "d15/pipeline",
+      "label": "combine-unlike",
+      "reason": "On line 1 the student combined the constant 8 with the x-term 3x to get 11x, which is combining unlike terms, so the line no longer equals 8 + 3x = x + 20.",
+      "thought": true
+    },
+    "b10fefe7332c9b41": {
+      "tag": "v50/pipeline",
+      "label": "divide-wrong-way",
+      "reason": "In line 2 the student turned -4x = 20 into x = -4/20, placing the coefficient -4 over 20 instead of dividing 20 by -4 to get x = -5, so the coefficient ended up on top.",
+      "thought": true
+    },
+    "b46e113f737bdde8": {
+      "tag": "d07/pipeline",
+      "label": "distribute-first",
+      "reason": "On line 1 the student multiplied the 3 by the x inside the bracket but not the 4, writing 3x + 4 instead of 3x + 12, so the multiplier was applied to the first term only.",
+      "thought": true
+    },
+    "b9a26c396ff84f50": {
+      "tag": "v44/pipeline",
+      "label": "arithmetic-slip",
+      "reason": "Line 2 moves 2x left and the -6 right correctly, but computes 9 + 6 as 16 instead of 15, so the method is right and only the addition is wrong.",
+      "thought": true
+    },
+    "bb037a9ff13c4ee1": {
+      "tag": "v31/pipeline",
+      "label": "wrong-inverse-op",
+      "reason": "On line 2 the student undid the added 4 by dividing, writing x = 12/4 from x + 4 = 12, when subtracting 4 from both sides was needed to get x = 8.",
+      "thought": true
+    },
+    "c034d00234a05ab3": {
+      "tag": "v15/pipeline",
+      "label": "minus-bracket",
+      "reason": "In line 1 the student expanded -2(x - 4) as -2x - 8, so the leading minus was applied to the first term only and the -4 kept its negative sign instead of becoming +8.",
+      "thought": true
+    },
+    "c669f7b370cd6828": {
+      "tag": "d02/pipeline",
+      "label": "transpose-sign",
+      "reason": "On line 2 the student moved the -3 across the equals sign but kept it as -3 instead of changing it to +3, so it should read 5x - 2x = 9 + 3.",
+      "thought": true
+    },
+    "ca97fe545a719e88": {
+      "tag": "d23/pipeline",
+      "label": "neg-coef-sign",
+      "reason": "Line 3 divides -4x = -8 by -4 but writes x = -2 instead of x = 2, so the sign is wrong on the final division by a negative coefficient.",
+      "thought": true
+    },
+    "cccaa8eb2ca682e3": {
+      "tag": "h09/pipeline",
+      "label": "arithmetic-slip",
+      "reason": "Line 1 (7x - 3x = 20 + 12) is set up correctly, but line 2 writes 20 + 12 as 30 when it equals 32, so the method is sound and only the addition is wrong.",
+      "thought": true
+    },
+    "d539bb080dc047f3": {
+      "tag": "c01/alone",
+      "label": "correct",
+      "reason": "Each line follows from the one before: subtracting 2x from both sides gives 3x + 9 = 21, subtracting 9 gives 3x = 12, and dividing by 3 gives x = 4, which checks in the original equation.",
+      "thought": true
+    },
+    "d673f0b2ebcabb73": {
+      "tag": "v40/pipeline",
+      "label": "distribute-first",
+      "reason": "In line 1 the student multiplied 5 by x but left the -2 inside the bracket unchanged, so 5(x - 2) became 5x - 2 instead of 5x - 10.",
+      "thought": true
+    },
+    "d7bd70665471a735": {
       "tag": "h02/pipeline",
       "label": "one-side-only",
-      "reason": "Line 1 removes the factor 3 from the left side (3(x + 2) becomes x + 2) but leaves the right side as 21 instead of dividing it by 3 to get 7, so the operation was applied to one side only.",
+      "reason": "On line 1 the student divided the left side by 3 to get x + 2 but left the right side as 21 instead of dividing it to 7, so the operation was applied to one side only.",
+      "thought": true
+    },
+    "dd18ca12422fc3ea": {
+      "tag": "v01/pipeline",
+      "label": "minus-bracket",
+      "reason": "On line 1 the leading minus in front of the bracket was applied only to x, giving 10 - x - 3 instead of 10 - x + 3, so the -3 kept its sign when it should have become +3.",
+      "thought": true
+    },
+    "dd646a208b4e52cc": {
+      "tag": "d16/pipeline",
+      "label": "divide-some-terms",
+      "reason": "Line 1 divides 4x and 28 by 4 but leaves the +12 undivided; dividing every term would give x + 3 = 7.",
+      "thought": true
+    },
+    "dffdda0b3167cd8b": {
+      "tag": "d10/pipeline",
+      "label": "minus-bracket",
+      "reason": "In line 1 the leading minus in front of (x - 3) was applied only to the x, turning 10 - (x - 3) into 10 - x - 3 when the -3 should have become +3, giving 10 - x + 3.",
+      "thought": true
+    },
+    "e2b4aa0eb8c9293d": {
+      "tag": "v04/pipeline",
+      "label": "divide-wrong-way",
+      "reason": "On line 2 the student turned 3x = 12 into x = 3/12, putting the coefficient 3 over 12 instead of dividing 12 by 3 to get x = 12/3 = 4.",
+      "thought": true
+    },
+    "e6b21b27652fa6ca": {
+      "tag": "d18/pipeline",
+      "label": "divide-some-terms",
+      "reason": "On line 1 the student divided every term by 5 except the constant -5, which stayed as -5 instead of becoming -1, so 10x - 5 = 5x + 15 was wrongly turned into 2x - 5 = x + 3.",
+      "thought": true
+    },
+    "e7293f3aa3be40dd": {
+      "tag": "d30/pipeline",
+      "label": "fraction-one-term",
+      "reason": "On line 1 the student multiplied the fractional term (2x)/3 and the right-hand side 7 by 3 to get 2x and 21, but left the constant +1 unscaled, so it should have been 2x + 3 = 21.",
+      "thought": true
+    },
+    "e9d1bf30b08133f8": {
+      "tag": "c02/alone",
+      "label": "correct",
+      "reason": "Each line follows from the one before: 4(x − 1) expands to 4x − 4, the terms are moved with the correct signs to give −2x = −6, and x = 3 checks in the original equation (both sides equal 8).",
+      "thought": true
+    },
+    "eafd4e0c53eb2f6a": {
+      "tag": "v45/pipeline",
+      "label": "neg-coef-sign",
+      "reason": "In line 3 the student divided -8x = -16 by -8 and wrote x = -2 instead of x = 2, so the sign came out wrong on the final division by a negative coefficient.",
+      "thought": true
+    },
+    "ef6a5af9b5e058ec": {
+      "tag": "c03/alone",
+      "label": "correct",
+      "reason": "Each line follows from the one before: line 1 correctly distributes the minus over (x − 2), line 2 combines 7 + 2 to 9, line 3 moves −x across with its sign flipped to give 12 = 3x, and x = 4 checks in the original equation.",
+      "thought": true
+    },
+    "fbe85aa7471ebdf5": {
+      "tag": "v07/pipeline",
+      "label": "divide-wrong-way",
+      "reason": "On line 1 the student rewrote x/3 as 3x, flipping the fraction so the denominator became the coefficient, rather than leaving the x/3 term as it was or multiplying through by 3.",
       "thought": true
     }
   }

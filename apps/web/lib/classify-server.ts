@@ -49,6 +49,7 @@ export async function classifyWorking(
     return { label: null, why: "bad-input" };
   }
   if (facts.firstWrongLine === null) return { label: null, why: "no-mistake" };
+  if (facts.ruleLabel) return { label: facts.ruleLabel }; // T-CHAIN: settled by the checker, no call
   if (!classifier) return { label: null, why: "no-key" };
   let may = false;
   try {

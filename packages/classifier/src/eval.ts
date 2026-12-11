@@ -83,6 +83,7 @@ export interface EvalReport {
 async function pipeline(domain: Domain, w: LabeledWorking, classify: Classifier): Promise<ItemResult> {
   const facts = domain.check(w);
   if (facts.firstWrongLine === null) return { id: w.id, truth: w.label, predicted: CORRECT, source: "checker", reason: "checker found no wrong line" };
+  if (facts.ruleLabel) return { id: w.id, truth: w.label, predicted: facts.ruleLabel, source: "checker", reason: `line ${facts.firstWrongLine} chains = signs` };
   const out = await classify(buildRequest(domain, w, "pipeline", facts));
   return { id: w.id, truth: w.label, predicted: out.label, source: "classifier", reason: out.reason, thought: out.thought };
 }
@@ -158,6 +159,11 @@ export function reportMarkdown(r: EvalReport): string {
     "",
     `Thinking: the classifier thought before answering on ${thinkingLine(r)}.`,
   ];
+  // T-EVAL: how often a line no label explains is called that honestly, rather than forced into a label.
+  const nm = Object.values(r.sets).flatMap((s) => s.items).filter((i) => i.truth === "no-match");
+  if (nm.length) out.push("", `No-match recall: ${fmt(rate(nm.filter((i) => i.predicted === "no-match").length, nm.length))}.`);
+  const forced = Object.values(r.sets).flatMap((s) => s.items).filter((i) => i.truth !== "no-match" && i.predicted === "no-match").length;
+  if (nm.length) out.push(`Known mistakes answered no-match: ${forced}.`);
   for (const [name, s] of Object.entries(r.sets)) {
     const used = s.confusion.labels.filter((_, i) => s.confusion.counts[i]!.some((c) => c) || s.confusion.counts.some((row) => row[i]));
     const idx = used.map((l) => s.confusion.labels.indexOf(l));

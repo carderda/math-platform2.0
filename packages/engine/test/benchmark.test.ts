@@ -22,7 +22,9 @@ describe("benchmark v0 (50 hand-built items) against the deterministic checker [
   it("has the agreed shape: 30 dev, 10 held-out wrong, 10 correct", () => {
     const n = (s: string) => bench.items.filter((i) => i.split === s).length;
     expect([n("dev"), n("heldout"), n("correct")]).toEqual([30, 10, 10]);
-    expect(bench.taxonomy_version).toBe(TAXONOMY_VERSION);
+    // v0 was labelled under linear-misconceptions-0; v1 only adds ids, so its labels still mean the same thing.
+    expect(bench.taxonomy_version).toBe("linear-misconceptions-0");
+    expect(TAXONOMY_VERSION).toBe("linear-misconceptions-1");
   });
 
   it("uses only labels the taxonomy knows [E-TAXON]", () => {

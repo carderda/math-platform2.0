@@ -61,3 +61,16 @@ describe("step checker [E-CHECK]", () => {
     expect(r.correct).toBe(false);
   });
 });
+
+describe("[T-CHAIN] = used as 'gives'", () => {
+  it("[T-CHAIN] a chained line is a mistake, not 'can't read'; later lines are judged against the last true equation", () => {
+    const r = checkSolution("2x + 3 = 11", ["2x + 3 = 11 - 3 = 8", "2x = 8", "x = 4"]);
+    expect(r.firstWrongLine).toBe(1);
+    expect(r.firstUnclearLine).toBeNull();
+    expect(r.verdicts[0]).toMatchObject({ verdict: "wrong", chain: true });
+    expect(r.verdicts[1]!.verdict).toBe("ok");
+  });
+  it("[T-CHAIN] an empty piece is still unreadable", () => {
+    expect(checkSolution("2x = 8", ["x = = 4"]).firstUnclearLine).toBe(1);
+  });
+});

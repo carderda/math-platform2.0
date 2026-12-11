@@ -138,8 +138,10 @@ describe("[S-AUTOFIX] applyFix", () => {
 
 describe("[S-GUIDED] wording", () => {
   it("[S-GUIDED] every misconception and arithmetic-slip has wording; unknown labels use the generic set", () => {
-    for (const id of ["transpose-sign", "one-side-only", "distribute-first", "minus-bracket", "combine-unlike", "divide-some-terms", "fraction-one-term", "neg-coef-sign", "arithmetic-slip"])
+    for (const id of ["transpose-sign", "one-side-only", "distribute-first", "minus-bracket", "combine-unlike", "divide-some-terms", "fraction-one-term", "neg-coef-sign", "wrong-inverse-op", "divide-wrong-way", "detached-minus", "equals-chain", "arithmetic-slip"])
       expect(WORDING[id]).toBeDefined();
+    // [T-NOMATCH] no-match has no wording of its own: the student gets the generic set
+    expect(wordingFor("no-match")).toBe(GENERIC);
     expect(wordingFor("unclear")).toBe(GENERIC);
     expect(wordingFor(null)).toBe(GENERIC);
     expect(FIND_PROMPT).toMatch(/^Tap/);

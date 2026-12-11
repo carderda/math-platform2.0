@@ -70,7 +70,7 @@ const summary = milestones.map((m) => { const xs = out.filter((i) => i.milestone
 writeFileSync(join(root, "docs/spec-status.json"), JSON.stringify({ summary, items: out, unspecced }, null, 2) + "\n");
 
 const esc = (s: string) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]!);
-const label: Record<string, string> = { M1: "Engine", M2: "Classifier and eval", M3: "Student view", M4: "Teacher view", M5: "README, CI, demo", M6: "Second domain (optional)" };
+const label: Record<string, string> = { M1: "Engine", M2: "Classifier and eval", M3: "Student view", M4: "Teacher view", M5: "README, CI, demo", M6: "Second domain (optional)", M8: "Taxonomy v1" };
 const tot = out.length, dn = out.filter((i) => i.state === "done").length;
 const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Spec board</title>
 <meta name="claude:search" content="Progress board for a software spec. Shows milestone progress bars and a checklist of spec items marked done, building or not started, generated from the spec file and the test run.">

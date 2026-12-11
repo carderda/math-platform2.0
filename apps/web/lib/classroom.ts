@@ -113,10 +113,15 @@ export const counts = (problems: readonly string[], students: readonly StudentVi
   needYou: students.filter((s) => s.open).length,
 });
 
-/** "Go and see": every student with an unfixed slip, longest on it first (T-ATTN rev 1). */
+/**
+ * "Go and see": every student with an unfixed slip, longest on it first (T-ATTN rev 1). A slip the tool
+ * couldn't explain (no-match) goes to the top: the tutor can only give generic help there (T-NOMATCH).
+ */
 // @spec T-ATTN
-export const needsYou = (students: readonly StudentView[]): StudentView[] =>
-  students.filter((s) => s.open).sort((a, b) => a.open!.at - b.open!.at);
+export const needsYou = (students: readonly StudentView[]): StudentView[] => {
+  const unexplained = (s: StudentView) => (s.open!.label === "no-match" ? 0 : 1);
+  return students.filter((s) => s.open).sort((a, b) => unexplained(a) - unexplained(b) || a.open!.at - b.open!.at);
+};
 
 export interface MistakeGroup {
   label: string | null;

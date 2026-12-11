@@ -310,6 +310,7 @@ export function labelFits(plan: TutorPlan, label: string | null): boolean {
     return prevTerms.some((p) => p.side === t.side && p.value.a.eq(t.value.a) && p.value.b.eq(t.value.b));
   }
   if (label === "one-side-only") return false; // no single term to blame: handled as a rewrite
+  if (label === "no-match") return false; // T-NOMATCH: the tool can't explain it, so the student gets the generic wording
   return true;
 }
 

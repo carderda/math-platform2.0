@@ -123,13 +123,22 @@ function collect(eq: Eq, ctx: Ctx): Eq {
     if (cands.length) slip = { ...rng.pick(cands), delta: rng.nz(-3, 3) };
   }
 
+  // detached-minus: one negative term loses its minus as the line is rewritten (it is not moved across =).
+  let detach: { side: "L" | "R"; kind: "x" | "n" } | null = null;
+  if (ctx.bug === "detached-minus" && rng) {
+    const cands = sides.flatMap((s) => (["x", "n"] as const).filter((k) => sum(eq[s], k) < 0).map((k) => ({ side: s, kind: k })));
+    if (cands.length) detach = rng.pick(cands);
+  }
+
   const build = (s: "L" | "R"): Term[] => {
     const sx = sum(eq[s], "x");
     const sn = sum(eq[s], "n");
     if (combineSide === s) return withoutZero([X(sx + sn)]);
     const dx = slip && slip.side === s && slip.kind === "x" ? slip.delta : 0;
     const dn = slip && slip.side === s && slip.kind === "n" ? slip.delta : 0;
-    return withoutZero([X(sx + dx), N(sn + dn)]);
+    const fx = detach && detach.side === s && detach.kind === "x" ? -1 : 1;
+    const fn = detach && detach.side === s && detach.kind === "n" ? -1 : 1;
+    return withoutZero([X((sx + dx) * fx), N((sn + dn) * fn)]);
   };
   return { L: build("L"), R: build("R") };
 }
@@ -166,8 +175,13 @@ function solveLine(eq: Eq, ctx: Ctx): string | null {
   let v = B.div(A);
   if (ctx.bug === "neg-coef-sign" && A.sign() < 0 && !B.isZero()) v = v.neg();
   if (ctx.bug === "one-side-only" && !B.isZero() && A.n !== 1n && A.n !== -1n) v = B;
+  if (ctx.bug === "wrong-inverse-op" && wholeCoef(A)) v = B.sub(A);
+  if (ctx.bug === "divide-wrong-way" && wholeCoef(A) && !B.isZero()) v = A.div(B);
   return `x = ${v.toString()}`;
 }
+
+/** A whole-number coefficient other than ±1: the shape these solve-stage bugs need (3x = 12). */
+const wholeCoef = (A: Q): boolean => A.d === 1n && A.n !== 1n && A.n !== -1n;
 
 // ---------------------------------------------------------------- can a bug be injected here?
 function can(stage: Stage, eq: Eq, plan: Plan, bug: Bug): boolean {
@@ -188,6 +202,7 @@ function can(stage: Stage, eq: Eq, plan: Plan, bug: Bug): boolean {
       const sides = [eq.L, eq.R];
       if (bug === "combine-unlike") return sides.some((s) => count(s, "x") >= 1 && count(s, "n") >= 1);
       if (bug === ARITHMETIC_SLIP) return sides.some((s) => count(s, "x") >= 2 || count(s, "n") >= 2);
+      if (bug === "detached-minus") return sides.some((s) => sum(s, "x") < 0 || sum(s, "n") < 0);
       return false;
     }
     case "moveX":
@@ -197,7 +212,12 @@ function can(stage: Stage, eq: Eq, plan: Plan, bug: Bug): boolean {
     case "solve": {
       const { A, B } = solveParts(eq);
       if (B.isZero() || A.isZero()) return false;
-      return (bug === "neg-coef-sign" && A.sign() < 0) || (bug === "one-side-only" && A.n !== 1n && A.n !== -1n);
+      return (
+        (bug === "neg-coef-sign" && A.sign() < 0) ||
+        (bug === "one-side-only" && A.n !== 1n && A.n !== -1n) ||
+        (bug === "wrong-inverse-op" && wholeCoef(A)) ||
+        (bug === "divide-wrong-way" && wholeCoef(A) && !(A.eq(B) || A.eq(B.neg())))
+      );
     }
   }
 }

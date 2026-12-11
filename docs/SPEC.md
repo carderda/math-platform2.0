@@ -81,10 +81,13 @@ Later: LLM-written problem variety, groups, second domain, real stylus capture a
 - M4 teacher views, push question, sync.
 - M5 README, CI, demo, live link with rate limit and daily spend cap.
 - M6 optional second domain.
+- M8 taxonomy v1 (PR B): four new Year 7 mistake types, an honest no-match, a new blind held-out eval.
 
 ## 8. Evaluation
 
 Top-1 label accuracy on the 10 held-out items with a Wilson 95% interval (n = 10 is wide). False-alarm rate on the 10 correct items. Confusion matrix. The 360 simulated items measure the pipeline only; the labeler of the held-out set was an LLM.
+
+Taxonomy v1 (Carson, 11 Dec 2026): a second held-out set of 50 items (39 wrong across 13 labels, 5 no-match, 6 correct) was written by a separate agent that never saw the prompt or the recordings; Carson spot-checks it. Both held-out sets are reported.
 
 ## 9. Open
 
@@ -132,3 +135,8 @@ Every row has a stable ID. Tests cite it in a `describe`/`it` title as `[ID]`; c
 | R-DEMO | M5 | rev 1: 60 to 90 s demo: Claude writes the shot list (`docs/demo-script.md`), Carson records it with his voice |
 | R-LIVE | M5 | rev 1: live link on Netlify with the per-client rate limit and a $1/day spend cap (440 worst-case Haiku calls, Brisbane day, shared count in Netlify Blobs (eventual consistency), fails closed); over the cap the tutor uses its generic wording |
 | X-DOMAIN2 | M6 | Optional second domain on the same engine |
+| T-TYPES | M8 | Taxonomy `linear-misconceptions-1` adds wrong-inverse-op, divide-wrong-way, detached-minus, equals-chain; old ids unchanged |
+| T-SIM | M8 | The simulator produces verified items for the three new types it can (equals-chain is written by the checker rule) |
+| T-CHAIN | M8 | A line with two or more = signs that reads as a chain is a mistake labelled equals-chain by the checker, never "can't read", and needs no classifier call |
+| T-NOMATCH | M8 | The classifier may answer no-match; the teacher sees "Didn't match a known mistake" and the student goes on the needs-attention list; the student gets the generic wording |
+| T-EVAL | M8 | Held-out v1 (50 items, blind agent): top-1 accuracy with Wilson 95% CI, no-match recall, false alarms; the old 10-item set still reported |
