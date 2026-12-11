@@ -65,6 +65,8 @@ Every attempt is kept (attempt 1, attempt 2). Only the teacher sees earlier atte
 - The classifier must think before answering (Carson, 9 Dec 2026). Haiku 5.5 has no switch for that; effort `high` is the lever (thought on 37/40 items vs 6/40 at `low`; every wrong label came from a call that did not think). The eval report tracks the thinking rate.
 - Classifier answers are recorded once and replayed by tests and CI; re-recording is a deliberate step when the prompt or model changes. Replaces "temp 0", which current models reject.
 - The classifier is given the checker's first wrong line and E-TERM's wrong term, not just the raw working.
+- Devices: laptop and iPad (768px wide and up), both screens. Phones are out of scope for now (Carson, 11 Dec 2026).
+- The live classifier sends the whole working, the same prompt the eval measures (review, 11 Dec 2026).
 
 ## 6. MVP and later
 
