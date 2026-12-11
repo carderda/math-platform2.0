@@ -1,5 +1,5 @@
 import { type Lin, Q, type TermSpan, checkSolution, lin, parseEquation, splitTerms, wrongTerm } from "@mf/engine";
-import { workingLines } from "./marks";
+import { previousEquation, workingLines } from "./marks";
 import { wordingFor } from "./tutor-wording";
 
 /**
@@ -66,7 +66,7 @@ export function planTutor(problem: string, rawLines: readonly string[], firstMis
   const lines = workingLines(rawLines);
   const wrong = lines[firstMistake - 1];
   if (wrong === undefined) return null;
-  const prev = firstMistake === 1 ? problem : lines[firstMistake - 2]!;
+  const prev = previousEquation(problem, lines, firstMistake); // a both-sides row above it is skipped (SPEC 2a)
   const base = { line: firstMistake, prev, wrong };
   const wt = wrongTerm(prev, wrong);
   const terms = splitTerms(wrong);

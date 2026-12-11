@@ -15,6 +15,17 @@ function Square({ fill, path, stroke, size = 22, label }: { fill: string; path: 
 /** The margin mark for one working line (SPEC section 2): icon only, except follow-through and SOLVED. */
 // @spec S-COLOURS
 export function Mark({ mark, solved }: { mark: LineMark; solved?: boolean }) {
+  // G-ONESIDE, G-EXTRA: a wrong or extra both-sides row gets a small mark of its own.
+  // A right row gets no mark at all (Carson, 11 Dec 2026): only problems are flagged.
+  if (mark === "op-ok") return null;
+  if (mark === "op-extra") return <span>EXTRA MOVE</span>;
+  if (mark === "op-one-side" || mark === "op-mismatch" || mark === "op-invalid")
+    return (
+      <>
+        <Square fill="var(--bad)" path={CROSS} stroke="#fff" size={16} label="both-sides step wrong" />
+        <span>{mark === "op-one-side" ? "ONE SIDE ONLY" : mark === "op-mismatch" ? "NOT THE SAME" : "CAN\u2019T × OR ÷ BY 0"}</span>
+      </>
+    );
   if (mark === "mistake") return <Square fill="var(--bad)" path={CROSS} stroke="#fff" label="mistake" />;
   if (mark === "follow")
     return (

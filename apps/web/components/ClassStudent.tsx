@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { type ClassMsg, openClass } from "../lib/class-channel";
 import type { AttemptView, Help, Slip, StudentView } from "../lib/classroom";
-import { markWorking } from "../lib/marks";
+import { markWorking, previousEquation } from "../lib/marks";
 import { type FlowReport, StudentFlow } from "./StudentFlow";
 
 const once = (key: string, make: () => string): string => {
@@ -60,7 +60,7 @@ export function ClassStudent({ classId, problems, name: asked }: { classId: stri
         const submitted = !!attempt || !!same?.submitted;
         open = same
           ? { ...same, label: label ?? same.label, source: label ?? same.label ? "live" : "none", submitted }
-          : { q, line: bad, prev: bad > 1 ? lines[bad - 2]! : problem, wrong, label, source: label ? "live" : "none", at: now, fixedAt: null, submitted };
+          : { q, line: bad, prev: previousEquation(problem, lines, bad), wrong, label, source: label ? "live" : "none", at: now, fixedAt: null, submitted };
         if (same && same.submitted === submitted && same.label === open.label) open = same;
         next = same ? prev.map((s) => (s === same ? open! : s)) : [...prev, open];
       }

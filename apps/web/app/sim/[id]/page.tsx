@@ -6,6 +6,8 @@ import { TypedMath } from "../../../components/TypedMath";
 import { type WorkRow, Working } from "../../../components/Working";
 import { splitAtEquals } from "../../../lib/split";
 import { markWorking } from "../../../lib/marks";
+import { opRow } from "../../../components/OpRow";
+import { inferOpRows, parseEquation } from "@mf/engine";
 import { simulatedWorking, simulatedWorkings } from "../../../lib/simulated";
 
 export function generateStaticParams() {
@@ -23,16 +25,33 @@ export default async function SimPage({ params }: { params: Promise<{ id: string
   if (!w) notFound();
   const [pl, pr] = splitAtEquals(w.problem);
   const problem: WorkRow = { key: "p", lhs: <TypedMath text={pl} />, eq: "=", rhs: <TypedMath text={pr ?? ""} /> };
-  const rows: WorkRow[] = w.lines.map((ln, i) => {
+  // SPEC 2a (Year 7): a simulated student writes each move on both sides as its own row. The benchmark keeps only
+  // the equation lines (what the classifier eval reads), so the rows a correct move needs are inferred here.
+  const rows: WorkRow[] = [];
+  const texts: string[] = [];
+  let above = { text: w.problem, seed: undefined as number | undefined };
+  for (const [i, ln] of w.lines.entries()) {
+    let inferred: string[] = [];
+    try {
+      inferred = inferOpRows(parseEquation(above.text), parseEquation(ln.text)) ?? [];
+    } catch {
+      inferred = [];
+    }
+    for (const [j, t] of inferred.entries()) {
+      rows.push(opRow(`o${i}-${j}`, above.text, t, { above: above.seed, part: ln.seed + 11 + j * 5 }));
+      texts.push(t);
+    }
     const [l, r] = splitAtEquals(ln.text);
-    return {
+    rows.push({
       key: `l${i}`,
       lhs: <InkMath text={l} seed={ln.seed} />,
       eq: r === null ? null : <InkMath text="=" seed={ln.seed + 1} />,
       rhs: r === null ? null : <InkMath text={r} seed={ln.seed + 2} />,
-    };
-  });
-  const marking = markWorking(w.problem, w.lines.map((l) => l.text));
+    });
+    texts.push(ln.text);
+    if (r !== null) above = { text: ln.text, seed: ln.seed };
+  }
+  const marking = markWorking(w.problem, texts);
   const all = simulatedWorkings();
   const i = all.findIndex((x) => x.id === w.id);
   const prev = all[i - 1], next = all[i + 1];

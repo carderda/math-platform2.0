@@ -32,6 +32,17 @@ Scope: one-variable linear equations, 3 to 5 line solutions, 8 misconceptions pl
 
 Every attempt is kept (attempt 1, attempt 2). Only the teacher sees earlier attempts, in the M4 views; the student sees only the current working (Carson, 10 Dec 2026).
 
+## 2a. Steps and finishing (Year 7; Carson, 11 Dec 2026)
+
+The learner is a Year 7 student: full working, every move shown, plain wording. Adaptive help for stronger students is later.
+
+- **Two kinds of step.** An equation line, and a both-sides line: what the student does to each side, written as one line with two parts and no `=` (typed `-8x  -8x`, drawn as two parts). It sits between the equation it acts on and the result, the left part centred under the term it acts on on the left, the right part likewise on the right; every `=` on the page shares one column. Rendered exactly as written, so a badly written one can be marked.
+- **Every move on both sides needs its row.** An equation line whose sides change (not just collecting, reordering or swapping sides) with no both-sides row before it is right but not shown: a dashed "? What did you do to both sides?" gap above it. Answer-only work gets the same gap. Not solved until it is filled.
+- **A both-sides row is marked on its own**, only when something is off (a right row has no mark; Carson, 11 Dec 2026): ✕ ONE SIDE ONLY when one part is missing, ✕ NOT THE SAME when the two parts differ, ✕ for × 0 or ÷ 0. A row that is right but brings the equation no closer to solved gets the words EXTRA MOVE, no tick.
+- **A row that undoes the wrong way is wrong** (reviewers, 11 Dec 2026): −3 on 3x, ÷2 on x/2. It gets ✕ WRONG OPPOSITE with the move that would undo it; the line written from it is follow-through. EXTRA MOVE is only for a row that cancels no term.
+- **Right but not finished.** When every line is right but the last is not `x = number` (or `number = x`) in simplest form, a dashed empty `x = ?` line sits under the work with NOT FINISHED, or SIMPLIFY when only the number needs simplifying (`x = 8/4`). Never SOLVED. `−8 = x` counts as finished.
+- **Quicker way.** After SOLVED only, one rule-based note when the working took more lines or moves than needed (a line left uncollected after a move, an extra move). No note when the working is complete and short.
+
 ## 3. Handwriting and typed
 
 - Handwriting is the input layer; text is the transcription. A line is stored as `ink` plus its transcription (`text`, and `latex` derived from it). The checker reads only `text`.
@@ -81,6 +92,7 @@ Later: LLM-written problem variety, groups, second domain, real stylus capture a
 - M4 teacher views, push question, sync.
 - M5 README, CI, demo, live link with rate limit and daily spend cap.
 - M6 optional second domain.
+- M7 step grader (PR A): both-sides rows, every move shown, not-finished and simplify states, quicker-way note (section 2a).
 - M8 taxonomy v1 (PR B): four new Year 7 mistake types, an honest no-match, a new blind held-out eval.
 
 ## 8. Evaluation
@@ -135,9 +147,19 @@ Every row has a stable ID. Tests cite it in a `describe`/`it` title as `[ID]`; c
 | R-DEMO | M5 | rev 1: 60 to 90 s demo: Claude writes the shot list (`docs/demo-script.md`), Carson records it with his voice |
 | R-LIVE | M5 | rev 1: live link on Netlify with the per-client rate limit and a $1/day spend cap (440 worst-case Haiku calls, Brisbane day, shared count in Netlify Blobs (eventual consistency), fails closed); over the cap the tutor uses its generic wording |
 | X-DOMAIN2 | M6 | Optional second domain on the same engine |
+| G-OPS | M7 | Both-sides rows: a line with no `=` in two parts (left, right), read, stored and drawn as written; each part centred on the term it acts on in the line above; one `=` column for the page |
+| G-MOVE | M7 | A line whose sides change with no both-sides row before it is right but gets the dashed "? What did you do to both sides?" gap (answer-only too); collecting, reordering and swapping sides need no row; not solved until filled |
+| G-ONESIDE | M7 | A both-sides row is marked on its own: ✕ ONE SIDE ONLY, ✕ NOT THE SAME, ✕ for × 0 / ÷ 0; a right row has no mark (rev 2) |
+| G-UNFINISHED | M7 | Right but not finished: dashed `x = ?` line with NOT FINISHED, or SIMPLIFY for an unsimplified number; never SOLVED; `number = x` counts as finished |
+| G-EXTRA | M7 | rev 3 (reviewers, 11 Dec 2026): a right both-sides row that cancels no term gets EXTRA MOVE, no tick; moving x to the other side or ÷ first is not extra |
+| G-TIP | M7 | After SOLVED only, one rule-based QUICKER WAY note (line left uncollected after a move, extra move); none for complete, short working |
+| G-ALIGN | M7 | Measured headless: every both-sides part centred on its term (within 1px) and every `=` of a page in one column |
 | T-TYPES | M8 | Taxonomy `linear-misconceptions-1` adds wrong-inverse-op, divide-wrong-way, detached-minus, equals-chain; old ids unchanged |
 | T-SIM | M8 | The simulator produces verified items for the three new types it can (equals-chain is written by the checker rule) |
 | T-CHAIN | M8 | A line with two or more = signs that reads as a chain is a mistake labelled equals-chain by the checker, never "can't read", and needs no classifier call |
 | T-NOMATCH | M8 | The classifier may answer no-match; the teacher sees "Didn't match a known mistake" and the student goes on the needs-attention list; the student gets the generic wording |
 | T-MISCOPY | M8 | A number or term copied down wrong with no calculation behind it is its own label, not a misconception; the teacher sees "Miscopied a number"; arithmetic slip now means a calculation that came out wrong (Carson, 11 Dec 2026) |
 | T-EVAL | M8 | Held-out v1 (50 items, blind agent): top-1 accuracy with Wilson 95% CI, no-match recall, false alarms; the old 10-item set still reported |
+| G-WRONGOP | M7 | A row aimed at a term but using the wrong opposite (−3 on 3x, ÷2 on x/2, ×3 on 3x, +8x where 8x is) gets ✕ WRONG OPPOSITE and names the move that undoes it; the line under it is follow-through, not the first mistake |
+| G-ROWREF | M7 | With rows above a crossed line, the tutor and the teacher panel find the wrong term against what those rows give (−4x − 1 = −9, +1 +1 → −4x = −8), so the fix never contradicts the row |
+| G-YEAR7 | M7 | Accepted as Year 7 write it: dividing in place (4x/4 = 8/4) shows the move; a check line (x put back in, both sides equal) is right and doesn't stop SOLVED; two moves in one row (−4x − 9  −4x − 9) |
