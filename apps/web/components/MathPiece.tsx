@@ -1,8 +1,9 @@
+import type { ReactNode } from "react";
 import { TypedMath } from "./TypedMath";
 import type { WorkRow } from "./Working";
 
 /** One side of a line as typed maths, with [start, end) of the whole line wrapped in `cls` (for the fades). */
-export function sideWithPiece(text: string, offset: number, start: number, end: number, cls: string) {
+export function sideWithPiece(text: string, offset: number, start: number, end: number, cls: string, inner?: ReactNode) {
   const a = Math.max(0, start - offset);
   const b = Math.min(text.length, end - offset);
   if (b <= 0 || a >= text.length || a >= b) return <TypedMath text={text} />;
@@ -15,6 +16,7 @@ export function sideWithPiece(text: string, offset: number, start: number, end: 
       <span className={cls}>
         {binary ? <span className="tm-op">{binary[0].trim().replace("-", "−")}</span> : null}
         <TypedMath text={binary ? mid.slice(binary[0].length) : mid} />
+        {inner}
       </span>
       <Rest text={text.slice(b)} />
     </>

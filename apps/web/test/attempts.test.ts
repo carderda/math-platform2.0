@@ -7,7 +7,7 @@ const P = "4x + 7 = 2x + 19";
 describe("[S-ATTEMPTS] attempts", () => {
   it("[S-ATTEMPTS] keeps every marked Submit, numbered, with its marks", () => {
     const w1 = ["4x - 2x = 19 + 7", "2x = 26", "x = 13"];
-    const w2 = ["4x - 2x = 19 - 7", "2x = 12", "x = 6"];
+    const w2 = ["-2x -2x", "2x + 7 = 19", "-7 -7", "2x = 12", "÷2 ÷2", "x = 6"];
     let list = recordAttempt([], w1, markWorking(P, w1));
     list = recordAttempt(list, w2, markWorking(P, w2));
     expect(list.map((a) => [a.n, a.firstMistake, a.solved])).toEqual([

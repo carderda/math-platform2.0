@@ -1,7 +1,10 @@
-import { checkSolution } from "@mf/engine";
+import { type StepState, type StepTip, gradeSteps, parseOpRow } from "@mf/engine";
 
-/** What the student sees beside one working line after Submit. */
-export type LineMark = "correct" | "mistake" | "follow";
+/**
+ * What the student sees beside one working line after Submit. Equation lines: correct / mistake / follow.
+ * Both-sides rows (SPEC 2a): a small tick, a tick with EXTRA MOVE, or a small ✕ with its reason.
+ */
+export type LineMark = "correct" | "mistake" | "follow" | "op-ok" | "op-extra" | "op-one-side" | "op-mismatch" | "op-invalid";
 
 export type Marking =
   /**
@@ -12,32 +15,58 @@ export type Marking =
   | {
       kind: "marked";
       marks: LineMark[];
+      /** Per line: right, but a move on both sides has no row before it (G-MOVE). */
+      gaps: boolean[];
+      /** Per line: for a gap, how many moves it skipped (0 otherwise). */
+      skipped: number[];
       /** First line that doesn't follow from the line before it (1-based), or null. */
       firstMistake: number | null;
-      /** Every line correct, the last line is x = c and it is the problem's answer. */
+      /** Every line right, every move shown, and the last line is x = a number in simplest form. */
       solved: boolean;
+      state: StepState;
+      tip: StepTip | null;
     };
 
 /** Blank lines are not working lines. */
 export const workingLines = (lines: readonly string[]): string[] => lines.map((l) => l.trim()).filter((l) => l.length > 0);
 
+/** A both-sides row (no "=", one or two operation parts). */
+export const isOpLine = (line: string): boolean => parseOpRow(line) !== null;
+
+/** The equation a line follows from: the nearest equation line above it (rows skipped), or the problem. */
+export function previousEquation(problem: string, rawLines: readonly string[], n: number): string {
+  const lines = workingLines(rawLines);
+  for (let i = n - 2; i >= 0; i--) if (lines[i]!.includes("=")) return lines[i]!;
+  return problem;
+}
+
+/** The equation lines only: what the classifier and the misconception eval read. */
+export const equationLines = (rawLines: readonly string[]): string[] => workingLines(rawLines).filter((l) => l.includes("="));
+
 /**
- * Turns the checker's verdicts into the marks of SPEC section 2:
- * a line that doesn't follow from the line before it is a mistake (the first one, any later one, and a right
- * value reached by a wrong step); a valid step from the student's own wrong line is follow-through.
+ * Turns the step grader's verdicts into the marks of SPEC sections 2 and 2a:
+ * a line that doesn't follow from the equation before it is a mistake (the first one, any later one, and a right
+ * value reached by a wrong step); a valid step from the student's own wrong line is follow-through; both-sides
+ * rows are marked on their own.
  */
 // @spec S-COLOURS
 export function markWorking(problem: string, rawLines: readonly string[]): Marking {
   const lines = workingLines(rawLines);
-  const r = checkSolution(problem, lines);
-  const unreadable = r.verdicts.filter((v) => v.verdict === "unclear").map((v) => v.line);
+  const g = gradeSteps(problem, lines);
+  const unreadable = g.steps.flatMap((s, i) => (s.kind === "unclear" ? [i + 1] : []));
   if (unreadable.length)
     return {
       kind: "unreadable",
       lines: unreadable,
-      noEquals: unreadable.filter((n) => !lines[n - 1]!.includes("=")),
+      noEquals: unreadable.filter((n) => !lines[n - 1]!.includes("=") && !/^[+\-−–—×·*÷/]/.test(lines[n - 1]!)),
       otherLetter: unreadable.filter((n) => /[a-wyz]/i.test(lines[n - 1]!)),
     };
-  const marks = r.verdicts.map((v): LineMark => (v.verdict === "wrong" ? "mistake" : v.followThrough ? "follow" : "correct"));
-  return { kind: "marked", marks, firstMistake: r.firstWrongLine, solved: r.correct };
+  const marks = g.steps.map((s): LineMark => {
+    if (s.kind === "op") return s.verdict === "ok" ? (s.extra ? "op-extra" : "op-ok") : (`op-${s.verdict}` as LineMark);
+    if (s.kind === "eq") return s.verdict === "wrong" ? "mistake" : s.followThrough ? "follow" : "correct";
+    return "mistake"; // unreachable: unclear lines return above
+  });
+  const gaps = g.steps.map((s) => s.kind === "eq" && s.gap);
+  const skipped = g.steps.map((s) => (s.kind === "eq" ? s.skipped : 0));
+  return { kind: "marked", marks, gaps, skipped, firstMistake: g.firstMistake, solved: g.state === "solved", state: g.state, tip: g.tip };
 }

@@ -3,6 +3,7 @@
 import { type ReactNode, useEffect, useLayoutEffect, useRef } from "react";
 import type { Marking } from "../lib/marks";
 import { Mark } from "./Marks";
+import { TypedMath } from "./TypedMath";
 
 export interface WorkRow {
   key: string;
@@ -13,6 +14,8 @@ export interface WorkRow {
   /** Typing in place: the row is a text field on the writing line instead of the three cells. */
   input?: ReactNode;
   onClick?: () => void;
+  /** A both-sides row (SPEC 2a): slim, unboxed, its own small mark. */
+  op?: boolean;
 }
 
 /**
@@ -25,11 +28,14 @@ export function Working({
   rows,
   marking,
   extra,
+  onGap,
 }: {
   problem: WorkRow;
   rows: WorkRow[];
   marking: Marking | null;
   extra?: ReactNode;
+  /** G-MOVE: the student clicked the gap above line i (0-based) to write the missing row there. */
+  onGap?: (i: number) => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   // Fit: start at full size and step the maths down until every box, the = column and the marks fit on the page
@@ -79,10 +85,33 @@ export function Working({
           );
         const mark = marking?.kind === "marked" ? marking.marks[i] : undefined;
         const last = marking?.kind === "marked" && i === rows.length - 1;
+        const gap = marking?.kind === "marked" && marking.gaps[i] ? (
+          <div className="row" key={`gap${r.key}`}>
+            <GapNote skipped={marking.skipped[i] ?? 1} onClick={onGap ? () => onGap(i) : undefined} />
+          </div>
+        ) : null;
+        if (r.op)
+          return [
+            gap,
+            <div className="row" key={r.key}>
+              <div
+                className={`eqn opline${mark ? ` ${mark}` : ""}${unreadable.has(n) ? " unreadable" : ""}`}
+                data-line={n}
+                data-mark={mark ?? (unreadable.has(n) ? "unreadable" : "none")}
+                onClick={r.onClick}
+                {...(r.onClick ? { role: "button", tabIndex: 0, onKeyDown: (e: { key: string; preventDefault(): void }) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); r.onClick!(); } } } : {})}
+              >
+                <span className="l">{r.lhs}</span>
+                <span>{r.eq}</span>
+                <span className="r">{r.rhs}</span>
+              </div>
+              {mark ? <div className="mark small"><Mark mark={mark} /></div> : unreadable.has(n) ? <div className="mark"><span className="note">can’t read this line</span></div> : null}
+            </div>,
+          ];
         // S-COLOURS: an all-correct last line gets the tick and SOLVED, with no box around it.
         const solvedLine = last && marking.kind === "marked" && marking.solved;
         const cls = mark ? `eqn boxed ${mark}${solvedLine ? " solved-line" : ""}` : unreadable.has(n) ? "eqn unreadable" : "eqn writing";
-        return (
+        return [gap, (
           <div className="row" key={r.key}>
             <div
               className={cls}
@@ -113,9 +142,30 @@ export function Working({
               </div>
             ) : null}
           </div>
-        );
+        )];
       })}
+      {marking?.kind === "marked" && (marking.state === "unfinished" || marking.state === "simplify") ? (
+        <div className="row">
+          <div className="eqn ghostline" data-ghost aria-label="the next line: x on its own">
+            <span className="l"><TypedMath text="x" /></span>
+            <span>=</span>
+            <span className="r">?</span>
+          </div>
+          <div className="mark"><span className="chip go">{marking.state === "simplify" ? "SIMPLIFY" : "NOT FINISHED"}</span></div>
+        </div>
+      ) : null}
       {extra}
     </div>
+  );
+}
+
+/** G-MOVE: a right line with a move on both sides not written; one move or several. */
+// @spec G-MOVE
+function GapNote({ skipped, onClick }: { skipped: number; onClick?: () => void }) {
+  const say = skipped > 1 ? "? MISSING STEPS: SHOW HOW YOU GOT HERE" : "? WHAT DID YOU DO TO BOTH SIDES?";
+  return onClick ? (
+    <button type="button" className="gapnote" data-gap onClick={onClick}>{say}</button>
+  ) : (
+    <div className="gapnote" data-gap>{say}</div>
   );
 }

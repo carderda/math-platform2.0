@@ -1,0 +1,53 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import { opRow } from "../components/OpRow";
+import { Working } from "../components/Working";
+import { markWorking } from "../lib/marks";
+
+const P = "4x - 1 = 8x - 9";
+const html = (above: string, text: string) => {
+  const r = opRow("o", above, text);
+  return renderToStaticMarkup(<Working problem={{ key: "p", lhs: "", eq: "=", rhs: "" }} rows={[r]} marking={null} />);
+};
+/** The text of the invisible term each part is anchored on (the part is centred on it by CSS). */
+const anchors = (h: string) => [...h.matchAll(/class="op-anchor">(.*?)<span class="op-part"/g)].map((m) => m[1]!.replace(/<[^>]+>/g, ""));
+
+describe("[G-ALIGN] each part is anchored on the term it acts on", () => {
+  // The pixel check (every part centred within 1px, one = column) runs headless against the app; see the PR.
+  it("[G-ALIGN] x-terms on x-terms, numbers on numbers, × and ÷ on the whole side", () => {
+    expect(anchors(html(P, "-8x -8x"))).toEqual(["4x", "8x"]);
+    expect(anchors(html("-4x - 1 = -9", "+1 +1"))).toEqual(["−1", "−9"]);
+    expect(anchors(html("-4x = -8", "÷-4 ÷-4"))).toEqual(["−4x", "−8"]);
+  });
+  it("[G-ALIGN] a part with nothing to match sits past the end of its side, outside the column", () => {
+    const h = html("-4x - 1 = -9", "+4x +4x");
+    expect(anchors(h)).toEqual(["−4x"]);
+    expect(h).toContain('class="op-part op-out-rhs"');
+  });
+  it("[G-ALIGN] the row lays out the equation above in the same three cells, so = shares the column", () => {
+    const h = html(P, "-8x -8x");
+    expect(h).toMatch(/class="eqn opline"/);
+    expect(h.match(/class="op-side"/g)!.length).toBeGreaterThanOrEqual(3);
+  });
+});
+
+describe("[G-UNFINISHED] the next line, not written yet", () => {
+  it("[G-UNFINISHED] a dashed x = ? line with NOT FINISHED or SIMPLIFY, never SOLVED", () => {
+    const row = (t: string, i: number) => ({ key: String(i), lhs: t, eq: "=", rhs: "" });
+    const half = ["-8x -8x", "-4x - 1 = -9"];
+    const h = renderToStaticMarkup(<Working problem={row(P, -1)} rows={half.map(row)} marking={markWorking(P, half)} />);
+    expect(h).toContain("data-ghost");
+    expect(h).toContain("NOT FINISHED");
+    expect(h).not.toContain("SOLVED");
+  });
+});
+
+describe("[G-MOVE] the gap", () => {
+  it("[G-MOVE] one skipped move asks what was done; several ask for the missing steps", () => {
+    const row = (t: string, i: number) => ({ key: String(i), lhs: t, eq: "=", rhs: "" });
+    const one = renderToStaticMarkup(<Working problem={row(P, -1)} rows={["-4x - 1 = -9"].map(row)} marking={markWorking(P, ["-4x - 1 = -9"])} />);
+    expect(one).toContain("WHAT DID YOU DO TO BOTH SIDES?");
+    const all = renderToStaticMarkup(<Working problem={row(P, -1)} rows={["x = 2"].map(row)} marking={markWorking(P, ["x = 2"])} />);
+    expect(all).toContain("MISSING STEPS");
+  });
+});
