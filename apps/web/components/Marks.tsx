@@ -19,6 +19,13 @@ export function Mark({ mark, solved }: { mark: LineMark; solved?: boolean }) {
   // A right row gets no mark at all (Carson, 11 Dec 2026): only problems are flagged.
   if (mark === "op-ok") return null;
   if (mark === "op-extra") return <span>EXTRA MOVE</span>;
+  if (mark === "op-wrong-op")
+    return (
+      <>
+        <Square fill="var(--bad)" path={CROSS} stroke="#fff" size={16} label="both-sides step undoes the wrong way" />
+        <span>WRONG OPPOSITE</span>
+      </>
+    );
   if (mark === "op-one-side" || mark === "op-mismatch" || mark === "op-invalid")
     return (
       <>

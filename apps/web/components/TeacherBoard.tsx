@@ -29,7 +29,7 @@ const listNames = (xs: string[]) => (xs.length <= 1 ? xs.join("") : `${xs.slice(
 
 /** Previous line (green) over the wrong line with its wrong term in red: never a wrong line on its own. */
 function SlipLines({ slip }: { slip: Slip }) {
-  const hl = wrongTerm(slip.prev, slip.wrong)?.term ?? null;
+  const hl = (slip.ref ? wrongTerm(slip.ref, slip.wrong) : null)?.term ?? wrongTerm(slip.prev, slip.wrong)?.term ?? null;
   return (
     <div className="slip-lines">
       <span className="ln g">
