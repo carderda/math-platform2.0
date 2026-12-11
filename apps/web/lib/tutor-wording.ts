@@ -14,7 +14,7 @@ export interface Wording {
   fixHint: string;
 }
 
-export const FIND_PROMPT = "Tap the term on the crossed line that went wrong.";
+export const FIND_PROMPT = "Tap the term that went wrong on the line marked ✕.";
 /** Said before every nudge: confirms the tapped term without naming the wrong one. */
 export const WRONG_TAP = "That one is fine.";
 export const SOLVED_FIX_PROMPT = "What should x equal?";

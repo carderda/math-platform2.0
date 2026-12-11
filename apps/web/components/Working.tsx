@@ -78,8 +78,10 @@ export function Working({
             </div>
           );
         const mark = marking?.kind === "marked" ? marking.marks[i] : undefined;
-        const cls = mark ? `eqn boxed ${mark}` : unreadable.has(n) ? "eqn unreadable" : "eqn writing";
         const last = marking?.kind === "marked" && i === rows.length - 1;
+        // S-COLOURS: an all-correct last line gets the tick and SOLVED, with no box around it.
+        const solvedLine = last && marking.kind === "marked" && marking.solved;
+        const cls = mark ? `eqn boxed ${mark}${solvedLine ? " solved-line" : ""}` : unreadable.has(n) ? "eqn unreadable" : "eqn writing";
         return (
           <div className="row" key={r.key}>
             <div

@@ -100,6 +100,7 @@ svg.coil .gloss { fill: none; stroke: var(--ground); stroke-width: 1.1; stroke-l
 .eqn.given { color: var(--muted); border-bottom: 1px solid var(--ink); background: transparent; }
 .eqn.writing { border-bottom: 1px solid var(--ink); background: transparent; cursor: text; }
 .eqn.boxed { border-color: var(--ink); box-shadow: 4px 4px 0 var(--sh); }
+.eqn.boxed.solved-line { border-color: transparent; box-shadow: none; }
 .eqn.correct { --sh: var(--ok); }
 .eqn.mistake { --sh: var(--bad); }
 .eqn.follow { --sh: var(--follow); }
