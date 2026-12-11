@@ -3,7 +3,7 @@ import { type Marking, workingLines } from "./marks";
 
 /**
  * Plain words for the step grader's verdicts (SPEC 2a), written for a Year 7 student. One sentence each; the
- * page already shows where (the dashed gap, the crossed row, the dashed x = ? line).
+ * page already shows where (the dashed gap, the boxed row, the dashed x = ? line).
  */
 
 // @spec G-UNFINISHED
@@ -25,7 +25,7 @@ export function stateNote(m: Extract<Marking, { kind: "marked" }>, rawLines: rea
       const w = m.marks.indexOf("op-wrong-op");
       if (w >= 0) {
         const row = (lines[w] ?? "").trim().split(/\s{2,}|\s(?=[+\-−×÷*/])/)[0] ?? "";
-        return `${row.replace(/-/g, "−")} doesn’t undo it. Use the opposite: ${m.undo?.[w] ?? "the opposite operation"} on both sides. Click the crossed row to change it.`;
+        return `${row.replace(/-/g, "−")} doesn’t undo it. Use the opposite: ${m.undo?.[w] ?? "the opposite operation"} on both sides. Click the row in the box to change it.`;
       }
       const bad = m.marks.find((k) => k === "op-one-side" || k === "op-mismatch" || k === "op-invalid");
       const why =
@@ -34,7 +34,7 @@ export function stateNote(m: Extract<Marking, { kind: "marked" }>, rawLines: rea
           : bad === "op-mismatch"
             ? "Do the same thing to both sides."
             : "Multiplying or dividing both sides by 0 doesn’t keep them equal.";
-      return `${why} Click the crossed row to change it.`;
+      return `${why} Click the row in the box to change it.`;
     }
     default:
       return "";

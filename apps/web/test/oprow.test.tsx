@@ -59,7 +59,15 @@ describe("[G-ONESIDE] a right both-sides row has no mark", () => {
     const ok = draw(P, ["-8x -8x", "-4x - 1 = -9"]);
     expect(ok).not.toContain("both-sides step right");
     expect(ok).not.toContain("mark small");
-    expect(draw(P, ["-8x", "4x - 1 = -9"])).toContain("both-sides step wrong");
+    // A wrong row and the line under it: one box round both, one plain ✕, no label, no STEP/RESULT (Carson, 11 Dec).
+    const opRow = (t: string, i: number) => ({ ...row(t, i), op: !t.includes("=") });
+    const grouped = renderToStaticMarkup(<Working problem={row("3x = 24", -1)} rows={["-3 -3", "x = 21"].map(opRow)} marking={markWorking("3x = 24", ["-3 -3", "x = 21"])} />);
+    expect(grouped.match(/class="opgroup"/g)).toHaveLength(1);
+    expect(grouped.match(/aria-label="mistake"/g)).toHaveLength(1);
+    expect(grouped).not.toContain("WRONG OPPOSITE");
+    expect(grouped).not.toContain("STEP");
+    const oneSide = renderToStaticMarkup(<Working problem={row(P, -1)} rows={["-8x", "4x - 1 = -9"].map(opRow)} marking={markWorking(P, ["-8x", "4x - 1 = -9"])} />);
+    expect(oneSide).toContain('class="opgroup"');
     const extra = draw("2x + 4 = 10", ["+3 +3", "2x + 7 = 13"]);
     expect(extra).toContain("EXTRA MOVE");
     expect(extra).not.toContain("both-sides step right");
