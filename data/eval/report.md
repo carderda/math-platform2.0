@@ -6,16 +6,16 @@ Domain `linear-equations`, taxonomy `linear-misconceptions-1`, model `claude-hai
 |---|---|
 | dev | 30/30 = 100% (95% CI 89%–100%) |
 | heldout | 10/10 = 100% (95% CI 72%–100%) |
-| heldout-v1 | 39/44 = 89% (95% CI 76%–95%) |
+| heldout-v1 | 43/44 = 98% (95% CI 88%–100%) |
 
 | False alarms on correct work | Rate (Wilson 95% CI) |
 |---|---|
 | Pipeline (checker gates the classifier) | 0/16 = 0% (95% CI 0%–19%) |
-| Classifier alone (no checker facts) | 0/16 = 0% (95% CI 0%–19%) |
+| Classifier alone (no checker facts) | 2/16 = 13% (95% CI 3%–36%) |
 
-Thinking: the classifier thought before answering on 97/97 calls (wrong answers without thinking: 0).
+Thinking: the classifier thought before answering on 96/97 calls (wrong answers without thinking: 0).
 
-No-match recall: 1/5 = 20% (95% CI 4%–62%).
+No-match recall: 2/3 = 67% (95% CI 21%–94%).
 Known mistakes answered no-match: 0.
 
 ## Confusion matrix: dev (rows true, columns predicted)
@@ -48,27 +48,24 @@ Known mistakes answered no-match: 0.
 
 ## Confusion matrix: heldout-v1 (rows true, columns predicted)
 
-| | transpose-sign | one-side-only | distribute-first | minus-bracket | combine-unlike | divide-some-terms | fraction-one-term | neg-coef-sign | wrong-inverse-op | divide-wrong-way | detached-minus | equals-chain | arithmetic-slip | no-match |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| **transpose-sign** | 3 | · | · | · | · | · | · | · | · | · | · | · | · | · |
-| **one-side-only** | · | 3 | · | · | · | · | · | · | · | · | · | · | · | · |
-| **distribute-first** | · | · | 3 | · | · | · | · | · | · | · | · | · | · | · |
-| **minus-bracket** | · | · | · | 3 | · | · | · | · | · | · | · | · | · | · |
-| **combine-unlike** | · | 1 | · | · | 2 | · | · | · | · | · | · | · | · | · |
-| **divide-some-terms** | · | · | · | · | · | 3 | · | · | · | · | · | · | · | · |
-| **fraction-one-term** | · | · | · | · | · | · | 3 | · | · | · | · | · | · | · |
-| **neg-coef-sign** | · | · | · | · | · | · | · | 3 | · | · | · | · | · | · |
-| **wrong-inverse-op** | · | · | · | · | · | · | · | · | 3 | · | · | · | · | · |
-| **divide-wrong-way** | · | · | · | · | · | · | · | · | · | 3 | · | · | · | · |
-| **detached-minus** | · | · | · | · | · | · | · | · | · | · | 3 | · | · | · |
-| **equals-chain** | · | · | · | · | · | · | · | · | · | · | · | 3 | · | · |
-| **arithmetic-slip** | · | · | · | · | · | · | · | · | · | · | · | · | 3 | · |
-| **no-match** | · | 1 | · | · | · | · | · | · | · | 1 | · | · | 2 | 1 |
+| | transpose-sign | one-side-only | distribute-first | minus-bracket | combine-unlike | divide-some-terms | fraction-one-term | neg-coef-sign | wrong-inverse-op | divide-wrong-way | detached-minus | equals-chain | arithmetic-slip | miscopied | no-match |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| **transpose-sign** | 3 | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| **one-side-only** | · | 3 | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| **distribute-first** | · | · | 3 | · | · | · | · | · | · | · | · | · | · | · | · |
+| **minus-bracket** | · | · | · | 3 | · | · | · | · | · | · | · | · | · | · | · |
+| **combine-unlike** | · | · | · | · | 3 | · | · | · | · | · | · | · | · | · | · |
+| **divide-some-terms** | · | · | · | · | · | 3 | · | · | · | · | · | · | · | · | · |
+| **fraction-one-term** | · | · | · | · | · | · | 3 | · | · | · | · | · | · | · | · |
+| **neg-coef-sign** | · | · | · | · | · | · | · | 3 | · | · | · | · | · | · | · |
+| **wrong-inverse-op** | · | · | · | · | · | · | · | · | 3 | · | · | · | · | · | · |
+| **divide-wrong-way** | · | · | · | · | · | · | · | · | · | 3 | · | · | · | · | · |
+| **detached-minus** | · | · | · | · | · | · | · | · | · | · | 3 | · | · | · | · |
+| **equals-chain** | · | · | · | · | · | · | · | · | · | · | · | 3 | · | · | · |
+| **arithmetic-slip** | · | · | · | · | · | · | · | · | · | · | · | · | 3 | · | · |
+| **miscopied** | · | · | · | · | · | · | · | · | · | · | · | · | · | 2 | · |
+| **no-match** | · | · | · | · | · | · | · | · | · | · | · | · | · | 1 | 2 |
 
 Misses in heldout-v1:
 
-- v07: true `no-match`, predicted `divide-wrong-way`. On line 1 the student rewrote x/3 as 3x, flipping the fraction so the denominator became the coefficient, rather than leaving the x/3 term as it was or multiplying through by 3.
-- v22: true `no-match`, predicted `arithmetic-slip`. Line 1 swaps the coefficient 3 and the constant 5 from 3x + 5 = 20 to give 5x + 3 = 20, which is a copying error rather than a misconception, and the later steps correctly follow from that wrong line.
-- v41: true `no-match`, predicted `arithmetic-slip`. Line 1 moves -7 to +7 and x to -x correctly, but writes an extra +1 on the right side that appears from nowhere, so the method is sound and only a stray term was introduced by calculation error.
-- v43: true `no-match`, predicted `one-side-only`. Line 1 subtracts 9 from the right side (21 becomes 12) while the left side keeps its -9, so the operation is applied to one side only and the equation is no longer balanced.
-- v49: true `combine-unlike`, predicted `one-side-only`. In line 1 the student subtracted 2x from the left side (6x becoming 4x) but left the right side as 2x + 10 unchanged, and the −2 on the left also disappeared without any matching change on the right.
+- v07: true `no-match`, predicted `miscopied`. Line 1 rewrites the term x/3 as 3x with no calculation behind it, so the numerator and denominator have been swapped in transcription, and the rest of the line is unchanged from x/3 + 2 = 6.

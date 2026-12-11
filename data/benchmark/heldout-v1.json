@@ -1,1029 +1,1031 @@
 {
-  "benchmark_version": "heldout-v1",
-  "taxonomy_version": "linear-misconceptions-1",
-  "written_by": "blind agent, 11 Dec 2026",
-  "items": [
+ "benchmark_version": "heldout-v1",
+ "taxonomy_version": "linear-misconceptions-1",
+ "written_by": "blind agent, 11 Dec 2026",
+ "items": [
+  {
+   "id": "v01",
+   "split": "heldout",
+   "problem": "10 - (x - 3) = 4",
+   "steps": [
+    "10 - x - 3 = 4",
+    "7 - x = 4",
+    "-x = -3",
+    "x = 3"
+   ],
+   "correct_answer": "9",
+   "student_answer": "3",
+   "label": "minus-bracket",
+   "first_wrong_line": 1,
+   "errors": [
     {
-      "id": "v01",
-      "split": "heldout",
-      "problem": "10 - (x - 3) = 4",
-      "steps": [
-        "10 - x - 3 = 4",
-        "7 - x = 4",
-        "-x = -3",
-        "x = 3"
-      ],
-      "correct_answer": "9",
-      "student_answer": "3",
-      "label": "minus-bracket",
-      "first_wrong_line": 1,
-      "errors": [
-        {
-          "label": "minus-bracket",
-          "line": 1
-        }
-      ],
-      "why": "Removed the bracket after a minus but only changed the sign of x, leaving -3 instead of +3."
-    },
-    {
-      "id": "v02",
-      "split": "heldout",
-      "problem": "4x + 3 = 21",
-      "steps": [
-        "7x = 21",
-        "x = 3"
-      ],
-      "correct_answer": "9/2",
-      "student_answer": "3",
-      "label": "combine-unlike",
-      "first_wrong_line": 1,
-      "errors": [
-        {
-          "label": "combine-unlike",
-          "line": 1
-        }
-      ],
-      "why": "Added the constant 3 to the 4x to make 7x."
-    },
-    {
-      "id": "v03",
-      "split": "heldout",
-      "problem": "3x + 5 = 17",
-      "steps": [
-        "3x = 12",
-        "x = 12 - 3",
-        "x = 9"
-      ],
-      "correct_answer": "4",
-      "student_answer": "9",
-      "label": "wrong-inverse-op",
-      "first_wrong_line": 2,
-      "errors": [
-        {
-          "label": "wrong-inverse-op",
-          "line": 2
-        }
-      ],
-      "why": "Undid 3x by subtracting 3 instead of dividing by 3."
-    },
-    {
-      "id": "v04",
-      "split": "heldout",
-      "problem": "3x + 2 = 14",
-      "steps": [
-        "3x = 12",
-        "x = 3/12",
-        "x = 1/4"
-      ],
-      "correct_answer": "4",
-      "student_answer": "1/4",
-      "label": "divide-wrong-way",
-      "first_wrong_line": 2,
-      "errors": [
-        {
-          "label": "divide-wrong-way",
-          "line": 2
-        }
-      ],
-      "why": "Put the coefficient on top: 3/12 instead of 12/3."
-    },
-    {
-      "id": "v05",
-      "split": "heldout",
-      "problem": "4x - (2x + 5) = 9",
-      "steps": [
-        "4x - 2x + 5 = 9",
-        "2x + 5 = 9",
-        "2x = 4",
-        "x = 2"
-      ],
-      "correct_answer": "7",
-      "student_answer": "2",
-      "label": "minus-bracket",
-      "first_wrong_line": 1,
-      "errors": [
-        {
-          "label": "minus-bracket",
-          "line": 1
-        }
-      ],
-      "why": "Subtracted 2x but kept +5 instead of -5 when opening the bracket."
-    },
-    {
-      "id": "v06",
-      "split": "heldout",
-      "problem": "3(2x - 1) = 4x + 9",
-      "steps": [
-        "6x - 3 = 4x + 9",
-        "2x - 3 = 9",
-        "2x = 12",
-        "x = 6"
-      ],
-      "correct_answer": "6",
-      "student_answer": "6",
-      "label": "correct",
-      "first_wrong_line": null,
-      "errors": [],
-      "why": "Correct working."
-    },
-    {
-      "id": "v07",
-      "split": "heldout",
-      "problem": "x/3 + 2 = 6",
-      "steps": [
-        "3x + 2 = 6",
-        "3x = 4",
-        "x = 4/3"
-      ],
-      "correct_answer": "12",
-      "student_answer": "4/3",
-      "label": "no-match",
-      "first_wrong_line": 1,
-      "errors": [
-        {
-          "label": "no-match",
-          "line": 1
-        }
-      ],
-      "why": "Turned x/3 into 3x, flipping the division into a multiplication."
-    },
-    {
-      "id": "v08",
-      "split": "heldout",
-      "problem": "3(x + 4) = 27",
-      "steps": [
-        "3x + 4 = 27",
-        "3x = 23",
-        "x = 23/3"
-      ],
-      "correct_answer": "5",
-      "student_answer": "23/3",
-      "label": "distribute-first",
-      "first_wrong_line": 1,
-      "errors": [
-        {
-          "label": "distribute-first",
-          "line": 1
-        }
-      ],
-      "why": "Multiplied only the x by 3 when expanding, leaving +4 instead of +12."
-    },
-    {
-      "id": "v09",
-      "split": "heldout",
-      "problem": "6x - 4 = 2x + 12",
-      "steps": [
-        "6x - 2x = 4x - 4 = 12 + 4 = 16",
-        "x = 16"
-      ],
-      "correct_answer": "4",
-      "student_answer": "16",
-      "label": "equals-chain",
-      "first_wrong_line": 1,
-      "errors": [
-        {
-          "label": "equals-chain",
-          "line": 1
-        }
-      ],
-      "why": "Strung the working together with = signs, so 4x = 16 got lost and the last number was taken as x."
-    },
-    {
-      "id": "v10",
-      "split": "heldout",
-      "problem": "4 - 3x = 19",
-      "steps": [
-        "-3x = 15",
-        "x = 5"
-      ],
-      "correct_answer": "-5",
-      "student_answer": "5",
-      "label": "neg-coef-sign",
-      "first_wrong_line": 2,
-      "errors": [
-        {
-          "label": "neg-coef-sign",
-          "line": 2
-        }
-      ],
-      "why": "Divided 15 by -3 and wrote 5 instead of -5."
-    },
-    {
-      "id": "v11",
-      "split": "heldout",
-      "problem": "2(x + 3) = 16",
-      "steps": [
-        "2 + x + 3 = 16",
-        "x + 5 = 16",
-        "x = 11"
-      ],
-      "correct_answer": "5",
-      "student_answer": "11",
-      "label": "no-match",
-      "first_wrong_line": 1,
-      "errors": [
-        {
-          "label": "no-match",
-          "line": 1
-        }
-      ],
-      "why": "Read the bracket multiplier as an added 2 instead of multiplying (not distribute-first: nothing is multiplied)."
-    },
-    {
-      "id": "v12",
-      "split": "heldout",
-      "problem": "5x - 4 = 3x + 10",
-      "steps": [
-        "2x - 4 = 10",
-        "2x = 14",
-        "x = 7"
-      ],
-      "correct_answer": "7",
-      "student_answer": "7",
-      "label": "correct",
-      "first_wrong_line": null,
-      "errors": [],
-      "why": "Correct working."
-    },
-    {
-      "id": "v13",
-      "split": "heldout",
-      "problem": "x/4 - 2 = 3",
-      "steps": [
-        "x - 8 = 3",
-        "x = 11"
-      ],
-      "correct_answer": "20",
-      "student_answer": "11",
-      "label": "one-side-only",
-      "first_wrong_line": 1,
-      "errors": [
-        {
-          "label": "one-side-only",
-          "line": 1
-        }
-      ],
-      "why": "Multiplied the whole left side by 4 (both terms) but did not multiply the right side."
-    },
-    {
-      "id": "v14",
-      "split": "heldout",
-      "problem": "x/5 - 3 = 1",
-      "steps": [
-        "x - 3 = 5",
-        "x = 8"
-      ],
-      "correct_answer": "20",
-      "student_answer": "8",
-      "label": "fraction-one-term",
-      "first_wrong_line": 1,
-      "errors": [
-        {
-          "label": "fraction-one-term",
-          "line": 1
-        }
-      ],
-      "why": "Multiplied x/5 and the right side by 5 but not the -3 (compare one-side-only, where the whole left side is multiplied)."
-    },
-    {
-      "id": "v15",
-      "split": "heldout",
-      "problem": "3(x + 2) - 2(x - 4) = 20",
-      "steps": [
-        "3x + 6 - 2x - 8 = 20",
-        "x - 2 = 20",
-        "x = 22"
-      ],
-      "correct_answer": "6",
-      "student_answer": "22",
-      "label": "minus-bracket",
-      "first_wrong_line": 1,
-      "errors": [
-        {
-          "label": "minus-bracket",
-          "line": 1
-        }
-      ],
-      "why": "Expanded -2(x - 4) as -2x - 8: the minus reached the first term but not the -4, which should become +8."
-    },
-    {
-      "id": "v16",
-      "split": "heldout",
-      "problem": "6x - 18 = 2x + 6",
-      "steps": [
-        "3x - 18 = x + 3",
-        "2x = 21",
-        "x = 21/2"
-      ],
-      "correct_answer": "6",
-      "student_answer": "21/2",
-      "label": "divide-some-terms",
-      "first_wrong_line": 1,
-      "errors": [
-        {
-          "label": "divide-some-terms",
-          "line": 1
-        }
-      ],
-      "why": "Halved 6x, 2x and 6 but not the 18."
-    },
-    {
-      "id": "v17",
-      "split": "heldout",
-      "problem": "2x/5 + 1 = 7",
-      "steps": [
-        "2x/5 = 6",
-        "2x = 30",
-        "x = 15"
-      ],
-      "correct_answer": "15",
-      "student_answer": "15",
-      "label": "correct",
-      "first_wrong_line": null,
-      "errors": [],
-      "why": "Correct working."
-    },
-    {
-      "id": "v18",
-      "split": "heldout",
-      "problem": "4x + 12 = 28",
-      "steps": [
-        "x + 12 = 7",
-        "x = -5"
-      ],
-      "correct_answer": "4",
-      "student_answer": "-5",
-      "label": "divide-some-terms",
-      "first_wrong_line": 1,
-      "errors": [
-        {
-          "label": "divide-some-terms",
-          "line": 1
-        }
-      ],
-      "why": "Divided 4x and 28 by 4 but left the 12 undivided."
-    },
-    {
-      "id": "v19",
-      "split": "heldout",
-      "problem": "x/2 + x/3 = 10",
-      "steps": [
-        "3x + 2x = 10",
-        "5x = 10",
-        "x = 2"
-      ],
-      "correct_answer": "12",
-      "student_answer": "2",
-      "label": "fraction-one-term",
-      "first_wrong_line": 1,
-      "errors": [
-        {
-          "label": "fraction-one-term",
-          "line": 1
-        }
-      ],
-      "why": "Multiplied the two fractions by 6 but left the 10 alone."
-    },
-    {
-      "id": "v20",
-      "split": "heldout",
-      "problem": "-2x + 9 = 1",
-      "steps": [
-        "-2x = -8",
-        "x = 4"
-      ],
-      "correct_answer": "4",
-      "student_answer": "4",
-      "label": "correct",
-      "first_wrong_line": null,
-      "errors": [],
-      "why": "Correct working."
-    },
-    {
-      "id": "v21",
-      "split": "heldout",
-      "problem": "4x + 7 = 2x + 19",
-      "steps": [
-        "4x = 2x + 19 + 7",
-        "4x = 2x + 26",
-        "2x = 26",
-        "x = 13"
-      ],
-      "correct_answer": "6",
-      "student_answer": "13",
-      "label": "transpose-sign",
-      "first_wrong_line": 1,
-      "errors": [
-        {
-          "label": "transpose-sign",
-          "line": 1
-        }
-      ],
-      "why": "Moved +7 to the right but kept it as +7 instead of -7."
-    },
-    {
-      "id": "v22",
-      "split": "heldout",
-      "problem": "3x + 5 = 20",
-      "steps": [
-        "5x + 3 = 20",
-        "5x = 17",
-        "x = 17/5"
-      ],
-      "correct_answer": "5",
-      "student_answer": "17/5",
-      "label": "no-match",
-      "first_wrong_line": 1,
-      "errors": [
-        {
-          "label": "no-match",
-          "line": 1
-        }
-      ],
-      "why": "Swapped the coefficient and the constant when copying 3x + 5."
-    },
-    {
-      "id": "v23",
-      "split": "heldout",
-      "problem": "2x/3 + 4 = 10",
-      "steps": [
-        "2x + 4 = 30",
-        "2x = 26",
-        "x = 13"
-      ],
-      "correct_answer": "9",
-      "student_answer": "13",
-      "label": "fraction-one-term",
-      "first_wrong_line": 1,
-      "errors": [
-        {
-          "label": "fraction-one-term",
-          "line": 1
-        }
-      ],
-      "why": "Multiplied by 3 to clear the fraction but did not multiply the +4."
-    },
-    {
-      "id": "v24",
-      "split": "heldout",
-      "problem": "5x - 4 = 2x + 11",
-      "steps": [
-        "5x - 2x = 11 + 4",
-        "3x = 15",
-        "x = 3/15",
-        "x = 1/5"
-      ],
-      "correct_answer": "5",
-      "student_answer": "1/5",
-      "label": "divide-wrong-way",
-      "first_wrong_line": 3,
-      "errors": [
-        {
-          "label": "divide-wrong-way",
-          "line": 3
-        }
-      ],
-      "why": "Wrote x = 3/15 instead of 15/3, dividing the coefficient by the number."
-    },
-    {
-      "id": "v25",
-      "split": "heldout",
-      "problem": "5 - 2x = 11",
-      "steps": [
-        "-2x = 6",
-        "2x = 6",
-        "x = 3"
-      ],
-      "correct_answer": "-3",
-      "student_answer": "3",
-      "label": "detached-minus",
-      "first_wrong_line": 2,
-      "errors": [
-        {
-          "label": "detached-minus",
-          "line": 2
-        }
-      ],
-      "why": "Dropped the minus from -2x when copying the line, rather than dividing by -2 (not a division sign error)."
-    },
-    {
-      "id": "v26",
-      "split": "heldout",
-      "problem": "3x + 4 = x + 10",
-      "steps": [
-        "3x + 4 = 10",
-        "3x = 6",
-        "x = 2"
-      ],
-      "correct_answer": "3",
-      "student_answer": "2",
-      "label": "one-side-only",
-      "first_wrong_line": 1,
-      "errors": [
-        {
-          "label": "one-side-only",
-          "line": 1
-        }
-      ],
-      "why": "Removed x from the right side without taking it off the left."
-    },
-    {
-      "id": "v27",
-      "split": "heldout",
-      "problem": "x/2 + 7 = 15",
-      "steps": [
-        "x/2 + 7 = 15 - 7 = 8 * 2 = 16",
-        "x/2 = 16",
-        "x = 32"
-      ],
-      "correct_answer": "16",
-      "student_answer": "32",
-      "label": "equals-chain",
-      "first_wrong_line": 1,
-      "errors": [
-        {
-          "label": "equals-chain",
-          "line": 1
-        }
-      ],
-      "why": "Ran the calculation along one line with = signs, then attached the result 16 to x/2 and doubled again."
-    },
-    {
-      "id": "v28",
-      "split": "heldout",
-      "problem": "10x + 5 = 45",
-      "steps": [
-        "2x + 5 = 9",
-        "2x = 4",
-        "x = 2"
-      ],
-      "correct_answer": "4",
-      "student_answer": "2",
-      "label": "divide-some-terms",
-      "first_wrong_line": 1,
-      "errors": [
-        {
-          "label": "divide-some-terms",
-          "line": 1
-        }
-      ],
-      "why": "Divided 10x and 45 by 5 but kept the +5 as it was."
-    },
-    {
-      "id": "v29",
-      "split": "heldout",
-      "problem": "5x + 3 = 28",
-      "steps": [
-        "5x + 3 = 28 - 3 = 25",
-        "5x + 3 = 25",
-        "5x = 22",
-        "x = 22/5"
-      ],
-      "correct_answer": "5",
-      "student_answer": "22/5",
-      "label": "equals-chain",
-      "first_wrong_line": 1,
-      "errors": [
-        {
-          "label": "equals-chain",
-          "line": 1
-        }
-      ],
-      "why": "Wrote 5x + 3 = 28 - 3 = 25 as a running sum, then read it as 5x + 3 = 25 and subtracted 3 again."
-    },
-    {
-      "id": "v30",
-      "split": "heldout",
-      "problem": "4x - 3 = x - 9",
-      "steps": [
-        "4x - x = -9 + 3",
-        "3x = -6",
-        "3x = 6",
-        "x = 2"
-      ],
-      "correct_answer": "-2",
-      "student_answer": "2",
-      "label": "detached-minus",
-      "first_wrong_line": 3,
-      "errors": [
-        {
-          "label": "detached-minus",
-          "line": 3
-        }
-      ],
-      "why": "The -6 lost its minus sign when the line was rewritten."
-    },
-    {
-      "id": "v31",
-      "split": "heldout",
-      "problem": "2(x + 4) = 24",
-      "steps": [
-        "x + 4 = 12",
-        "x = 12/4",
-        "x = 3"
-      ],
-      "correct_answer": "8",
-      "student_answer": "3",
-      "label": "wrong-inverse-op",
-      "first_wrong_line": 2,
-      "errors": [
-        {
-          "label": "wrong-inverse-op",
-          "line": 2
-        }
-      ],
-      "why": "Undid +4 by dividing by 4 instead of subtracting 4."
-    },
-    {
-      "id": "v32",
-      "split": "heldout",
-      "problem": "3x + 11 = x + 3",
-      "steps": [
-        "2x + 11 = 3",
-        "2x = -8",
-        "x = -4"
-      ],
-      "correct_answer": "-4",
-      "student_answer": "-4",
-      "label": "correct",
-      "first_wrong_line": null,
-      "errors": [],
-      "why": "Correct working."
-    },
-    {
-      "id": "v33",
-      "split": "heldout",
-      "problem": "2x + 7 = 5x - 8",
-      "steps": [
-        "2x - 5x = -8 - 7",
-        "-3x = -15",
-        "x = -5"
-      ],
-      "correct_answer": "5",
-      "student_answer": "-5",
-      "label": "neg-coef-sign",
-      "first_wrong_line": 3,
-      "errors": [
-        {
-          "label": "neg-coef-sign",
-          "line": 3
-        }
-      ],
-      "why": "Divided -15 by -3 and got -5 instead of +5."
-    },
-    {
-      "id": "v34",
-      "split": "heldout",
-      "problem": "4x - 5 = 3",
-      "steps": [
-        "4x = 9",
-        "x = 9/4"
-      ],
-      "correct_answer": "2",
-      "student_answer": "9/4",
-      "label": "arithmetic-slip",
-      "first_wrong_line": 1,
-      "errors": [
-        {
-          "label": "arithmetic-slip",
-          "line": 1
-        }
-      ],
-      "why": "Right step (add 5 to both sides) but 3 + 5 was worked out as 9."
-    },
-    {
-      "id": "v35",
-      "split": "heldout",
-      "problem": "5x - 3 = 2x + 9",
-      "steps": [
-        "5x + 2x - 3 = 9",
-        "7x - 3 = 9",
-        "7x = 12",
-        "x = 12/7"
-      ],
-      "correct_answer": "4",
-      "student_answer": "12/7",
-      "label": "transpose-sign",
-      "first_wrong_line": 1,
-      "errors": [
-        {
-          "label": "transpose-sign",
-          "line": 1
-        }
-      ],
-      "why": "Brought 2x across to the left but kept it as +2x instead of -2x."
-    },
-    {
-      "id": "v36",
-      "split": "heldout",
-      "problem": "2x + 5 + 3x = 30",
-      "steps": [
-        "2x + 8x = 30",
-        "10x = 30",
-        "x = 3"
-      ],
-      "correct_answer": "5",
-      "student_answer": "3",
-      "label": "combine-unlike",
-      "first_wrong_line": 1,
-      "errors": [
-        {
-          "label": "combine-unlike",
-          "line": 1
-        }
-      ],
-      "why": "Joined 5 and 3x into 8x before collecting like terms."
-    },
-    {
-      "id": "v37",
-      "split": "heldout",
-      "problem": "9 - 2x = 3",
-      "steps": [
-        "-2x = 3 + 9",
-        "-2x = 12",
-        "x = -6"
-      ],
-      "correct_answer": "3",
-      "student_answer": "-6",
-      "label": "transpose-sign",
-      "first_wrong_line": 1,
-      "errors": [
-        {
-          "label": "transpose-sign",
-          "line": 1
-        }
-      ],
-      "why": "Moved the 9 to the right and kept it positive instead of subtracting it."
-    },
-    {
-      "id": "v38",
-      "split": "heldout",
-      "problem": "9x + 4 = 3x + 46",
-      "steps": [
-        "6x + 4 = 46",
-        "6x = 42",
-        "x = 6"
-      ],
-      "correct_answer": "7",
-      "student_answer": "6",
-      "label": "arithmetic-slip",
-      "first_wrong_line": 3,
-      "errors": [
-        {
-          "label": "arithmetic-slip",
-          "line": 3
-        }
-      ],
-      "why": "Method right, but 42 / 6 was worked out as 6 instead of 7."
-    },
-    {
-      "id": "v39",
-      "split": "heldout",
-      "problem": "2(3x - 5) = 4x + 6",
-      "steps": [
-        "6x - 5 = 4x + 6",
-        "2x - 5 = 6",
-        "2x = 11",
-        "x = 11/2"
-      ],
-      "correct_answer": "8",
-      "student_answer": "11/2",
-      "label": "distribute-first",
-      "first_wrong_line": 1,
-      "errors": [
-        {
-          "label": "distribute-first",
-          "line": 1
-        }
-      ],
-      "why": "Expanded 2(3x - 5) as 6x - 5, multiplying only the first term."
-    },
-    {
-      "id": "v40",
-      "split": "heldout",
-      "problem": "5(x - 2) + 3 = 18",
-      "steps": [
-        "5x - 2 + 3 = 18",
-        "5x + 1 = 18",
-        "5x = 17",
-        "x = 17/5"
-      ],
-      "correct_answer": "5",
-      "student_answer": "17/5",
-      "label": "distribute-first",
-      "first_wrong_line": 1,
-      "errors": [
-        {
-          "label": "distribute-first",
-          "line": 1
-        }
-      ],
-      "why": "Applied the 5 to x only, so -2 stayed -2 instead of -10."
-    },
-    {
-      "id": "v41",
-      "split": "heldout",
-      "problem": "2x - 7 = x + 5",
-      "steps": [
-        "2x - x = 5 + 7 + 1",
-        "x = 13"
-      ],
-      "correct_answer": "12",
-      "student_answer": "13",
-      "label": "no-match",
-      "first_wrong_line": 1,
-      "errors": [
-        {
-          "label": "no-match",
-          "line": 1
-        }
-      ],
-      "why": "An extra +1 appears on the right with no reason."
-    },
-    {
-      "id": "v42",
-      "split": "heldout",
-      "problem": "6x + 5 = 2x + 25",
-      "steps": [
-        "6x = 2x + 25",
-        "4x = 25",
-        "x = 25/4"
-      ],
-      "correct_answer": "5",
-      "student_answer": "25/4",
-      "label": "one-side-only",
-      "first_wrong_line": 1,
-      "errors": [
-        {
-          "label": "one-side-only",
-          "line": 1
-        }
-      ],
-      "why": "Took 5 off the left side but left the right side as 2x + 25."
-    },
-    {
-      "id": "v43",
-      "split": "heldout",
-      "problem": "5x - 9 = 21",
-      "steps": [
-        "5x - 9 = 12",
-        "5x = 21",
-        "x = 21/5"
-      ],
-      "correct_answer": "6",
-      "student_answer": "21/5",
-      "label": "no-match",
-      "first_wrong_line": 1,
-      "errors": [
-        {
-          "label": "no-match",
-          "line": 1
-        }
-      ],
-      "why": "Copied 21 as 12 (digits swapped) when rewriting the equation."
-    },
-    {
-      "id": "v44",
-      "split": "heldout",
-      "problem": "2(x - 3) = 5x + 9",
-      "steps": [
-        "2x - 6 = 5x + 9",
-        "-3x = 16",
-        "x = -16/3"
-      ],
-      "correct_answer": "-5",
-      "student_answer": "-16/3",
-      "label": "arithmetic-slip",
-      "first_wrong_line": 2,
-      "errors": [
-        {
-          "label": "arithmetic-slip",
-          "line": 2
-        }
-      ],
-      "why": "Correctly moved terms but added 9 + 6 as 16."
-    },
-    {
-      "id": "v45",
-      "split": "heldout",
-      "problem": "-5x + 2 = 3x - 14",
-      "steps": [
-        "-8x + 2 = -14",
-        "-8x = -16",
-        "x = -2"
-      ],
-      "correct_answer": "2",
-      "student_answer": "-2",
-      "label": "neg-coef-sign",
-      "first_wrong_line": 3,
-      "errors": [
-        {
-          "label": "neg-coef-sign",
-          "line": 3
-        }
-      ],
-      "why": "Divided -16 by -8 and kept the answer negative."
-    },
-    {
-      "id": "v46",
-      "split": "heldout",
-      "problem": "7 - 2x = 1",
-      "steps": [
-        "7 + 2x = 1",
-        "2x = -6",
-        "x = -3"
-      ],
-      "correct_answer": "3",
-      "student_answer": "-3",
-      "label": "detached-minus",
-      "first_wrong_line": 1,
-      "errors": [
-        {
-          "label": "detached-minus",
-          "line": 1
-        }
-      ],
-      "why": "Rewrote -2x as +2x without moving it."
-    },
-    {
-      "id": "v47",
-      "split": "heldout",
-      "problem": "8 - (x + 2) = 2x",
-      "steps": [
-        "8 - x - 2 = 2x",
-        "6 - x = 2x",
-        "6 = 3x",
-        "2 = x",
-        "x = 2"
-      ],
-      "correct_answer": "2",
-      "student_answer": "2",
-      "label": "correct",
-      "first_wrong_line": null,
-      "errors": [],
-      "why": "Correct working."
-    },
-    {
-      "id": "v48",
-      "split": "heldout",
-      "problem": "x/3 - 2 = 5",
-      "steps": [
-        "x/3 = 7",
-        "x = 7/3"
-      ],
-      "correct_answer": "21",
-      "student_answer": "7/3",
-      "label": "wrong-inverse-op",
-      "first_wrong_line": 2,
-      "errors": [
-        {
-          "label": "wrong-inverse-op",
-          "line": 2
-        }
-      ],
-      "why": "Undid the divide-by-3 by dividing again instead of multiplying by 3."
-    },
-    {
-      "id": "v49",
-      "split": "heldout",
-      "problem": "6x - 2 = 2x + 10",
-      "steps": [
-        "4x = 2x + 10",
-        "2x = 10",
-        "x = 5"
-      ],
-      "correct_answer": "3",
-      "student_answer": "5",
-      "label": "combine-unlike",
-      "first_wrong_line": 1,
-      "errors": [
-        {
-          "label": "combine-unlike",
-          "line": 1
-        }
-      ],
-      "why": "Treated 6x - 2 as 4x, combining the constant with the x-term (looks like one-side-only but nothing was done to either side)."
-    },
-    {
-      "id": "v50",
-      "split": "heldout",
-      "problem": "7 - 4x = 27",
-      "steps": [
-        "-4x = 20",
-        "x = -4/20",
-        "x = -1/5"
-      ],
-      "correct_answer": "-5",
-      "student_answer": "-1/5",
-      "label": "divide-wrong-way",
-      "first_wrong_line": 2,
-      "errors": [
-        {
-          "label": "divide-wrong-way",
-          "line": 2
-        }
-      ],
-      "why": "Sign handled right but the fraction is upside down: -4/20 instead of 20/-4."
+     "label": "minus-bracket",
+     "line": 1
     }
-  ]
+   ],
+   "why": "Removed the bracket after a minus but only changed the sign of x, leaving -3 instead of +3."
+  },
+  {
+   "id": "v02",
+   "split": "heldout",
+   "problem": "4x + 3 = 21",
+   "steps": [
+    "7x = 21",
+    "x = 3"
+   ],
+   "correct_answer": "9/2",
+   "student_answer": "3",
+   "label": "combine-unlike",
+   "first_wrong_line": 1,
+   "errors": [
+    {
+     "label": "combine-unlike",
+     "line": 1
+    }
+   ],
+   "why": "Added the constant 3 to the 4x to make 7x."
+  },
+  {
+   "id": "v03",
+   "split": "heldout",
+   "problem": "3x + 5 = 17",
+   "steps": [
+    "3x = 12",
+    "x = 12 - 3",
+    "x = 9"
+   ],
+   "correct_answer": "4",
+   "student_answer": "9",
+   "label": "wrong-inverse-op",
+   "first_wrong_line": 2,
+   "errors": [
+    {
+     "label": "wrong-inverse-op",
+     "line": 2
+    }
+   ],
+   "why": "Undid 3x by subtracting 3 instead of dividing by 3."
+  },
+  {
+   "id": "v04",
+   "split": "heldout",
+   "problem": "3x + 2 = 14",
+   "steps": [
+    "3x = 12",
+    "x = 3/12",
+    "x = 1/4"
+   ],
+   "correct_answer": "4",
+   "student_answer": "1/4",
+   "label": "divide-wrong-way",
+   "first_wrong_line": 2,
+   "errors": [
+    {
+     "label": "divide-wrong-way",
+     "line": 2
+    }
+   ],
+   "why": "Put the coefficient on top: 3/12 instead of 12/3."
+  },
+  {
+   "id": "v05",
+   "split": "heldout",
+   "problem": "4x - (2x + 5) = 9",
+   "steps": [
+    "4x - 2x + 5 = 9",
+    "2x + 5 = 9",
+    "2x = 4",
+    "x = 2"
+   ],
+   "correct_answer": "7",
+   "student_answer": "2",
+   "label": "minus-bracket",
+   "first_wrong_line": 1,
+   "errors": [
+    {
+     "label": "minus-bracket",
+     "line": 1
+    }
+   ],
+   "why": "Subtracted 2x but kept +5 instead of -5 when opening the bracket."
+  },
+  {
+   "id": "v06",
+   "split": "heldout",
+   "problem": "3(2x - 1) = 4x + 9",
+   "steps": [
+    "6x - 3 = 4x + 9",
+    "2x - 3 = 9",
+    "2x = 12",
+    "x = 6"
+   ],
+   "correct_answer": "6",
+   "student_answer": "6",
+   "label": "correct",
+   "first_wrong_line": null,
+   "errors": [],
+   "why": "Correct working."
+  },
+  {
+   "id": "v07",
+   "split": "heldout",
+   "problem": "x/3 + 2 = 6",
+   "steps": [
+    "3x + 2 = 6",
+    "3x = 4",
+    "x = 4/3"
+   ],
+   "correct_answer": "12",
+   "student_answer": "4/3",
+   "label": "no-match",
+   "first_wrong_line": 1,
+   "errors": [
+    {
+     "label": "no-match",
+     "line": 1
+    }
+   ],
+   "why": "Turned x/3 into 3x, flipping the division into a multiplication."
+  },
+  {
+   "id": "v08",
+   "split": "heldout",
+   "problem": "3(x + 4) = 27",
+   "steps": [
+    "3x + 4 = 27",
+    "3x = 23",
+    "x = 23/3"
+   ],
+   "correct_answer": "5",
+   "student_answer": "23/3",
+   "label": "distribute-first",
+   "first_wrong_line": 1,
+   "errors": [
+    {
+     "label": "distribute-first",
+     "line": 1
+    }
+   ],
+   "why": "Multiplied only the x by 3 when expanding, leaving +4 instead of +12."
+  },
+  {
+   "id": "v09",
+   "split": "heldout",
+   "problem": "6x - 4 = 2x + 12",
+   "steps": [
+    "6x - 2x = 4x - 4 = 12 + 4 = 16",
+    "x = 16"
+   ],
+   "correct_answer": "4",
+   "student_answer": "16",
+   "label": "equals-chain",
+   "first_wrong_line": 1,
+   "errors": [
+    {
+     "label": "equals-chain",
+     "line": 1
+    }
+   ],
+   "why": "Strung the working together with = signs, so 4x = 16 got lost and the last number was taken as x."
+  },
+  {
+   "id": "v10",
+   "split": "heldout",
+   "problem": "4 - 3x = 19",
+   "steps": [
+    "-3x = 15",
+    "x = 5"
+   ],
+   "correct_answer": "-5",
+   "student_answer": "5",
+   "label": "neg-coef-sign",
+   "first_wrong_line": 2,
+   "errors": [
+    {
+     "label": "neg-coef-sign",
+     "line": 2
+    }
+   ],
+   "why": "Divided 15 by -3 and wrote 5 instead of -5."
+  },
+  {
+   "id": "v11",
+   "split": "heldout",
+   "problem": "2(x + 3) = 16",
+   "steps": [
+    "2 + x + 3 = 16",
+    "x + 5 = 16",
+    "x = 11"
+   ],
+   "correct_answer": "5",
+   "student_answer": "11",
+   "label": "no-match",
+   "first_wrong_line": 1,
+   "errors": [
+    {
+     "label": "no-match",
+     "line": 1
+    }
+   ],
+   "why": "Read the bracket multiplier as an added 2 instead of multiplying (not distribute-first: nothing is multiplied)."
+  },
+  {
+   "id": "v12",
+   "split": "heldout",
+   "problem": "5x - 4 = 3x + 10",
+   "steps": [
+    "2x - 4 = 10",
+    "2x = 14",
+    "x = 7"
+   ],
+   "correct_answer": "7",
+   "student_answer": "7",
+   "label": "correct",
+   "first_wrong_line": null,
+   "errors": [],
+   "why": "Correct working."
+  },
+  {
+   "id": "v13",
+   "split": "heldout",
+   "problem": "x/4 - 2 = 3",
+   "steps": [
+    "x - 8 = 3",
+    "x = 11"
+   ],
+   "correct_answer": "20",
+   "student_answer": "11",
+   "label": "one-side-only",
+   "first_wrong_line": 1,
+   "errors": [
+    {
+     "label": "one-side-only",
+     "line": 1
+    }
+   ],
+   "why": "Multiplied the whole left side by 4 (both terms) but did not multiply the right side."
+  },
+  {
+   "id": "v14",
+   "split": "heldout",
+   "problem": "x/5 - 3 = 1",
+   "steps": [
+    "x - 3 = 5",
+    "x = 8"
+   ],
+   "correct_answer": "20",
+   "student_answer": "8",
+   "label": "fraction-one-term",
+   "first_wrong_line": 1,
+   "errors": [
+    {
+     "label": "fraction-one-term",
+     "line": 1
+    }
+   ],
+   "why": "Multiplied x/5 and the right side by 5 but not the -3 (compare one-side-only, where the whole left side is multiplied)."
+  },
+  {
+   "id": "v15",
+   "split": "heldout",
+   "problem": "3(x + 2) - 2(x - 4) = 20",
+   "steps": [
+    "3x + 6 - 2x - 8 = 20",
+    "x - 2 = 20",
+    "x = 22"
+   ],
+   "correct_answer": "6",
+   "student_answer": "22",
+   "label": "minus-bracket",
+   "first_wrong_line": 1,
+   "errors": [
+    {
+     "label": "minus-bracket",
+     "line": 1
+    }
+   ],
+   "why": "Expanded -2(x - 4) as -2x - 8: the minus reached the first term but not the -4, which should become +8."
+  },
+  {
+   "id": "v16",
+   "split": "heldout",
+   "problem": "6x - 18 = 2x + 6",
+   "steps": [
+    "3x - 18 = x + 3",
+    "2x = 21",
+    "x = 21/2"
+   ],
+   "correct_answer": "6",
+   "student_answer": "21/2",
+   "label": "divide-some-terms",
+   "first_wrong_line": 1,
+   "errors": [
+    {
+     "label": "divide-some-terms",
+     "line": 1
+    }
+   ],
+   "why": "Halved 6x, 2x and 6 but not the 18."
+  },
+  {
+   "id": "v17",
+   "split": "heldout",
+   "problem": "2x/5 + 1 = 7",
+   "steps": [
+    "2x/5 = 6",
+    "2x = 30",
+    "x = 15"
+   ],
+   "correct_answer": "15",
+   "student_answer": "15",
+   "label": "correct",
+   "first_wrong_line": null,
+   "errors": [],
+   "why": "Correct working."
+  },
+  {
+   "id": "v18",
+   "split": "heldout",
+   "problem": "4x + 12 = 28",
+   "steps": [
+    "x + 12 = 7",
+    "x = -5"
+   ],
+   "correct_answer": "4",
+   "student_answer": "-5",
+   "label": "divide-some-terms",
+   "first_wrong_line": 1,
+   "errors": [
+    {
+     "label": "divide-some-terms",
+     "line": 1
+    }
+   ],
+   "why": "Divided 4x and 28 by 4 but left the 12 undivided."
+  },
+  {
+   "id": "v19",
+   "split": "heldout",
+   "problem": "x/2 + x/3 = 10",
+   "steps": [
+    "3x + 2x = 10",
+    "5x = 10",
+    "x = 2"
+   ],
+   "correct_answer": "12",
+   "student_answer": "2",
+   "label": "fraction-one-term",
+   "first_wrong_line": 1,
+   "errors": [
+    {
+     "label": "fraction-one-term",
+     "line": 1
+    }
+   ],
+   "why": "Multiplied the two fractions by 6 but left the 10 alone."
+  },
+  {
+   "id": "v20",
+   "split": "heldout",
+   "problem": "-2x + 9 = 1",
+   "steps": [
+    "-2x = -8",
+    "x = 4"
+   ],
+   "correct_answer": "4",
+   "student_answer": "4",
+   "label": "correct",
+   "first_wrong_line": null,
+   "errors": [],
+   "why": "Correct working."
+  },
+  {
+   "id": "v21",
+   "split": "heldout",
+   "problem": "4x + 7 = 2x + 19",
+   "steps": [
+    "4x = 2x + 19 + 7",
+    "4x = 2x + 26",
+    "2x = 26",
+    "x = 13"
+   ],
+   "correct_answer": "6",
+   "student_answer": "13",
+   "label": "transpose-sign",
+   "first_wrong_line": 1,
+   "errors": [
+    {
+     "label": "transpose-sign",
+     "line": 1
+    }
+   ],
+   "why": "Moved +7 to the right but kept it as +7 instead of -7."
+  },
+  {
+   "id": "v22",
+   "split": "heldout",
+   "problem": "3x + 5 = 20",
+   "steps": [
+    "5x + 3 = 20",
+    "5x = 17",
+    "x = 17/5"
+   ],
+   "correct_answer": "5",
+   "student_answer": "17/5",
+   "label": "miscopied",
+   "first_wrong_line": 1,
+   "errors": [
+    {
+     "label": "miscopied",
+     "line": 1
+    }
+   ],
+   "why": "Swapped the coefficient and the constant when copying 3x + 5.",
+   "relabelled": "no-match -> miscopied after Carson added the label (11 Dec 2026); the blind author described it as a miscopy"
+  },
+  {
+   "id": "v23",
+   "split": "heldout",
+   "problem": "2x/3 + 4 = 10",
+   "steps": [
+    "2x + 4 = 30",
+    "2x = 26",
+    "x = 13"
+   ],
+   "correct_answer": "9",
+   "student_answer": "13",
+   "label": "fraction-one-term",
+   "first_wrong_line": 1,
+   "errors": [
+    {
+     "label": "fraction-one-term",
+     "line": 1
+    }
+   ],
+   "why": "Multiplied by 3 to clear the fraction but did not multiply the +4."
+  },
+  {
+   "id": "v24",
+   "split": "heldout",
+   "problem": "5x - 4 = 2x + 11",
+   "steps": [
+    "5x - 2x = 11 + 4",
+    "3x = 15",
+    "x = 3/15",
+    "x = 1/5"
+   ],
+   "correct_answer": "5",
+   "student_answer": "1/5",
+   "label": "divide-wrong-way",
+   "first_wrong_line": 3,
+   "errors": [
+    {
+     "label": "divide-wrong-way",
+     "line": 3
+    }
+   ],
+   "why": "Wrote x = 3/15 instead of 15/3, dividing the coefficient by the number."
+  },
+  {
+   "id": "v25",
+   "split": "heldout",
+   "problem": "5 - 2x = 11",
+   "steps": [
+    "-2x = 6",
+    "2x = 6",
+    "x = 3"
+   ],
+   "correct_answer": "-3",
+   "student_answer": "3",
+   "label": "detached-minus",
+   "first_wrong_line": 2,
+   "errors": [
+    {
+     "label": "detached-minus",
+     "line": 2
+    }
+   ],
+   "why": "Dropped the minus from -2x when copying the line, rather than dividing by -2 (not a division sign error)."
+  },
+  {
+   "id": "v26",
+   "split": "heldout",
+   "problem": "3x + 4 = x + 10",
+   "steps": [
+    "3x + 4 = 10",
+    "3x = 6",
+    "x = 2"
+   ],
+   "correct_answer": "3",
+   "student_answer": "2",
+   "label": "one-side-only",
+   "first_wrong_line": 1,
+   "errors": [
+    {
+     "label": "one-side-only",
+     "line": 1
+    }
+   ],
+   "why": "Removed x from the right side without taking it off the left."
+  },
+  {
+   "id": "v27",
+   "split": "heldout",
+   "problem": "x/2 + 7 = 15",
+   "steps": [
+    "x/2 + 7 = 15 - 7 = 8 * 2 = 16",
+    "x/2 = 16",
+    "x = 32"
+   ],
+   "correct_answer": "16",
+   "student_answer": "32",
+   "label": "equals-chain",
+   "first_wrong_line": 1,
+   "errors": [
+    {
+     "label": "equals-chain",
+     "line": 1
+    }
+   ],
+   "why": "Ran the calculation along one line with = signs, then attached the result 16 to x/2 and doubled again."
+  },
+  {
+   "id": "v28",
+   "split": "heldout",
+   "problem": "10x + 5 = 45",
+   "steps": [
+    "2x + 5 = 9",
+    "2x = 4",
+    "x = 2"
+   ],
+   "correct_answer": "4",
+   "student_answer": "2",
+   "label": "divide-some-terms",
+   "first_wrong_line": 1,
+   "errors": [
+    {
+     "label": "divide-some-terms",
+     "line": 1
+    }
+   ],
+   "why": "Divided 10x and 45 by 5 but kept the +5 as it was."
+  },
+  {
+   "id": "v29",
+   "split": "heldout",
+   "problem": "5x + 3 = 28",
+   "steps": [
+    "5x + 3 = 28 - 3 = 25",
+    "5x + 3 = 25",
+    "5x = 22",
+    "x = 22/5"
+   ],
+   "correct_answer": "5",
+   "student_answer": "22/5",
+   "label": "equals-chain",
+   "first_wrong_line": 1,
+   "errors": [
+    {
+     "label": "equals-chain",
+     "line": 1
+    }
+   ],
+   "why": "Wrote 5x + 3 = 28 - 3 = 25 as a running sum, then read it as 5x + 3 = 25 and subtracted 3 again."
+  },
+  {
+   "id": "v30",
+   "split": "heldout",
+   "problem": "4x - 3 = x - 9",
+   "steps": [
+    "4x - x = -9 + 3",
+    "3x = -6",
+    "3x = 6",
+    "x = 2"
+   ],
+   "correct_answer": "-2",
+   "student_answer": "2",
+   "label": "detached-minus",
+   "first_wrong_line": 3,
+   "errors": [
+    {
+     "label": "detached-minus",
+     "line": 3
+    }
+   ],
+   "why": "The -6 lost its minus sign when the line was rewritten."
+  },
+  {
+   "id": "v31",
+   "split": "heldout",
+   "problem": "2(x + 4) = 24",
+   "steps": [
+    "x + 4 = 12",
+    "x = 12/4",
+    "x = 3"
+   ],
+   "correct_answer": "8",
+   "student_answer": "3",
+   "label": "wrong-inverse-op",
+   "first_wrong_line": 2,
+   "errors": [
+    {
+     "label": "wrong-inverse-op",
+     "line": 2
+    }
+   ],
+   "why": "Undid +4 by dividing by 4 instead of subtracting 4."
+  },
+  {
+   "id": "v32",
+   "split": "heldout",
+   "problem": "3x + 11 = x + 3",
+   "steps": [
+    "2x + 11 = 3",
+    "2x = -8",
+    "x = -4"
+   ],
+   "correct_answer": "-4",
+   "student_answer": "-4",
+   "label": "correct",
+   "first_wrong_line": null,
+   "errors": [],
+   "why": "Correct working."
+  },
+  {
+   "id": "v33",
+   "split": "heldout",
+   "problem": "2x + 7 = 5x - 8",
+   "steps": [
+    "2x - 5x = -8 - 7",
+    "-3x = -15",
+    "x = -5"
+   ],
+   "correct_answer": "5",
+   "student_answer": "-5",
+   "label": "neg-coef-sign",
+   "first_wrong_line": 3,
+   "errors": [
+    {
+     "label": "neg-coef-sign",
+     "line": 3
+    }
+   ],
+   "why": "Divided -15 by -3 and got -5 instead of +5."
+  },
+  {
+   "id": "v34",
+   "split": "heldout",
+   "problem": "4x - 5 = 3",
+   "steps": [
+    "4x = 9",
+    "x = 9/4"
+   ],
+   "correct_answer": "2",
+   "student_answer": "9/4",
+   "label": "arithmetic-slip",
+   "first_wrong_line": 1,
+   "errors": [
+    {
+     "label": "arithmetic-slip",
+     "line": 1
+    }
+   ],
+   "why": "Right step (add 5 to both sides) but 3 + 5 was worked out as 9."
+  },
+  {
+   "id": "v35",
+   "split": "heldout",
+   "problem": "5x - 3 = 2x + 9",
+   "steps": [
+    "5x + 2x - 3 = 9",
+    "7x - 3 = 9",
+    "7x = 12",
+    "x = 12/7"
+   ],
+   "correct_answer": "4",
+   "student_answer": "12/7",
+   "label": "transpose-sign",
+   "first_wrong_line": 1,
+   "errors": [
+    {
+     "label": "transpose-sign",
+     "line": 1
+    }
+   ],
+   "why": "Brought 2x across to the left but kept it as +2x instead of -2x."
+  },
+  {
+   "id": "v36",
+   "split": "heldout",
+   "problem": "2x + 5 + 3x = 30",
+   "steps": [
+    "2x + 8x = 30",
+    "10x = 30",
+    "x = 3"
+   ],
+   "correct_answer": "5",
+   "student_answer": "3",
+   "label": "combine-unlike",
+   "first_wrong_line": 1,
+   "errors": [
+    {
+     "label": "combine-unlike",
+     "line": 1
+    }
+   ],
+   "why": "Joined 5 and 3x into 8x before collecting like terms."
+  },
+  {
+   "id": "v37",
+   "split": "heldout",
+   "problem": "9 - 2x = 3",
+   "steps": [
+    "-2x = 3 + 9",
+    "-2x = 12",
+    "x = -6"
+   ],
+   "correct_answer": "3",
+   "student_answer": "-6",
+   "label": "transpose-sign",
+   "first_wrong_line": 1,
+   "errors": [
+    {
+     "label": "transpose-sign",
+     "line": 1
+    }
+   ],
+   "why": "Moved the 9 to the right and kept it positive instead of subtracting it."
+  },
+  {
+   "id": "v38",
+   "split": "heldout",
+   "problem": "9x + 4 = 3x + 46",
+   "steps": [
+    "6x + 4 = 46",
+    "6x = 42",
+    "x = 6"
+   ],
+   "correct_answer": "7",
+   "student_answer": "6",
+   "label": "arithmetic-slip",
+   "first_wrong_line": 3,
+   "errors": [
+    {
+     "label": "arithmetic-slip",
+     "line": 3
+    }
+   ],
+   "why": "Method right, but 42 / 6 was worked out as 6 instead of 7."
+  },
+  {
+   "id": "v39",
+   "split": "heldout",
+   "problem": "2(3x - 5) = 4x + 6",
+   "steps": [
+    "6x - 5 = 4x + 6",
+    "2x - 5 = 6",
+    "2x = 11",
+    "x = 11/2"
+   ],
+   "correct_answer": "8",
+   "student_answer": "11/2",
+   "label": "distribute-first",
+   "first_wrong_line": 1,
+   "errors": [
+    {
+     "label": "distribute-first",
+     "line": 1
+    }
+   ],
+   "why": "Expanded 2(3x - 5) as 6x - 5, multiplying only the first term."
+  },
+  {
+   "id": "v40",
+   "split": "heldout",
+   "problem": "5(x - 2) + 3 = 18",
+   "steps": [
+    "5x - 2 + 3 = 18",
+    "5x + 1 = 18",
+    "5x = 17",
+    "x = 17/5"
+   ],
+   "correct_answer": "5",
+   "student_answer": "17/5",
+   "label": "distribute-first",
+   "first_wrong_line": 1,
+   "errors": [
+    {
+     "label": "distribute-first",
+     "line": 1
+    }
+   ],
+   "why": "Applied the 5 to x only, so -2 stayed -2 instead of -10."
+  },
+  {
+   "id": "v41",
+   "split": "heldout",
+   "problem": "2x - 7 = x + 5",
+   "steps": [
+    "2x - x = 5 + 7 + 1",
+    "x = 13"
+   ],
+   "correct_answer": "12",
+   "student_answer": "13",
+   "label": "no-match",
+   "first_wrong_line": 1,
+   "errors": [
+    {
+     "label": "no-match",
+     "line": 1
+    }
+   ],
+   "why": "An extra +1 appears on the right with no reason."
+  },
+  {
+   "id": "v42",
+   "split": "heldout",
+   "problem": "6x + 5 = 2x + 25",
+   "steps": [
+    "6x = 2x + 25",
+    "4x = 25",
+    "x = 25/4"
+   ],
+   "correct_answer": "5",
+   "student_answer": "25/4",
+   "label": "one-side-only",
+   "first_wrong_line": 1,
+   "errors": [
+    {
+     "label": "one-side-only",
+     "line": 1
+    }
+   ],
+   "why": "Took 5 off the left side but left the right side as 2x + 25."
+  },
+  {
+   "id": "v43",
+   "split": "heldout",
+   "problem": "5x - 9 = 21",
+   "steps": [
+    "5x - 9 = 12",
+    "5x = 21",
+    "x = 21/5"
+   ],
+   "correct_answer": "6",
+   "student_answer": "21/5",
+   "label": "miscopied",
+   "first_wrong_line": 1,
+   "errors": [
+    {
+     "label": "miscopied",
+     "line": 1
+    }
+   ],
+   "why": "Copied 21 as 12 (digits swapped) when rewriting the equation.",
+   "relabelled": "no-match -> miscopied after Carson added the label (11 Dec 2026); the blind author described it as a miscopy"
+  },
+  {
+   "id": "v44",
+   "split": "heldout",
+   "problem": "2(x - 3) = 5x + 9",
+   "steps": [
+    "2x - 6 = 5x + 9",
+    "-3x = 16",
+    "x = -16/3"
+   ],
+   "correct_answer": "-5",
+   "student_answer": "-16/3",
+   "label": "arithmetic-slip",
+   "first_wrong_line": 2,
+   "errors": [
+    {
+     "label": "arithmetic-slip",
+     "line": 2
+    }
+   ],
+   "why": "Correctly moved terms but added 9 + 6 as 16."
+  },
+  {
+   "id": "v45",
+   "split": "heldout",
+   "problem": "-5x + 2 = 3x - 14",
+   "steps": [
+    "-8x + 2 = -14",
+    "-8x = -16",
+    "x = -2"
+   ],
+   "correct_answer": "2",
+   "student_answer": "-2",
+   "label": "neg-coef-sign",
+   "first_wrong_line": 3,
+   "errors": [
+    {
+     "label": "neg-coef-sign",
+     "line": 3
+    }
+   ],
+   "why": "Divided -16 by -8 and kept the answer negative."
+  },
+  {
+   "id": "v46",
+   "split": "heldout",
+   "problem": "7 - 2x = 1",
+   "steps": [
+    "7 + 2x = 1",
+    "2x = -6",
+    "x = -3"
+   ],
+   "correct_answer": "3",
+   "student_answer": "-3",
+   "label": "detached-minus",
+   "first_wrong_line": 1,
+   "errors": [
+    {
+     "label": "detached-minus",
+     "line": 1
+    }
+   ],
+   "why": "Rewrote -2x as +2x without moving it."
+  },
+  {
+   "id": "v47",
+   "split": "heldout",
+   "problem": "8 - (x + 2) = 2x",
+   "steps": [
+    "8 - x - 2 = 2x",
+    "6 - x = 2x",
+    "6 = 3x",
+    "2 = x",
+    "x = 2"
+   ],
+   "correct_answer": "2",
+   "student_answer": "2",
+   "label": "correct",
+   "first_wrong_line": null,
+   "errors": [],
+   "why": "Correct working."
+  },
+  {
+   "id": "v48",
+   "split": "heldout",
+   "problem": "x/3 - 2 = 5",
+   "steps": [
+    "x/3 = 7",
+    "x = 7/3"
+   ],
+   "correct_answer": "21",
+   "student_answer": "7/3",
+   "label": "wrong-inverse-op",
+   "first_wrong_line": 2,
+   "errors": [
+    {
+     "label": "wrong-inverse-op",
+     "line": 2
+    }
+   ],
+   "why": "Undid the divide-by-3 by dividing again instead of multiplying by 3."
+  },
+  {
+   "id": "v49",
+   "split": "heldout",
+   "problem": "6x - 2 = 2x + 10",
+   "steps": [
+    "4x = 2x + 10",
+    "2x = 10",
+    "x = 5"
+   ],
+   "correct_answer": "3",
+   "student_answer": "5",
+   "label": "combine-unlike",
+   "first_wrong_line": 1,
+   "errors": [
+    {
+     "label": "combine-unlike",
+     "line": 1
+    }
+   ],
+   "why": "Treated 6x - 2 as 4x, combining the constant with the x-term (looks like one-side-only but nothing was done to either side)."
+  },
+  {
+   "id": "v50",
+   "split": "heldout",
+   "problem": "7 - 4x = 27",
+   "steps": [
+    "-4x = 20",
+    "x = -4/20",
+    "x = -1/5"
+   ],
+   "correct_answer": "-5",
+   "student_answer": "-1/5",
+   "label": "divide-wrong-way",
+   "first_wrong_line": 2,
+   "errors": [
+    {
+     "label": "divide-wrong-way",
+     "line": 2
+    }
+   ],
+   "why": "Sign handled right but the fraction is upside down: -4/20 instead of 20/-4."
+  }
+ ]
 }

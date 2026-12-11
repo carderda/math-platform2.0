@@ -230,6 +230,7 @@ function distractors(label: string | null, c: Lin, s: Lin, prev: string): Lin[] 
       }
       break;
     }
+    case "miscopied":
     case "arithmetic-slip":
       out.push(sameKind(c, cq.add(Q.ONE)), sameKind(c, cq.sub(Q.ONE)));
       break;

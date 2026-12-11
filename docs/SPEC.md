@@ -139,4 +139,5 @@ Every row has a stable ID. Tests cite it in a `describe`/`it` title as `[ID]`; c
 | T-SIM | M8 | The simulator produces verified items for the three new types it can (equals-chain is written by the checker rule) |
 | T-CHAIN | M8 | A line with two or more = signs that reads as a chain is a mistake labelled equals-chain by the checker, never "can't read", and needs no classifier call |
 | T-NOMATCH | M8 | The classifier may answer no-match; the teacher sees "Didn't match a known mistake" and the student goes on the needs-attention list; the student gets the generic wording |
+| T-MISCOPY | M8 | A number or term copied down wrong with no calculation behind it is its own label, not a misconception; the teacher sees "Miscopied a number"; arithmetic slip now means a calculation that came out wrong (Carson, 11 Dec 2026) |
 | T-EVAL | M8 | Held-out v1 (50 items, blind agent): top-1 accuracy with Wilson 95% CI, no-match recall, false alarms; the old 10-item set still reported |

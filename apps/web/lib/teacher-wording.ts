@@ -16,6 +16,8 @@ export const TEACHER_WORDING: Record<string, { name: string; did: string }> = {
   "detached-minus": { name: "Dropped a minus sign", did: "A term lost its minus when the line was rewritten." },
   "equals-chain": { name: "Used = as 'gives'", did: "Chained steps with = signs, so the line isn't a true equation." },
   "arithmetic-slip": { name: "Arithmetic slip", did: "Right method, wrong sum." },
+  // @spec T-MISCOPY
+  miscopied: { name: "Miscopied a number", did: "Wrote a number down differently from the line above." },
   // @spec T-NOMATCH
   "no-match": { name: "Didn't match a known mistake", did: "The tool can't explain this line. Worth a look yourself." },
 };

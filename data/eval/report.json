@@ -28,6 +28,7 @@
           "detached-minus",
           "equals-chain",
           "arithmetic-slip",
+          "miscopied",
           "no-match",
           "correct"
         ],
@@ -47,11 +48,13 @@
             0,
             0,
             0,
+            0,
             0
           ],
           [
             0,
             3,
+            0,
             0,
             0,
             0,
@@ -81,6 +84,7 @@
             0,
             0,
             0,
+            0,
             0
           ],
           [
@@ -88,6 +92,7 @@
             0,
             0,
             3,
+            0,
             0,
             0,
             0,
@@ -115,6 +120,7 @@
             0,
             0,
             0,
+            0,
             0
           ],
           [
@@ -124,6 +130,7 @@
             0,
             0,
             3,
+            0,
             0,
             0,
             0,
@@ -149,6 +156,7 @@
             0,
             0,
             0,
+            0,
             0
           ],
           [
@@ -166,22 +174,6 @@
             0,
             0,
             0,
-            0
-          ],
-          [
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
             0,
             0
           ],
@@ -200,6 +192,25 @@
             0,
             0,
             0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
             0
           ],
           [
@@ -217,9 +228,11 @@
             0,
             0,
             0,
+            0,
             0
           ],
           [
+            0,
             0,
             0,
             0,
@@ -251,6 +264,25 @@
             0,
             3,
             0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
             0
           ],
           [
@@ -268,9 +300,11 @@
             0,
             0,
             0,
+            0,
             0
           ],
           [
+            0,
             0,
             0,
             0,
@@ -295,7 +329,7 @@
           "truth": "transpose-sign",
           "predicted": "transpose-sign",
           "source": "classifier",
-          "reason": "In line 1, the student moved +7 from the left side to the right side but kept its plus sign (giving + 19 + 7) instead of changing it to -7, so the line should read 4x = 2x + 19 - 7.",
+          "reason": "In line 1, the +7 was moved from the left side to the right side but kept its plus sign, giving 2x + 19 + 7 instead of 2x + 19 - 7.",
           "thought": true
         },
         {
@@ -303,7 +337,7 @@
           "truth": "transpose-sign",
           "predicted": "transpose-sign",
           "source": "classifier",
-          "reason": "On line 2 the student moved the -3 across the equals sign but kept it as -3 instead of changing it to +3, so it should read 5x - 2x = 9 + 3.",
+          "reason": "On line 2 the student moved the -3 across the equals sign but kept its minus sign, writing 9 - 3 where it should be 9 + 3.",
           "thought": true
         },
         {
@@ -311,7 +345,7 @@
           "truth": "transpose-sign",
           "predicted": "transpose-sign",
           "source": "classifier",
-          "reason": "In line 1 the student moved -2x from the left side to the right but kept its minus sign, writing -2x where it should be +2x, giving 9 = 3x - 6 - 2x instead of 9 = 3x - 6 + 2x.",
+          "reason": "On line 1 the student moved -2x across the equals sign but kept it as -2x instead of changing it to +2x, so the line should read 9 = 3x + 2x - 6.",
           "thought": true
         },
         {
@@ -319,7 +353,7 @@
           "truth": "one-side-only",
           "predicted": "one-side-only",
           "source": "classifier",
-          "reason": "Line 1 removes the +4 from the left side only, going from 5x + 4 = 3x + 14 to 5x = 3x + 14, while the right side is left unchanged, so the equation is no longer balanced.",
+          "reason": "Line 1 removes the +4 from the left side only (5x + 4 becomes 5x) without making the same change to the right side, so the equation is no longer balanced.",
           "thought": true
         },
         {
@@ -327,7 +361,7 @@
           "truth": "one-side-only",
           "predicted": "one-side-only",
           "source": "classifier",
-          "reason": "In line 1 the student dropped the 2x from the right side without subtracting 2x from the left side, so the equation was changed on one side only (7x + 3 = 18 instead of 5x + 3 = 18).",
+          "reason": "On line 1 the student dropped the 2x from the right side alone (2x + 18 became 18) without subtracting 2x from the left side as well, so the equation was no longer balanced.",
           "thought": true
         },
         {
@@ -335,7 +369,7 @@
           "truth": "one-side-only",
           "predicted": "one-side-only",
           "source": "classifier",
-          "reason": "In line 1 the student divided the left side 2x + 8 by 2 to get x + 4 but left the right side 10x - 16 unchanged, so the operation was applied to one side of the equation only.",
+          "reason": "On line 1 the student divided the left side 2x + 8 by 2 to get x + 4 but left the right side 10x - 16 unchanged, so the operation was applied to one side only.",
           "thought": true
         },
         {
@@ -343,7 +377,7 @@
           "truth": "distribute-first",
           "predicted": "distribute-first",
           "source": "classifier",
-          "reason": "On line 1 the student multiplied the 3 by the x inside the bracket but not the 4, writing 3x + 4 instead of 3x + 12, so the multiplier was applied to the first term only.",
+          "reason": "On line 1 the student multiplied 3 by the first term x only, writing 3x + 4 instead of 3x + 12 from 3(x + 4) = 2x + 15.",
           "thought": true
         },
         {
@@ -351,7 +385,7 @@
           "truth": "distribute-first",
           "predicted": "distribute-first",
           "source": "classifier",
-          "reason": "On line 1 the student multiplied 3x by 2 but left the -5 inside the bracket unscaled, writing 6x - 5 where 2(3x - 5) should give 6x - 10.",
+          "reason": "On line 1 the student multiplied only the first term inside the bracket by 2 (2·3x = 6x) and left the −5 unscaled, so it should read 6x − 10 + 4 = 24.",
           "thought": true
         },
         {
@@ -359,7 +393,7 @@
           "truth": "distribute-first",
           "predicted": "distribute-first",
           "source": "classifier",
-          "reason": "On line 1 the student multiplied only the first term inside each bracket: 4(x - 2) became 4x - 2 instead of 4x - 8, and 2(x + 6) became 2x + 6 instead of 2x + 12.",
+          "reason": "On line 1, the multiplier 4 was applied only to the x inside 4(x - 2), giving 4x - 2 instead of 4x - 8, while the right side 2(x + 6) was expanded correctly.",
           "thought": true
         },
         {
@@ -367,7 +401,7 @@
           "truth": "minus-bracket",
           "predicted": "minus-bracket",
           "source": "classifier",
-          "reason": "In line 1 the leading minus in front of (x - 3) was applied only to the x, turning 10 - (x - 3) into 10 - x - 3 when the -3 should have become +3, giving 10 - x + 3.",
+          "reason": "In line 1 the leading minus before the bracket is applied only to x, so -(x - 3) became -x - 3 instead of -x + 3.",
           "thought": true
         },
         {
@@ -375,7 +409,7 @@
           "truth": "minus-bracket",
           "predicted": "minus-bracket",
           "source": "classifier",
-          "reason": "On line 1 the leading minus in front of the bracket (2x + 4) is applied only to 2x, so the 4 becomes +4 instead of −4, giving 5x − 2x + 4 = 11 when it should be 5x − 2x − 4 = 11.",
+          "reason": "On line 1 the student expanded -(2x + 4) as -2x + 4, so the leading minus reached only the first term and the +4 kept its positive sign instead of becoming -4.",
           "thought": true
         },
         {
@@ -383,7 +417,7 @@
           "truth": "minus-bracket",
           "predicted": "minus-bracket",
           "source": "classifier",
-          "reason": "On line 1 the leading minus in front of (3 - 2x) was applied only to the 3, giving 8 - 3 - 2x, when the -2x inside the bracket should have become +2x (it should read 8 - 3 + 2x).",
+          "reason": "On line 1, the leading minus in front of the bracket was applied only to the 3, turning 8 − (3 − 2x) into 8 − 3 − 2x, when the −2x inside should have become +2x.",
           "thought": true
         },
         {
@@ -391,7 +425,7 @@
           "truth": "combine-unlike",
           "predicted": "combine-unlike",
           "source": "classifier",
-          "reason": "Line 1 turns 4x + 3 into 7x by adding the constant 3 to the x-coefficient, combining unlike terms, so the line should read 4x = 2x + 8.",
+          "reason": "Line 1 turns 4x + 3 into 7x by adding the constant 3 to the x-term 4x, which is combining unlike terms.",
           "thought": true
         },
         {
@@ -399,7 +433,7 @@
           "truth": "combine-unlike",
           "predicted": "combine-unlike",
           "source": "classifier",
-          "reason": "On line 1 the student combined the constant 4 with the x-term 2x to get 6x, when the 4 should have stayed as a separate constant, giving 3x + 2x + 4 = 29.",
+          "reason": "On line 1 the student combined the constant 4 with the x-term 2x to get 6x, when 4 and 2x are unlike terms and cannot be added, so the line should read 3x + 2x + 4 = 29.",
           "thought": true
         },
         {
@@ -407,7 +441,7 @@
           "truth": "combine-unlike",
           "predicted": "combine-unlike",
           "source": "classifier",
-          "reason": "On line 1 the student combined the constant 8 with the x-term 3x to get 11x, which is combining unlike terms, so the line no longer equals 8 + 3x = x + 20.",
+          "reason": "On line 1 the student added the constant 8 to the x-term 3x to get 11x, combining unlike terms when the line should still read 8 + 3x = x + 20.",
           "thought": true
         },
         {
@@ -415,7 +449,7 @@
           "truth": "divide-some-terms",
           "predicted": "divide-some-terms",
           "source": "classifier",
-          "reason": "Line 1 divides 4x and 28 by 4 but leaves the +12 undivided; dividing every term would give x + 3 = 7.",
+          "reason": "Line 1 divides only the 4x term by 4 to get x, while the constant 12 is left as is instead of also being divided to give 3, so the line should read x + 3 = 7.",
           "thought": true
         },
         {
@@ -423,7 +457,7 @@
           "truth": "divide-some-terms",
           "predicted": "divide-some-terms",
           "source": "classifier",
-          "reason": "On line 1 the student divided 6x and 15 by 3 but left the -9 unchanged, so the line should have read 2x - 3 = 5.",
+          "reason": "On line 1 the student divided 6x and 15 by 3 but left the constant -9 undivided, so the line should have been 2x - 3 = 5, the common factor applied to only some terms.",
           "thought": true
         },
         {
@@ -431,7 +465,7 @@
           "truth": "divide-some-terms",
           "predicted": "divide-some-terms",
           "source": "classifier",
-          "reason": "On line 1 the student divided every term by 5 except the constant -5, which stayed as -5 instead of becoming -1, so 10x - 5 = 5x + 15 was wrongly turned into 2x - 5 = x + 3.",
+          "reason": "On line 1 the student divided 10x, 5x and 15 by 5 but left the constant -5 undivided, giving 2x - 5 = x + 3 when it should be 2x - 1 = x + 3.",
           "thought": true
         },
         {
@@ -439,7 +473,7 @@
           "truth": "fraction-one-term",
           "predicted": "fraction-one-term",
           "source": "classifier",
-          "reason": "On line 1 the student multiplied the fractional term (2x)/3 by 3 to get 2x but left the constant 4 unscaled, giving 2x + 4 = 30 where it should be 2x + 12 = 30.",
+          "reason": "On line 1 the student multiplied both sides by 3 to clear the fraction, turning 10 into 30 and (2x)/3 into 2x, but left the constant 4 unscaled, when it should have become 12 (2x + 12 = 30).",
           "thought": true
         },
         {
@@ -447,7 +481,7 @@
           "truth": "fraction-one-term",
           "predicted": "fraction-one-term",
           "source": "classifier",
-          "reason": "Line 1 multiplies the fractional terms x/2 and x/3 by 6 to get 3x and 2x but leaves the constants 5 and 7 unscaled, when they should become 30 and 42.",
+          "reason": "On line 1 the student multiplied the fractional terms x/2 and x/3 by 6 to get 3x and 2x, but left the constants 5 and 7 unscaled instead of multiplying every term by 6.",
           "thought": true
         },
         {
@@ -455,7 +489,7 @@
           "truth": "fraction-one-term",
           "predicted": "fraction-one-term",
           "source": "classifier",
-          "reason": "Line 1 multiplies the fractional term 3x/5 by 5 to get 3x but leaves the constant -2 unscaled, when it should become -10 so that 3x - 10 = 35.",
+          "reason": "In line 1 the student multiplied the fractional term (3x)/5 and the right-hand side 7 by 5, but left the constant -2 unscaled, so it should have been 3x - 10 = 35.",
           "thought": true
         },
         {
@@ -463,7 +497,7 @@
           "truth": "neg-coef-sign",
           "predicted": "neg-coef-sign",
           "source": "classifier",
-          "reason": "In line 3 the student divided -3x = 15 by -3 but kept the sign of 15 in the answer, writing x = 5 where x = -5 is correct.",
+          "reason": "On line 3 the student divided -3x = 15 by -3 and wrote x = 5, dropping the negative sign; dividing by -3 gives x = -5.",
           "thought": true
         },
         {
@@ -471,7 +505,7 @@
           "truth": "neg-coef-sign",
           "predicted": "neg-coef-sign",
           "source": "classifier",
-          "reason": "Line 3 divides -4x = -8 by -4 but writes x = -2 instead of x = 2, so the sign is wrong on the final division by a negative coefficient.",
+          "reason": "In line 3, the student divides -4x = -8 by -4 and writes x = -2, so the sign is wrong: dividing -8 by -4 gives +2, so x = 2.",
           "thought": true
         },
         {
@@ -479,7 +513,7 @@
           "truth": "neg-coef-sign",
           "predicted": "neg-coef-sign",
           "source": "classifier",
-          "reason": "Line 3 divides -8x = 16 by -8 but drops the negative sign, writing x = 2 where x = -2 is correct.",
+          "reason": "Line 3 divides -8x = 16 by -8 but writes x = 2 instead of x = -2, so the sign of the answer is lost when dividing by a negative coefficient.",
           "thought": true
         },
         {
@@ -487,7 +521,7 @@
           "truth": "arithmetic-slip",
           "predicted": "arithmetic-slip",
           "source": "classifier",
-          "reason": "Line 1 correctly moves the terms with their signs, giving 5x - 2x = 13 + 8, but line 2 writes 13 + 8 as 20 when it equals 21, so the method is right and only the addition is wrong.",
+          "reason": "Line 1 is set up correctly, but on line 2 the student evaluates 13 + 8 as 20 instead of 21, so the method is right and only the addition is wrong.",
           "thought": true
         },
         {
@@ -495,7 +529,7 @@
           "truth": "arithmetic-slip",
           "predicted": "arithmetic-slip",
           "source": "classifier",
-          "reason": "Line 3 writes x = 11, but line 2 correctly reduces to x = 17 − 8, which is 9; the method is right and only the subtraction 17 − 8 is miscalculated.",
+          "reason": "Line 3 writes x = 11, but line 2 correctly reduces to x = 17 − 8, which is 9, so the method is right and the subtraction 17 − 8 was miscalculated as 11.",
           "thought": true
         },
         {
@@ -503,7 +537,7 @@
           "truth": "arithmetic-slip",
           "predicted": "arithmetic-slip",
           "source": "classifier",
-          "reason": "Line 2 follows the method correctly from line 1 (2x + 5x = 9 + 5 gives 7x = 14), but the student wrote 15 for 9 + 5, so this is a calculation error rather than a misconception.",
+          "reason": "Line 2 follows correctly from line 1, but the student calculated 9 + 5 as 15 instead of 14, so the right-hand side should read 14 and the line should be 7x = 14.",
           "thought": true
         },
         {
@@ -511,7 +545,7 @@
           "truth": "distribute-first",
           "predicted": "distribute-first",
           "source": "classifier",
-          "reason": "In line 1, the student wrote 4(x - 3) as 4x - 3, applying the multiplier 4 only to the first term inside the bracket and leaving -3 unmultiplied (it should be -12).",
+          "reason": "On line 1, the factor 4 was applied only to the x inside the bracket, giving 4x - 3 instead of 4x - 12 from 4(x - 3) = 2x + 6.",
           "thought": true
         },
         {
@@ -519,7 +553,7 @@
           "truth": "combine-unlike",
           "predicted": "combine-unlike",
           "source": "classifier",
-          "reason": "On line 1 the student combined the constant 2 with the x-term 3x to get 5x, which merges unlike terms and drops the 2 from the left side.",
+          "reason": "In line 1 the student combined the constant 2 with the x-term 3x to get 5x, when 2 and 3x are unlike terms and cannot be added.",
           "thought": true
         },
         {
@@ -527,7 +561,7 @@
           "truth": "fraction-one-term",
           "predicted": "fraction-one-term",
           "source": "classifier",
-          "reason": "On line 1 the student multiplied the fractional term (2x)/3 and the right-hand side 7 by 3 to get 2x and 21, but left the constant +1 unscaled, so it should have been 2x + 3 = 21.",
+          "reason": "On line 1 the student multiplied the fractional term (2x)/3 by 3 to get 2x and the right side 7 to get 21, but left the constant +1 unscaled instead of writing +3, so only the fractional term was cleared.",
           "thought": true
         }
       ]
@@ -557,6 +591,7 @@
           "detached-minus",
           "equals-chain",
           "arithmetic-slip",
+          "miscopied",
           "no-match",
           "correct"
         ],
@@ -576,11 +611,13 @@
             0,
             0,
             0,
+            0,
             0
           ],
           [
             0,
             1,
+            0,
             0,
             0,
             0,
@@ -610,9 +647,29 @@
             0,
             0,
             0,
+            0,
             0
           ],
           [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
             0,
             0,
             0,
@@ -634,25 +691,9 @@
             0,
             0,
             0,
-            1,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0
-          ],
-          [
-            0,
-            0,
-            0,
-            0,
             0,
             1,
+            0,
             0,
             0,
             0,
@@ -678,6 +719,7 @@
             0,
             0,
             0,
+            0,
             0
           ],
           [
@@ -695,22 +737,6 @@
             0,
             0,
             0,
-            0
-          ],
-          [
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
             0,
             0
           ],
@@ -729,6 +755,25 @@
             0,
             0,
             0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
             0
           ],
           [
@@ -746,9 +791,11 @@
             0,
             0,
             0,
+            0,
             0
           ],
           [
+            0,
             0,
             0,
             0,
@@ -780,6 +827,25 @@
             0,
             1,
             0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
             0
           ],
           [
@@ -797,9 +863,11 @@
             0,
             0,
             0,
+            0,
             0
           ],
           [
+            0,
             0,
             0,
             0,
@@ -824,7 +892,7 @@
           "truth": "transpose-sign",
           "predicted": "transpose-sign",
           "source": "classifier",
-          "reason": "In line 1 the student moved 7x from the right side to the left but kept its + sign, writing 3x + 7x + 10 = -6 when it should be 3x + 10 - 7x = -6 (giving -7x).",
+          "reason": "In line 1 the student moved the 7x from the right side to the left but kept its sign as +7x instead of changing it to -7x, so the line should read 3x - 7x + 10 = -6.",
           "thought": true
         },
         {
@@ -832,7 +900,7 @@
           "truth": "one-side-only",
           "predicted": "one-side-only",
           "source": "classifier",
-          "reason": "On line 1 the student divided the left side by 3 to get x + 2 but left the right side as 21 instead of dividing it to 7, so the operation was applied to one side only.",
+          "reason": "Line 1 divides the left side by 3 (3(x + 2) becomes x + 2) but leaves the right side as 21 instead of dividing it to 7, so the operation was applied to one side only.",
           "thought": true
         },
         {
@@ -840,7 +908,7 @@
           "truth": "distribute-first",
           "predicted": "distribute-first",
           "source": "classifier",
-          "reason": "In line 1 the student multiplied only the first term inside the bracket (5 × 2x = 10x) and left the -1 unchanged instead of writing -5, so the line should read 10x - 5 - 3x = 16.",
+          "reason": "On line 1 the student expanded 5(2x - 1) as 10x - 1, multiplying only the first term inside the bracket by 5 and leaving the - 1 unchanged instead of making it - 5.",
           "thought": true
         },
         {
@@ -848,7 +916,7 @@
           "truth": "minus-bracket",
           "predicted": "minus-bracket",
           "source": "classifier",
-          "reason": "On line 1 the leading minus in front of the bracket (x - 5) was applied to the x only, so -(x - 5) became -x - 5 instead of -x + 5, which is the same error as 10 - (x - 3) becoming 10 - x - 3.",
+          "reason": "On line 1 the leading minus in front of (x - 5) was applied only to the x, giving -x - 5 instead of -x + 5, so the bracket's sign was not distributed to the 5.",
           "thought": true
         },
         {
@@ -856,7 +924,7 @@
           "truth": "combine-unlike",
           "predicted": "combine-unlike",
           "source": "classifier",
-          "reason": "In line 1 the student combined the constant 2 with the x-term 3x to get 5x, producing 5x + 5x = 26 when 2 and 3x are unlike terms that cannot be combined.",
+          "reason": "In line 1 the student combined the constant 2 with the x-term 3x, writing 5x, when 2 and 3x are unlike terms and cannot be added, so the equation should keep 5x + 2 + 3x or become 8x + 2 = 26.",
           "thought": true
         },
         {
@@ -864,7 +932,7 @@
           "truth": "divide-some-terms",
           "predicted": "divide-some-terms",
           "source": "classifier",
-          "reason": "In line 1 the student divided by 3 on the left (9x to 3x, 6 to 2) and on the right (3x to x), but left the constant 24 undivided, so the common factor was not divided out of every term.",
+          "reason": "In line 1 the student divides by 3 on the left (9x to 3x, 6 to 2) and on the right side's 3x (to x), but leaves the 24 undivided; it should be 8, so the common factor was taken from some terms but not all.",
           "thought": true
         },
         {
@@ -872,7 +940,7 @@
           "truth": "fraction-one-term",
           "predicted": "fraction-one-term",
           "source": "classifier",
-          "reason": "On line 1, the student multiplied only the fractional terms by 6 (x/3 became 2x, x/6 became x) and left the constants 1 and 4 unscaled, so the correct line should be 2x + 6 = x + 24.",
+          "reason": "In line 1 the student multiplied only the fractional terms by 6 (x/3 became 2x and x/6 became x) and left the whole-number terms 1 and 4 unscaled, when they should have become 6 and 24.",
           "thought": true
         },
         {
@@ -880,7 +948,7 @@
           "truth": "neg-coef-sign",
           "predicted": "neg-coef-sign",
           "source": "classifier",
-          "reason": "Line 3 divides -3x = -9 by -3 but writes x = -3 instead of x = 3, so the sign of the answer is wrong after dividing by a negative coefficient.",
+          "reason": "Line 3 divides -3x = -9 by -3 but writes x = -3 instead of x = 3, so the sign of the answer is wrong for dividing by a negative coefficient.",
           "thought": true
         },
         {
@@ -888,7 +956,7 @@
           "truth": "arithmetic-slip",
           "predicted": "arithmetic-slip",
           "source": "classifier",
-          "reason": "Line 1 (7x - 3x = 20 + 12) is set up correctly, but line 2 writes 20 + 12 as 30 when it equals 32, so the method is sound and only the addition is wrong.",
+          "reason": "Line 2 (4x = 30) follows the correct method from line 1 (7x - 3x = 20 + 12), but the student added 20 + 12 incorrectly; it should be 32, so this is a calculation error, not a misconception.",
           "thought": true
         },
         {
@@ -896,19 +964,19 @@
           "truth": "distribute-first",
           "predicted": "distribute-first",
           "source": "classifier",
-          "reason": "In line 1 the student multiplied the 2 by the x inside the bracket but not by the 5, writing 2x + 5 instead of 2x + 10.",
+          "reason": "On line 1 the student multiplied 2 by the first term inside the bracket only, turning 2(x + 5) into 2x + 5 when it should be 2x + 10.",
           "thought": true
         }
       ]
     },
     "heldout-v1": {
       "accuracy": {
-        "k": 39,
+        "k": 43,
         "n": 44,
-        "rate": 0.8863636363636364,
+        "rate": 0.9772727272727273,
         "ci95": {
-          "lo": 0.7602084746202706,
-          "hi": 0.9504721943024861
+          "lo": 0.8819229018613075,
+          "hi": 0.9959767479844506
         }
       },
       "confusion": {
@@ -926,6 +994,7 @@
           "detached-minus",
           "equals-chain",
           "arithmetic-slip",
+          "miscopied",
           "no-match",
           "correct"
         ],
@@ -945,9 +1014,29 @@
             0,
             0,
             0,
+            0,
             0
           ],
           [
+            0,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
             0,
             3,
             0,
@@ -967,6 +1056,7 @@
           [
             0,
             0,
+            0,
             3,
             0,
             0,
@@ -985,6 +1075,7 @@
             0,
             0,
             0,
+            0,
             3,
             0,
             0,
@@ -1000,36 +1091,164 @@
           ],
           [
             0,
-            1,
+            0,
+            0,
+            0,
+            0,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            3,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            3,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
             0,
             0,
             2,
             0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0
-          ],
-          [
-            0,
-            0,
-            0,
-            0,
-            0,
-            3,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
             0
           ],
           [
@@ -1039,121 +1258,6 @@
             0,
             0,
             0,
-            3,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0
-          ],
-          [
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            3,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0
-          ],
-          [
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            3,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0
-          ],
-          [
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            3,
-            0,
-            0,
-            0,
-            0,
-            0
-          ],
-          [
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            3,
-            0,
-            0,
-            0,
-            0
-          ],
-          [
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            3,
-            0,
-            0,
-            0
-          ],
-          [
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            3,
-            0,
-            0
-          ],
-          [
-            0,
-            1,
             0,
             0,
             0,
@@ -1162,13 +1266,11 @@
             0,
             0,
             1,
-            0,
-            0,
             2,
-            1,
             0
           ],
           [
+            0,
             0,
             0,
             0,
@@ -1193,7 +1295,7 @@
           "truth": "minus-bracket",
           "predicted": "minus-bracket",
           "source": "classifier",
-          "reason": "On line 1 the leading minus in front of the bracket was applied only to x, giving 10 - x - 3 instead of 10 - x + 3, so the -3 kept its sign when it should have become +3.",
+          "reason": "On line 1 the student turned 10 − (x − 3) into 10 − x − 3, applying the leading minus to the x only and leaving the −3 unchanged, when it should give 10 − x + 3.",
           "thought": true
         },
         {
@@ -1201,7 +1303,7 @@
           "truth": "combine-unlike",
           "predicted": "combine-unlike",
           "source": "classifier",
-          "reason": "In line 1 the student combined the constant 3 with the x-term 4x to get 7x, instead of subtracting 3 from both sides to get 4x = 18.",
+          "reason": "On line 1 the student combined the constant 3 with the x-term 4x to get 7x, when the 3 should have been moved across to give 4x = 21 - 3 (or 4x = 18).",
           "thought": true
         },
         {
@@ -1209,7 +1311,7 @@
           "truth": "wrong-inverse-op",
           "predicted": "wrong-inverse-op",
           "source": "classifier",
-          "reason": "Line 2 (x = 12 - 3) undoes the coefficient 3 by subtracting it from 12 instead of dividing 12 by 3, which gives x = 4.",
+          "reason": "Line 2 goes from 3x = 12 to x = 12 - 3, so the coefficient 3 is subtracted instead of divided, when dividing both sides by 3 gives x = 4.",
           "thought": true
         },
         {
@@ -1225,15 +1327,15 @@
           "truth": "minus-bracket",
           "predicted": "minus-bracket",
           "source": "classifier",
-          "reason": "In line 1 the leading minus in front of (2x + 5) was applied to 2x only, so 4x - (2x + 5) became 4x - 2x + 5 when the +5 should have become -5.",
+          "reason": "On line 1 the leading minus in front of the bracket was applied to 2x but not to 5, so 4x - (2x + 5) became 4x - 2x + 5 instead of 4x - 2x - 5.",
           "thought": true
         },
         {
           "id": "v07",
           "truth": "no-match",
-          "predicted": "divide-wrong-way",
+          "predicted": "miscopied",
           "source": "classifier",
-          "reason": "On line 1 the student rewrote x/3 as 3x, flipping the fraction so the denominator became the coefficient, rather than leaving the x/3 term as it was or multiplying through by 3.",
+          "reason": "Line 1 rewrites the term x/3 as 3x with no calculation behind it, so the numerator and denominator have been swapped in transcription, and the rest of the line is unchanged from x/3 + 2 = 6.",
           "thought": true
         },
         {
@@ -1241,7 +1343,7 @@
           "truth": "distribute-first",
           "predicted": "distribute-first",
           "source": "classifier",
-          "reason": "In line 1, the student multiplied only the x inside the bracket by 3 and left the 4 unmultiplied, giving 3x + 4 = 27 instead of 3x + 12 = 27.",
+          "reason": "On line 1, the student multiplied the 3 by the first term x only and left the 4 unscaled, giving 3x + 4 = 27 instead of 3x + 12 = 27.",
           "thought": true
         },
         {
@@ -1256,7 +1358,7 @@
           "truth": "neg-coef-sign",
           "predicted": "neg-coef-sign",
           "source": "classifier",
-          "reason": "In line 2 the student divided -3x = 15 by -3 but kept the sign of 15 as positive, giving x = 5 when it should be x = -5.",
+          "reason": "On line 2 the student divided -3x = 15 by -3 but wrote x = 5 instead of x = -5, so the sign of the answer is wrong for a negative coefficient.",
           "thought": true
         },
         {
@@ -1264,7 +1366,7 @@
           "truth": "no-match",
           "predicted": "no-match",
           "source": "classifier",
-          "reason": "In line 1 the student turned the multiplier 2 in 2(x + 3) into an added term, giving 2 + x + 3 = 16. This is not a case of the multiplier reaching only the first term, which would give 2x + 3, so no listed label explains how the line was produced.",
+          "reason": "In line 1 the student turned 2(x + 3) into 2 + x + 3, so the multiplier 2 became an added term and was not applied to x or 3. This fits none of the listed misconceptions, since distribute-first would give 2x + 3.",
           "thought": true
         },
         {
@@ -1272,7 +1374,7 @@
           "truth": "one-side-only",
           "predicted": "one-side-only",
           "source": "classifier",
-          "reason": "On line 1 the student multiplied the left side by 4 (x/4 became x and -2 became -8) but left the right side as 3 instead of 12, so the operation was applied to one side only.",
+          "reason": "In line 1 the student multiplied the left side by 4 (x/4 becomes x and -2 becomes -8) but left the right side as 3 instead of 12, so the operation was applied to one side of the equation only.",
           "thought": true
         },
         {
@@ -1280,7 +1382,7 @@
           "truth": "fraction-one-term",
           "predicted": "fraction-one-term",
           "source": "classifier",
-          "reason": "In line 1 the student multiplied the fractional term x/5 and the right-hand side 1 by 5, but left the constant -3 unscaled, so it should have been x - 15 = 5.",
+          "reason": "In line 1 the student multiplied the fractional term x/5 and the right side 1 by 5 to get x and 5, but left the constant -3 unscaled instead of making it -15, so only the fractional terms were cleared.",
           "thought": true
         },
         {
@@ -1288,7 +1390,7 @@
           "truth": "minus-bracket",
           "predicted": "minus-bracket",
           "source": "classifier",
-          "reason": "In line 1 the student expanded -2(x - 4) as -2x - 8, so the leading minus was applied to the first term only and the -4 kept its negative sign instead of becoming +8.",
+          "reason": "On line 1 the student expanded the bracket -2(x - 4) by applying the negative to the x term (giving -2x) but left the constant as -8 instead of +8, so the minus was applied to the first term only.",
           "thought": true
         },
         {
@@ -1296,7 +1398,7 @@
           "truth": "divide-some-terms",
           "predicted": "divide-some-terms",
           "source": "classifier",
-          "reason": "Line 1 divides every term by 2 except the -18 (6x becomes 3x, 2x becomes x, and +6 becomes +3, but -18 stays unchanged), so the common factor was not applied to all terms.",
+          "reason": "Line 1 divides every term by 2 except the -18 on the left, which stays -18 instead of becoming -9, so the common factor was applied to some terms but not all.",
           "thought": true
         },
         {
@@ -1304,7 +1406,7 @@
           "truth": "divide-some-terms",
           "predicted": "divide-some-terms",
           "source": "classifier",
-          "reason": "Line 1 (x + 12 = 7) divides 4x and 28 by 4 but leaves the 12 undivided, so the common factor was applied to only some terms of 4x + 12 = 28.",
+          "reason": "On line 1 the student divided 4x and 28 by 4 but left the 12 undivided, so 4x + 12 = 28 became x + 12 = 7 when every term should have been divided by 4, giving x + 3 = 7.",
           "thought": true
         },
         {
@@ -1312,7 +1414,7 @@
           "truth": "fraction-one-term",
           "predicted": "fraction-one-term",
           "source": "classifier",
-          "reason": "On line 1 the student multiplied both fractional terms by 6 (x/2 became 3x and x/3 became 2x) but left the right-hand side 10 unscaled, when it should be 60.",
+          "reason": "On line 1 the student multiplied both fractional terms by 6 (x/2 became 3x and x/3 became 2x) but left the right-hand side 10 unscaled, when it should have become 60.",
           "thought": true
         },
         {
@@ -1320,15 +1422,15 @@
           "truth": "transpose-sign",
           "predicted": "transpose-sign",
           "source": "classifier",
-          "reason": "In line 1 the student moved +7 from the left side to the right side but kept its sign, writing + 7 instead of - 7, so the line should read 4x = 2x + 19 - 7.",
-          "thought": true
+          "reason": "On line 1 the student moved +7 across the equals sign to the right side but kept its sign as +7 instead of changing it to -7, giving 4x = 2x + 19 + 7 rather than 4x = 2x + 19 - 7.",
+          "thought": false
         },
         {
           "id": "v22",
-          "truth": "no-match",
-          "predicted": "arithmetic-slip",
+          "truth": "miscopied",
+          "predicted": "miscopied",
           "source": "classifier",
-          "reason": "Line 1 swaps the coefficient 3 and the constant 5 from 3x + 5 = 20 to give 5x + 3 = 20, which is a copying error rather than a misconception, and the later steps correctly follow from that wrong line.",
+          "reason": "Line 1 swaps the coefficients between terms, writing 3x + 5 as 5x + 3 with no calculation behind it, so this is a copying error rather than a misconception.",
           "thought": true
         },
         {
@@ -1336,7 +1438,7 @@
           "truth": "fraction-one-term",
           "predicted": "fraction-one-term",
           "source": "classifier",
-          "reason": "On line 1 the student multiplied the fractional term 2x/3 and the right side 10 by 3 but left the constant 4 unscaled, so it should read 2x + 12 = 30.",
+          "reason": "On line 1 the student multiplied the fractional term 2x/3 by 3 to get 2x and the right side 10 to get 30, but left the constant +4 unscaled instead of making it +12, so only the fractional term was cleared.",
           "thought": true
         },
         {
@@ -1344,7 +1446,7 @@
           "truth": "divide-wrong-way",
           "predicted": "divide-wrong-way",
           "source": "classifier",
-          "reason": "On line 3 the student turned 3x = 15 into x = 3/15 by putting the coefficient 3 over 15, when dividing both sides by 3 should give x = 15/3 = 5.",
+          "reason": "On line 3 the student turned 3x = 15 into x = 3/15 by putting the coefficient 3 over the constant, when dividing both sides by 3 should give x = 15/3, which is 5.",
           "thought": true
         },
         {
@@ -1352,7 +1454,7 @@
           "truth": "detached-minus",
           "predicted": "detached-minus",
           "source": "classifier",
-          "reason": "Line 2 changes -2x = 6 to 2x = 6 by dropping the minus sign on the 2x term without moving it across the equals sign, so the term's sign is lost.",
+          "reason": "In line 2 the term -2x loses its minus sign when rewritten as 2x = 6, with nothing moved across the equals sign to justify it, so line 1's correct -2x = 6 became the wrong 2x = 6.",
           "thought": true
         },
         {
@@ -1360,7 +1462,7 @@
           "truth": "one-side-only",
           "predicted": "one-side-only",
           "source": "classifier",
-          "reason": "On line 1 the student removed the x term from the right side (x + 10 became 10) without subtracting x from the left side, so the equation was changed on one side only.",
+          "reason": "On line 1 the student removed the x term from the right side (x + 10 became 10) without subtracting x from the left side, so the equation was changed on one side only, the same pattern as the taxonomy example 7x + 3 = 2x + 18 → 7x + 3 = 18.",
           "thought": true
         },
         {
@@ -1375,7 +1477,7 @@
           "truth": "divide-some-terms",
           "predicted": "divide-some-terms",
           "source": "classifier",
-          "reason": "Line 1 divides 10x and 45 by 5 to get 2x and 9 but leaves the constant +5 undivided, so the common factor was applied to only some terms.",
+          "reason": "On line 1 the student divided 10x and 45 by 5 but left the constant +5 undivided, so the common factor was removed from only some terms (it should read 2x + 1 = 9).",
           "thought": true
         },
         {
@@ -1390,7 +1492,7 @@
           "truth": "detached-minus",
           "predicted": "detached-minus",
           "source": "classifier",
-          "reason": "Line 3 rewrites 3x = -6 as 3x = 6, so the minus sign on the constant is dropped without the term being moved across the equals sign.",
+          "reason": "Line 3 rewrites 3x = -6 as 3x = 6, so the minus sign in front of the 6 is dropped with no move across the equals sign and no calculation behind it.",
           "thought": true
         },
         {
@@ -1398,7 +1500,7 @@
           "truth": "wrong-inverse-op",
           "predicted": "wrong-inverse-op",
           "source": "classifier",
-          "reason": "On line 2 the student undid the added 4 by dividing, writing x = 12/4 from x + 4 = 12, when subtracting 4 from both sides was needed to get x = 8.",
+          "reason": "Line 2 (x = 12/4) undoes the +4 on line 1 by dividing by 4 instead of subtracting 4, so the correct line is x = 8.",
           "thought": true
         },
         {
@@ -1406,7 +1508,7 @@
           "truth": "neg-coef-sign",
           "predicted": "neg-coef-sign",
           "source": "classifier",
-          "reason": "Line 3 divides -3x = -15 by -3 but gives x = -5 instead of x = 5, so the sign is wrong on the final division by a negative coefficient.",
+          "reason": "On line 3, dividing -3x = -15 by the negative coefficient -3 should give x = 5, but the student wrote x = -5, so the sign of the final division is wrong.",
           "thought": true
         },
         {
@@ -1414,7 +1516,7 @@
           "truth": "arithmetic-slip",
           "predicted": "arithmetic-slip",
           "source": "classifier",
-          "reason": "Line 1 (4x = 9) correctly moves the -5 across as +5, but the student adds 3 + 5 to get 9 instead of 8, so the method is right and only the arithmetic is wrong.",
+          "reason": "Line 1 (4x = 9) correctly moves the -5 to the right as +5, but the student then computes 3 + 5 as 9 instead of 8, so the method is right and only the arithmetic is off.",
           "thought": true
         },
         {
@@ -1422,7 +1524,7 @@
           "truth": "transpose-sign",
           "predicted": "transpose-sign",
           "source": "classifier",
-          "reason": "In line 1 the student moved +2x from the right side to the left but kept its plus sign, writing 5x + 2x instead of 5x - 2x, so the line is no longer equivalent to 5x - 3 = 2x + 9.",
+          "reason": "In line 1 the student moved +2x across the equals sign but kept its plus sign, writing 5x + 2x - 3 = 9 where it should be 5x - 2x - 3 = 9.",
           "thought": true
         },
         {
@@ -1438,7 +1540,7 @@
           "truth": "transpose-sign",
           "predicted": "transpose-sign",
           "source": "classifier",
-          "reason": "In line 1 the student moved the +9 term across the equals sign but kept its positive sign, writing -2x = 3 + 9 instead of -2x = 3 - 9, so the moved term should have changed sign.",
+          "reason": "Line 1 moves the 9 across the equals sign but keeps its sign as +9 instead of changing it to -9, so it should read -2x = 3 - 9.",
           "thought": true
         },
         {
@@ -1446,7 +1548,7 @@
           "truth": "arithmetic-slip",
           "predicted": "arithmetic-slip",
           "source": "classifier",
-          "reason": "Line 3 (x = 6) follows the right method of dividing both sides of 6x = 42 by 6, but 42 ÷ 6 is 7, not 6, so this is a calculation error rather than a misconception.",
+          "reason": "Line 3 (x = 6) follows from line 2 (6x = 42) by the correct method of dividing both sides by 6, but the division is miscalculated; 42 ÷ 6 = 7, not 6.",
           "thought": true
         },
         {
@@ -1454,7 +1556,7 @@
           "truth": "distribute-first",
           "predicted": "distribute-first",
           "source": "classifier",
-          "reason": "In line 1 the student multiplied only the first term inside the bracket by 2 (2 × 3x = 6x) and left the -5 unchanged instead of writing -10, so the line should read 6x - 10 = 4x + 6.",
+          "reason": "On line 1 the student multiplied only the first term inside the bracket by 2 (2 × 3x = 6x) and left −5 unchanged instead of writing −10, so the multiplier was not applied to every term.",
           "thought": true
         },
         {
@@ -1462,15 +1564,15 @@
           "truth": "distribute-first",
           "predicted": "distribute-first",
           "source": "classifier",
-          "reason": "In line 1 the student multiplied 5 by x but left the -2 inside the bracket unchanged, so 5(x - 2) became 5x - 2 instead of 5x - 10.",
+          "reason": "In line 1 the student multiplied only the x inside the bracket by 5 and left the -2 unscaled, giving 5x - 2 instead of 5x - 10 from 5(x - 2).",
           "thought": true
         },
         {
           "id": "v41",
           "truth": "no-match",
-          "predicted": "arithmetic-slip",
+          "predicted": "no-match",
           "source": "classifier",
-          "reason": "Line 1 moves -7 to +7 and x to -x correctly, but writes an extra +1 on the right side that appears from nowhere, so the method is sound and only a stray term was introduced by calculation error.",
+          "reason": "Line 1 correctly moves -x to the left and +7 to the right, but then adds an extra +1 on the right that appears from nowhere in the line before, which none of the other labels explains.",
           "thought": true
         },
         {
@@ -1478,15 +1580,15 @@
           "truth": "one-side-only",
           "predicted": "one-side-only",
           "source": "classifier",
-          "reason": "Line 1 drops the +5 from the left side (6x + 5 becomes 6x) without subtracting 5 from the right side (2x + 25), so the operation was applied to only one side of the equation.",
+          "reason": "On line 1 the +5 disappears from the left side (6x + 5 becomes 6x) with no matching change to the right side (25 should become 20), so the subtraction was applied to one side only.",
           "thought": true
         },
         {
           "id": "v43",
-          "truth": "no-match",
-          "predicted": "one-side-only",
+          "truth": "miscopied",
+          "predicted": "miscopied",
           "source": "classifier",
-          "reason": "Line 1 subtracts 9 from the right side (21 becomes 12) while the left side keeps its -9, so the operation is applied to one side only and the equation is no longer balanced.",
+          "reason": "Line 1 rewrites the right-hand side 21 as 12 with no calculation behind it, which is a digit-swap copying error rather than a misconception, since the line before it reads 5x - 9 = 21.",
           "thought": true
         },
         {
@@ -1494,7 +1596,7 @@
           "truth": "arithmetic-slip",
           "predicted": "arithmetic-slip",
           "source": "classifier",
-          "reason": "Line 2 moves 2x left and the -6 right correctly, but computes 9 + 6 as 16 instead of 15, so the method is right and only the addition is wrong.",
+          "reason": "In line 2 the student correctly moved the -6 across and the -2x... (method correct: -3x = 9 + 6), but the calculation 9 + 6 was done as 16 instead of 15, so this is a computing error rather than a misconception.",
           "thought": true
         },
         {
@@ -1502,7 +1604,7 @@
           "truth": "neg-coef-sign",
           "predicted": "neg-coef-sign",
           "source": "classifier",
-          "reason": "In line 3 the student divided -8x = -16 by -8 and wrote x = -2 instead of x = 2, so the sign came out wrong on the final division by a negative coefficient.",
+          "reason": "Line 3 divides -8x = -16 by -8 and gives x = -2 instead of x = 2, so the sign is wrong on the final division by a negative coefficient.",
           "thought": true
         },
         {
@@ -1510,7 +1612,7 @@
           "truth": "detached-minus",
           "predicted": "detached-minus",
           "source": "classifier",
-          "reason": "Line 1 rewrites 7 - 2x = 1 as 7 + 2x = 1, so the minus in front of the 2x term was dropped without moving the term across the equals sign.",
+          "reason": "Line 1 rewrites 7 − 2x = 1 as 7 + 2x = 1, so the minus sign in front of 2x was dropped without moving the term across the equals sign.",
           "thought": true
         },
         {
@@ -1518,15 +1620,15 @@
           "truth": "wrong-inverse-op",
           "predicted": "wrong-inverse-op",
           "source": "classifier",
-          "reason": "In line 2 the student undid the division by 3 with another division, writing x = 7/3 where multiplying gives x = 21, so the wrong inverse operation was used on x/3 = 7.",
+          "reason": "On line 2 the student undid the division by 3 in x/3 = 7 by dividing 7 by 3 instead of multiplying by 3, giving x = 7/3 where x = 21 was needed.",
           "thought": true
         },
         {
           "id": "v49",
           "truth": "combine-unlike",
-          "predicted": "one-side-only",
+          "predicted": "combine-unlike",
           "source": "classifier",
-          "reason": "In line 1 the student subtracted 2x from the left side (6x becoming 4x) but left the right side as 2x + 10 unchanged, and the −2 on the left also disappeared without any matching change on the right.",
+          "reason": "On line 1 the student turned 6x - 2 into 4x by subtracting the constant 2 from the coefficient 6, combining an x-term with a constant instead of moving the -2 across the equals sign as +2.",
           "thought": true
         },
         {
@@ -1534,7 +1636,7 @@
           "truth": "divide-wrong-way",
           "predicted": "divide-wrong-way",
           "source": "classifier",
-          "reason": "In line 2 the student turned -4x = 20 into x = -4/20, placing the coefficient -4 over 20 instead of dividing 20 by -4 to get x = -5, so the coefficient ended up on top.",
+          "reason": "Line 2 divides by the coefficient the wrong way round, writing x = -4/20 from -4x = 20 when it should be x = 20/(-4) = -5.",
           "thought": true
         }
       ]
@@ -1665,20 +1767,20 @@
       ]
     },
     "classifierAlone": {
-      "k": 0,
+      "k": 2,
       "n": 16,
-      "rate": 0,
+      "rate": 0.125,
       "ci95": {
-        "lo": 0,
-        "hi": 0.1936076829974049
+        "lo": 0.03497748742626902,
+        "hi": 0.36022827482178466
       },
       "items": [
         {
           "id": "c01",
           "truth": "correct",
-          "predicted": "correct",
+          "predicted": "one-side-only",
           "source": "classifier",
-          "reason": "Each line follows from the one before: subtracting 2x from both sides gives 3x + 9 = 21, subtracting 9 gives 3x = 12, and dividing by 3 gives x = 4, which checks in the original equation.",
+          "reason": "On line 1 the student subtracted 2x from the left side only, turning 5x + 9 into 5x - 2x + 9, while the right side lost its 2x term and became 21, so the equation was changed on one side only.",
           "thought": true
         },
         {
@@ -1686,7 +1788,7 @@
           "truth": "correct",
           "predicted": "correct",
           "source": "classifier",
-          "reason": "Each line follows from the one before: 4(x − 1) expands to 4x − 4, the terms are moved with the correct signs to give −2x = −6, and x = 3 checks in the original equation (both sides equal 8).",
+          "reason": "Each line follows from the one before: the distribution in line 1, the moves in line 2, the combining in line 3, and the division by -2 in line 4 are all valid, and x = 3 checks in the original equation (8 = 8).",
           "thought": true
         },
         {
@@ -1694,7 +1796,7 @@
           "truth": "correct",
           "predicted": "correct",
           "source": "classifier",
-          "reason": "Each line follows from the one before: line 1 correctly distributes the minus over (x − 2), line 2 combines 7 + 2 to 9, line 3 moves −x across with its sign flipped to give 12 = 3x, and x = 4 checks in the original equation.",
+          "reason": "Every line follows from the one before: the minus sign distributes correctly in line 1, 7 + 2 = 9 in line 2, x is added to both sides to get 12 = 3x in line 3, and x = 4 is right since both sides equal 5 when x = 4.",
           "thought": true
         },
         {
@@ -1702,7 +1804,7 @@
           "truth": "correct",
           "predicted": "correct",
           "source": "classifier",
-          "reason": "Multiplying by 6 gives 2x + 12 = x + 30, moving terms with sign changes gives x = 18, and x = 18 satisfies the original equation (6 + 2 = 3 + 5 = 8), so every line follows from the one before.",
+          "reason": "Multiplying by 6 gives 2x + 12 = x + 30, moving terms gives x = 18, and substituting x = 18 checks out (6 + 2 = 3 + 5 = 8), so every line follows from the one before.",
           "thought": true
         },
         {
@@ -1710,7 +1812,7 @@
           "truth": "correct",
           "predicted": "correct",
           "source": "classifier",
-          "reason": "Each line follows from the one before: subtracting 6 from both sides gives -4x = 8, and dividing by -4 gives x = -2, which checks in the original equation.",
+          "reason": "Each line follows from the previous one: subtracting 6 from both sides gives -4x = 14 - 6 = 8, and dividing by -4 gives x = -2, which checks in the original equation.",
           "thought": true
         },
         {
@@ -1718,7 +1820,7 @@
           "truth": "correct",
           "predicted": "correct",
           "source": "classifier",
-          "reason": "Each line follows from the one before: adding 12 to both sides gives 8x = 20 + 12, which correctly simplifies to 8x = 32, and dividing by 8 gives x = 4, which checks out in the original equation.",
+          "reason": "Line 1 correctly moves -12 to the right as +12, line 2 correctly gives 8x = 32, and line 3 correctly divides by 8 to get x = 4, so every step follows and the answer is right.",
           "thought": true
         },
         {
@@ -1726,7 +1828,7 @@
           "truth": "correct",
           "predicted": "correct",
           "source": "classifier",
-          "reason": "Each line follows from the one before: the bracket is expanded correctly in line 1, like terms are combined in line 2, the -3 is moved across correctly in line 3, and x = 3 is right since 3(2·3 − 1) + 4·3 = 27.",
+          "reason": "Every line follows from the one before: the bracket is expanded correctly to 6x - 3, the like terms combine to 10x - 3 = 27, 3 is added to both sides to get 10x = 30, and dividing by 10 gives x = 3, which is right.",
           "thought": true
         },
         {
@@ -1734,7 +1836,7 @@
           "truth": "correct",
           "predicted": "correct",
           "source": "classifier",
-          "reason": "Line 1 correctly multiplies every term by 4 (3x − 4 = 32), line 2 correctly adds 4 to both sides, line 3 correctly divides by 3, and x = 12 checks in the original equation.",
+          "reason": "Multiplying every term by 4 gives 3x - 4 = 32, adding 4 to both sides gives 3x = 36, and dividing by 3 gives x = 12, so each line follows from the one before and the final answer is right.",
           "thought": true
         },
         {
@@ -1742,7 +1844,7 @@
           "truth": "correct",
           "predicted": "correct",
           "source": "classifier",
-          "reason": "Line 1 correctly moves -3x to the right as +3x and +4 to the left as -4, line 2 correctly simplifies to 8 = 4x, and line 3 correctly gives x = 2, which checks in the original equation (12 - 6 = 6 = 2 + 4).",
+          "reason": "Each line follows from the one before: line 1 moves -3x and +4 across with sign changes to give 12 - 4 = x + 3x, line 2 gives 8 = 4x, and line 3 gives x = 2, which is right.",
           "thought": true
         },
         {
@@ -1750,7 +1852,7 @@
           "truth": "correct",
           "predicted": "correct",
           "source": "classifier",
-          "reason": "Each line follows from the one before: 2(x − 3) expands to 2x − 6 with the minus sign kept, 3x + 6 = 21 gives 3x = 15, and x = 5 checks out in the original equation.",
+          "reason": "Every line follows from the one before: line 1 correctly distributes the -2 across both terms (-2x and +6), and lines 2 to 4 combine, subtract 6, and divide by 3, giving the right answer x = 5.",
           "thought": true
         },
         {
@@ -1758,7 +1860,7 @@
           "truth": "correct",
           "predicted": "correct",
           "source": "classifier",
-          "reason": "Each line follows from the previous one: 3(2x − 1) expands to 6x − 3, subtracting 4x gives 2x − 3 = 9, adding 3 gives 2x = 12, and dividing by 2 gives x = 6, which checks in the original equation (33 = 33).",
+          "reason": "Line 1 correctly expands 3(2x - 1) to 6x - 3, line 2 correctly subtracts 4x from both sides, line 3 correctly adds 3 to both sides, and x = 6 checks out (33 = 33).",
           "thought": true
         },
         {
@@ -1766,7 +1868,7 @@
           "truth": "correct",
           "predicted": "correct",
           "source": "classifier",
-          "reason": "Each line follows from the one before: subtracting 3x from both sides gives 2x - 4 = 10, adding 4 to both sides gives 2x = 14, and dividing by 2 gives x = 7, which checks out in the original equation (31 = 31).",
+          "reason": "Each step is valid: subtracting 3x from both sides gives 2x - 4 = 10, adding 4 to both sides gives 2x = 14, and dividing by 2 gives x = 7, which checks in the original equation.",
           "thought": true
         },
         {
@@ -1774,7 +1876,7 @@
           "truth": "correct",
           "predicted": "correct",
           "source": "classifier",
-          "reason": "Each line follows from the one before: subtracting 1 gives 2x/5 = 6, multiplying by 5 gives 2x = 30, and dividing by 2 gives x = 15, which checks out in the original equation.",
+          "reason": "Each line follows from the previous one: subtracting 1 gives 2x/5 = 6, multiplying by 5 gives 2x = 30, and dividing by 2 gives x = 15, which checks in the original equation.",
           "thought": true
         },
         {
@@ -1782,7 +1884,7 @@
           "truth": "correct",
           "predicted": "correct",
           "source": "classifier",
-          "reason": "Line 1 correctly subtracts 9 from both sides to get -2x = -8, and line 2 correctly divides both sides by -2 to get x = 4, so every step follows and the answer is right.",
+          "reason": "Line 1 subtracts 9 from both sides to get -2x = -8, and line 2 divides both sides by -2 to get x = 4, which checks out in the original equation.",
           "thought": true
         },
         {
@@ -1790,15 +1892,15 @@
           "truth": "correct",
           "predicted": "correct",
           "source": "classifier",
-          "reason": "Each line follows from the previous one: subtracting x from both sides gives 2x + 11 = 3, subtracting 11 gives 2x = -8, and dividing by 2 gives x = -4, which checks in the original equation.",
+          "reason": "Each line follows from the one before: subtracting x from both sides gives 2x + 11 = 3, subtracting 11 gives 2x = -8, and dividing by 2 gives x = -4, which checks in the original equation (-1 = -1).",
           "thought": true
         },
         {
           "id": "v47",
           "truth": "correct",
-          "predicted": "correct",
+          "predicted": "minus-bracket",
           "source": "classifier",
-          "reason": "Each line follows from the one before: the minus distributes correctly over (x + 2), the constants combine to 6 - x, the -x moves across as +x to give 6 = 3x, dividing by 3 gives x = 2, and the answer checks (8 - 4 = 4 = 2·2).",
+          "reason": "On line 1 the minus before the bracket is applied only to x, giving 8 - x - 2 instead of 8 - x + 2, so the first mistake is the sign error on the +2 inside the bracket.",
           "thought": true
         }
       ]

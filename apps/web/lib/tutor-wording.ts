@@ -97,6 +97,12 @@ export const WORDING: Record<string, Wording> = {
     fixPrompt: "{term} lost its sign. What should it be?",
     fixHint: "A minus sign belongs to the term after it. Keep it when you copy the term.",
   },
+  miscopied: {
+    nudge1: "Your method is right. Check each number against {prev}.",
+    nudge2: "Look on the {side} side. Was it copied exactly?",
+    fixPrompt: "Copy it again from {prev}. What should {term} be?",
+    fixHint: "Copy each number from the line above exactly, then do the next step.",
+  },
   // Always a rewrite (no single wrong term): only fixHint is shown.
   "equals-chain": {
     nudge1: "Count the = signs on the line marked ✕.",

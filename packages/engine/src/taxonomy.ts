@@ -42,6 +42,8 @@ export const ARITHMETIC_SLIP = "arithmetic-slip" as const;
 /** Labels an item can carry in the benchmark and that a classifier may output. */
 /** The wrong line fits no label: said plainly rather than forced into one (Carson, 11 Dec 2026). */
 export const NO_MATCH = "no-match" as const;
-export type Label = MisconceptionId | typeof ARITHMETIC_SLIP | typeof NO_MATCH | "correct" | "unclear";
+/** A number or term copied down wrong, with no calculation behind it. Not a misconception (Carson, 11 Dec 2026). */
+export const MISCOPIED = "miscopied" as const;
+export type Label = MisconceptionId | typeof ARITHMETIC_SLIP | typeof MISCOPIED | typeof NO_MATCH | "correct" | "unclear";
 
 export const isMisconceptionId = (s: string): s is MisconceptionId => s in MISCONCEPTIONS;
