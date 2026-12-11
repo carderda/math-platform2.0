@@ -14,7 +14,7 @@ export interface ClassifyInput {
 export interface ClassifyOutput {
   label: string | null;
   /** Why there is no label, for logs; never shown to the student. */
-  why?: "bad-input" | "no-mistake" | "no-key" | "capped" | "timeout" | "error";
+  why?: "bad-input" | "no-mistake" | "no-key" | "rate-limited" | "capped" | "timeout" | "error";
 }
 
 const MAX_LINES = 12;
@@ -31,7 +31,7 @@ export function parseInput(body: unknown): ClassifyInput | null {
 }
 
 /** The live classifier when ANTHROPIC_API_KEY is set, else null. */
-export const classifierFromEnv = (): Classifier | null => (process.env.ANTHROPIC_API_KEY ? liveClassifier() : null);
+export const classifierFromEnv = (): Classifier | null => (process.env.ANTHROPIC_API_KEY ? liveClassifier(undefined, 0) : null);
 
 export async function classifyWorking(
   body: unknown,
@@ -50,10 +50,15 @@ export async function classifyWorking(
   }
   if (facts.firstWrongLine === null) return { label: null, why: "no-mistake" };
   if (!classifier) return { label: null, why: "no-key" };
-  if (!(await mayCall())) return { label: null, why: "capped" };
-  // Only the working up to the first crossed line: later lines are follow-through, not new evidence.
-  const steps = input.lines.slice(0, facts.firstWrongLine);
-  const req = buildRequest(linearDomain, { problem: input.problem, steps }, "pipeline", facts);
+  let may = false;
+  try {
+    may = await mayCall();
+  } catch {
+    /* the cap can't be read: fail closed */
+  }
+  if (!may) return { label: null, why: "capped" };
+  // The whole working, exactly as the eval sends it, so the published accuracy measures this prompt.
+  const req = buildRequest(linearDomain, { problem: input.problem, steps: input.lines }, "pipeline", facts);
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<"timeout">((res) => (timer = setTimeout(() => res("timeout"), timeoutMs)));
   try {

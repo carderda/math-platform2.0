@@ -1,5 +1,5 @@
 import { classifierFromEnv, classifyWorking } from "../../../lib/classify-server";
-import { makeLimiter } from "../../../lib/rate-limit";
+import { clientKey, makeLimiter } from "../../../lib/rate-limit";
 import { makeSpendCap, storeFromEnv } from "../../../lib/spend-cap";
 
 export const runtime = "nodejs";
@@ -23,11 +23,12 @@ export async function POST(request: Request): Promise<Response> {
   } catch {
     /* bad JSON is bad input */
   }
-  const client = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
+  const client = clientKey(request.headers);
   const classifier = classifierFromEnv();
   // The rate limit is checked first so a flood never spends the day's allowance; the cap is only spent on a call.
-  const paid = classifier && allow(client) ? classifier : null;
-  const out = await classifyWorking(body, paid, undefined, async () => (await spend)());
-  if (out.why && out.why !== "no-mistake") console.warn(`[classify] no label: ${out.why}`);
+  const limited = !!classifier && !allow(client);
+  const out = await classifyWorking(body, limited ? null : classifier, undefined, async () => (await spend)());
+  const why = limited && out.why === "no-key" ? "rate-limited" : out.why;
+  if (why && why !== "no-mistake") console.warn(`[classify] no label: ${why}`);
   return Response.json({ label: out.label }, { status: out.why === "bad-input" ? 400 : 200 });
 }

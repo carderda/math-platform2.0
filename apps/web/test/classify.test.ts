@@ -1,4 +1,4 @@
-import type { Classifier } from "@mf/classifier";
+import { type Classifier, buildRequest, linearDomain } from "@mf/classifier";
 import { describe, expect, it, vi } from "vitest";
 import { classifyWorking, parseInput } from "../lib/classify-server";
 
@@ -6,15 +6,15 @@ const P = "4x + 7 = 2x + 19";
 const W = ["4x - 2x = 19 + 7", "2x = 26", "x = 13"];
 
 describe("[S-LABEL] classifyWorking", () => {
-  it("[S-LABEL] sends the working up to the first crossed line and returns the label", async () => {
+  it("[S-LABEL] sends exactly the prompt the eval measured, and returns the label", async () => {
     const seen: string[] = [];
     const stub: Classifier = async (req) => {
       seen.push(req.user);
       return { label: "transpose-sign", reason: "r" };
     };
     expect(await classifyWorking({ problem: P, lines: W }, stub)).toEqual({ label: "transpose-sign" });
-    expect(seen[0]).toContain("1. 4x - 2x = 19 + 7");
-    expect(seen[0]).not.toContain("2x = 26");
+    const w = { problem: P, steps: W };
+    expect(seen[0]).toBe(buildRequest(linearDomain, w, "pipeline", linearDomain.check(w)).user);
   });
   it("[S-LABEL] no API key: no label, so the tutor uses generic wording", async () => {
     expect(await classifyWorking({ problem: P, lines: W }, null)).toEqual({ label: null, why: "no-key" });
@@ -35,6 +35,12 @@ describe("[S-LABEL] classifyWorking", () => {
     };
     expect(await classifyWorking({ problem: P, lines: W }, counted, undefined, async () => false)).toEqual({ label: null, why: "capped" });
     expect(calls).toBe(0);
+  });
+  it("[R-LIVE] a cap that throws fails closed instead of erroring the route", async () => {
+    const spy = vi.fn<Classifier>();
+    const out = await classifyWorking({ problem: P, lines: W }, spy, undefined, () => Promise.reject(new Error("no blobs")));
+    expect(out).toEqual({ label: null, why: "capped" });
+    expect(spy).not.toHaveBeenCalled();
   });
   it("[S-LABEL] correct working is not sent at all", async () => {
     const spy = vi.fn<Classifier>();
