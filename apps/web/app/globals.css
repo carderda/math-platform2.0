@@ -186,6 +186,31 @@ svg.coil .gloss { fill: none; stroke: var(--ground); stroke-width: 1.1; stroke-l
 .tut-hint { margin: 0; padding: 10px 14px; border-left: 4px solid var(--follow); background: #fffbea; font: 400 17px/1.45 var(--font-math), serif; }
 /* S-AUTOFIX: the wrong term fades out, the fix fades in */
 .fade-out, .fade-in { display: inline-block; }
+/* ---------- SPEC 2a: both-sides rows, gaps, the x = ? line, quicker way ---------- */
+/* A both-sides row: the equation above laid out again invisibly, each part centred on its term (G-OPS, G-ALIGN). */
+.eqn.opline { min-height: 30px; padding-top: 0; padding-bottom: 0; background: transparent; border-color: transparent; box-shadow: none; }
+.eqn.opline .op-side { visibility: hidden; }
+.eqn.opline .op-part { visibility: visible; }
+.op-anchor { position: relative; }
+.op-anchor > .op-part, .op-ink > .op-part { position: absolute; top: 0; left: 50%; transform: translateX(-50%); white-space: nowrap; }
+.op-ink { position: relative; display: inline-block; }
+.op-anchor-end { position: relative; }
+.op-anchor-end > .op-out-rhs { position: absolute; top: 0; left: calc(100% + 0.35em); white-space: nowrap; }
+.op-anchor-end > .op-out-lhs { position: absolute; top: 0; right: calc(100% + 0.35em); white-space: nowrap; }
+.eqn.opline.unreadable { border: 2px dashed var(--ink); }
+.mark.small { gap: 8px; font-size: 10.5px; }
+/* G-MOVE: the gap above a line whose move was not written. */
+.gapnote { grid-column: 1 / -1; justify-self: start; border: 0; border-left: 3px dashed var(--accent, #e8590c); background: transparent; margin: -4px 0 -4px 16px; padding: 3px 12px; font: 700 11px var(--font-mono), monospace; letter-spacing: 0.06em; color: var(--ink); text-align: left; }
+button.gapnote { cursor: pointer; }
+button.gapnote:hover, button.gapnote:focus-visible { background: var(--surface); outline: 2px dashed var(--ink); outline-offset: 2px; }
+/* G-UNFINISHED: the next line, not written yet. */
+.eqn.ghostline { border: 2px dashed #9a9a9a; color: #9a9a9a; background: transparent; }
+.mark .chip.go { border: 2px dashed var(--ink); padding: 1px 7px; background: var(--surface); }
+/* G-TIP */
+.quicker { margin: 6px 0 14px; border: 2px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); background: #fffbe6; padding: 8px 12px; max-width: 460px; }
+.quicker b { display: block; font: 700 11px var(--font-mono), monospace; letter-spacing: 0.08em; margin-bottom: 3px; }
+.quicker p { margin: 0; font: 400 16px/1.45 var(--font-math), serif; }
+
 @media (prefers-reduced-motion: no-preference) {
   .fade-out { animation: tut-out 550ms ease-in forwards; }
   .fade-in { animation: tut-in 1400ms ease-out; }

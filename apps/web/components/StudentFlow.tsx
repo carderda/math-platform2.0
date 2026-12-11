@@ -3,13 +3,16 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { type Attempt, lastLabel, recordAttempt, withLabel } from "../lib/attempts";
-import { type Marking, markWorking, workingLines } from "../lib/marks";
+import { type Marking, equationLines, isOpLine, markWorking, previousEquation, workingLines } from "../lib/marks";
+import { stateNote } from "../lib/step-wording";
 import { afterParam } from "../lib/problems";
 import { splitAtEquals } from "../lib/split";
 import { type Fixed, planTutor, rewriteFrom } from "../lib/tutor";
 import { Notebook } from "./Notebook";
 import { Tutor, type TutorStep } from "./Tutor";
 import { pieceRow } from "./MathPiece";
+import { opRow } from "./OpRow";
+import { QuickerWay } from "./QuickerWay";
 import { TypedMath } from "./TypedMath";
 import { type WorkRow, Working } from "./Working";
 
@@ -93,6 +96,16 @@ export function StudentFlow({
     setMarking(null);
     focus();
   };
+  /** G-MOVE: clicking a gap opens an empty line there for the missing both-sides row. */
+  const insertAt = (i: number) => {
+    if (solved || plan) return;
+    setLines((ls) => [...ls.slice(0, i), "", ...ls.slice(i)]);
+    setMarking(null);
+    setPhase("work");
+    setEditing(i);
+    setDraft("");
+    focus();
+  };
   const edit = (i: number) => {
     if (phase === "start" || solved || plan) return; // no escape from the tutor
     setPhase("work");
@@ -109,7 +122,7 @@ export function StudentFlow({
       setAttempts((as) => withLabel(as, n, l));
       if (asking.current === id) setLabel(l);
     };
-    fetch("/api/classify", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ problem, lines: all }) })
+    fetch("/api/classify", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ problem, lines: equationLines(all) }) })
       .then((r) => r.json())
       .then((o: { label?: string | null }) => land(typeof o.label === "string" ? o.label : null))
       .catch(() => land(null));
@@ -194,7 +207,7 @@ export function StudentFlow({
         if (e.key === "Enter") { e.preventDefault(); commit(); }
         if (e.key === "Escape" && editing !== null) { setEditing(null); setDraft(""); }
       }}
-      placeholder={editing !== null ? "" : lines.length ? "next line" : "first line, e.g. 4x − 2x = 19 − 7"}
+      placeholder={editing !== null ? "" : lines.length ? "next line" : "first line, e.g. −2x −2x"}
       maxLength={32}
       autoComplete="off"
       spellCheck={false}
@@ -211,6 +224,7 @@ export function StudentFlow({
           if (phase === "work" && editing === i) return { key: `l${i}`, lhs: null, eq: null, rhs: null, input: field };
           if (fading && plan && i === plan.line - 1) return pieceRow(`l${i}`, t, fading.from.start, fading.from.end, "fade-out");
           if (fresh && i === fresh.index && t === fresh.fixed.line) return { ...pieceRow(`l${i}`, t, fresh.fixed.start, fresh.fixed.end, "fade-in"), onClick: () => edit(i) };
+          if (isOpLine(t)) return { ...opRow(`l${i}`, previousEquation(problem, lines, i + 1), t), onClick: solved || plan ? undefined : () => edit(i) };
           const [l, r] = splitAtEquals(t);
           return {
             key: `l${i}`,
@@ -227,7 +241,7 @@ export function StudentFlow({
   const controls =
     phase === "start" ? (
       <>
-        <p className="note">Solve for <i>x</i>, one step per line. Nothing is marked until you submit.</p>
+        <p className="note">Solve for <i>x</i>. Write what you do to each side on its own line (e.g. −2x −2x), then the new equation. Nothing is marked until you submit.</p>
         <div className="btnrow">
           <button className="btn primary" onClick={() => { setPhase("work"); focus(); }}>Start</button>
         </div>
@@ -247,19 +261,25 @@ export function StudentFlow({
             ? `${unreadable.length === 1 ? "The dashed line needs fixing" : "The dashed lines need fixing"}. Click to change, then submit again.`
             : carryOn
               ? "Fixed. Carry on from here."
-              : "Enter adds the line. Click any line to change it."}
+              : "Enter adds the line. Write what you do to each side on its own line, e.g. −2x −2x."}
         </p>
       </>
     ) : solved && next ? (
-      <div className="btnrow">
-        <button className="btn primary" onClick={next.onClick}>{next.label}</button>
-      </div>
+      <>
+        {marking?.kind === "marked" && marking.tip ? <QuickerWay tip={marking.tip} /> : null}
+        <div className="btnrow">
+          <button className="btn primary" onClick={next.onClick}>{next.label}</button>
+        </div>
+      </>
     ) : solved ? (
+      <>
+      {marking?.kind === "marked" && marking.tip ? <QuickerWay tip={marking.tip} /> : null}
       <div className="btnrow">
         <Link className="btn primary" href={`/student?seed=${seed + 1}${after ? `&after=${after}` : ""}`} style={{ textDecoration: "none" }}>
           New problem
         </Link>
       </div>
+      </>
     ) : plan ? (
       <p className="note">Work it out on the right page.</p>
     ) : (
@@ -267,7 +287,7 @@ export function StudentFlow({
         <div className="btnrow">
           <button className="btn primary" onClick={() => { setMarking(null); setPhase("work"); focus(); }}>Keep going</button>
         </div>
-        <p className="note">Every step is right so far. Keep going until you reach x = a number.</p>
+        <p className="note" role="status">{marking?.kind === "marked" ? stateNote(marking, lines) : null}</p>
       </>
     );
 
@@ -280,7 +300,7 @@ export function StudentFlow({
       }
       leftLegend="YOUR WORKING"
       rightLegend={legend}
-      left={<Working problem={problemRow} rows={rows} marking={marking} extra={<div className="controls">{controls}</div>} />}
+      left={<Working problem={problemRow} rows={rows} marking={marking} onGap={insertAt} extra={<div className="controls">{controls}</div>} />}
       right={plan ? <Tutor key={round} plan={plan} label={label} onFix={onFix} onRewrite={onRewrite} onStep={onStep} onEvent={onTutorEvent} /> : null}
     />
   );
