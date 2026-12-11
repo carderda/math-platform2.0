@@ -32,6 +32,7 @@ export interface AttemptView {
   lines: string[];
   /** 1-based; null when the attempt had no mistake. */
   firstMistake: number | null;
+  solved?: boolean;
 }
 
 export type HelpStep = "sent" | "find" | "fix" | "fixed";

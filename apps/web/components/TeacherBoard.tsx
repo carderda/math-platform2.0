@@ -354,7 +354,7 @@ function StudentPanel({ s, problems, now, onClose, onHelp }: { s: StudentView; p
           {pastAttempts.map((a) => (
             <div key={`${a.q}-${a.n}`} className="t-work t-attempt">
               <p className="t-sub">
-                {qName(a.q)} · attempt {a.n}
+                {qName(a.q)} · attempt {a.n}{a.solved ? " · solved ✓" : ""}
               </p>
               {a.lines.map((l, i) => (
                 <span key={i} className={`ln${a.firstMistake === i + 1 ? " w" : a.firstMistake !== null && i + 1 > a.firstMistake ? " after" : ""}`}>

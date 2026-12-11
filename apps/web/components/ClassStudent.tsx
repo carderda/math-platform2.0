@@ -91,7 +91,7 @@ export function ClassStudent({ classId, problems, name: asked }: { classId: stri
   }, [open]);
 
   const attempts = useMemo(
-    () => [...doneAttempts, ...(report?.attempts ?? []).map((a) => ({ q, n: a.n, lines: a.lines, firstMistake: a.firstMistake }))],
+    () => [...doneAttempts, ...(report?.attempts ?? []).map((a) => ({ q, n: a.n, lines: a.lines, firstMistake: a.firstMistake, solved: a.solved }))],
     [doneAttempts, report, q],
   );
   // A new tutor session replaces `help`; the one before it moves to the history the panel shows.
@@ -165,7 +165,7 @@ export function ClassStudent({ classId, problems, name: asked }: { classId: stri
       next={{
         label: q + 1 < problems.length ? "Next question" : "Finish",
         onClick: () => {
-          setDoneAttempts((d) => [...d, ...(report?.attempts ?? []).map((a) => ({ q, n: a.n, lines: a.lines, firstMistake: a.firstMistake }))]);
+          setDoneAttempts((d) => [...d, ...(report?.attempts ?? []).map((a) => ({ q, n: a.n, lines: a.lines, firstMistake: a.firstMistake, solved: a.solved }))]);
           setQ(q + 1);
           setQSince(Date.now());
           setReport(null);
