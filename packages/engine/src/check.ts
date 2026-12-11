@@ -34,6 +34,24 @@ export function isEqualsChain(text: string): boolean {
   }
 }
 
+/**
+ * A true chain, the way Year 7s simplify an answer ("x = 8/4 = 2"): every piece after the first has the same value,
+ * so the line means "first = last". Returns that equation, or null when the pieces differ (equals as "answer").
+ */
+// @spec T-CHAIN
+export function collapseChain(text: string): string | null {
+  const parts = text.split("=");
+  if (parts.length < 3) return null;
+  try {
+    const vals = parts.slice(1).map((p) => parseExpr(p));
+    const last = vals[vals.length - 1]!;
+    if (!vals.every((v) => v.a.eq(last.a) && v.b.eq(last.b))) return null;
+    return `${parts[0]!.trim()} = ${parts[parts.length - 1]!.trim()}`;
+  } catch {
+    return null;
+  }
+}
+
 export interface CheckResult {
   problemSolution: Solution;
   verdicts: LineVerdict[];
@@ -67,9 +85,11 @@ export function checkSolution(problem: string, lines: readonly string[]): CheckR
   for (const [i, text] of lines.entries()) {
     const line = i + 1;
     try {
-      const eq = parseEquation(text);
+      const chained = collapseChain(text);
+      const eq = parseEquation(chained ?? text);
       const sol = solveEquation(eq);
       const verdict: Verdict = sameSolution(sol, prev) ? "ok" : "wrong";
+      if (chained && verdict === "wrong") throw new ParseError("= used as 'gives'"); // handled as an equals-chain below
       if (verdict === "wrong" && firstWrongLine === null) firstWrongLine = line;
       const followThrough = verdict === "ok" && !sameSolution(sol, problemSolution); // @spec E-TERM
       verdicts.push({ line, text, verdict, followThrough });

@@ -70,6 +70,12 @@ describe("[T-CHAIN] = used as 'gives'", () => {
     expect(r.verdicts[0]).toMatchObject({ verdict: "wrong", chain: true });
     expect(r.verdicts[1]!.verdict).toBe("ok");
   });
+  it("[T-CHAIN] a true chain (x = 8/4 = 2) is right: it means first = last", () => {
+    const r = checkSolution("4x = 8", ["x = 8/4 = 2"]);
+    expect(r.firstWrongLine).toBeNull();
+    expect(r.verdicts[0]).toMatchObject({ verdict: "ok" });
+    expect(r.correct).toBe(true);
+  });
   it("[T-CHAIN] an empty piece is still unreadable", () => {
     expect(checkSolution("2x = 8", ["x = = 4"]).firstUnclearLine).toBe(1);
   });
