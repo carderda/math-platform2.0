@@ -60,7 +60,7 @@ describe("[G-ONESIDE] a right both-sides row has no mark", () => {
     expect(ok).not.toContain("both-sides step right");
     expect(ok).not.toContain("mark small");
     expect(draw(P, ["-8x", "4x - 1 = -9"])).toContain("both-sides step wrong");
-    const extra = draw("-4x - 1 = -9", ["+4x +4x", "-1 = -9 + 4x"]);
+    const extra = draw("2x + 4 = 10", ["+3 +3", "2x + 7 = 13"]);
     expect(extra).toContain("EXTRA MOVE");
     expect(extra).not.toContain("both-sides step right");
   });

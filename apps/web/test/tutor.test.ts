@@ -163,3 +163,23 @@ describe("[S-GUIDED] wording", () => {
     ]);
   });
 });
+
+describe("[G-ROWREF] the tutor reads the row above", () => {
+  const P = "4x - 1 = 8x - 9";
+  const plan = (l: string[]) => {
+    const m = markWorking(P, l);
+    return planTutor(P, l, m.kind === "marked" ? m.firstMistake : null);
+  };
+  it("[G-ROWREF] blames the term that breaks the row's move, and the fix agrees with the row", () => {
+    const p = plan(["-8x -8x", "-4x - 1 = -9", "+1 +1", "-5x = -8"]);
+    expect(p).toMatchObject({ kind: "term" });
+    if (p?.kind !== "term") return;
+    expect(p.terms[p.target]!.text).toBe("-5x");
+    expect(p.fixed.line).toBe("-4x = -8");
+  });
+  it("[G-ROWREF] a single wrong number after a row gets Find it, not a rewrite", () => {
+    const p = plan(["-8x -8x", "-4x - 1 = 9"]);
+    expect(p?.kind).toBe("term");
+    if (p?.kind === "term") expect(p.terms[p.target]!.text).toBe("9");
+  });
+});

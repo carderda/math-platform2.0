@@ -61,8 +61,9 @@ describe("[G-OPS] both-sides rows in the marking", () => {
   it("[G-MOVE] a move with no row is right but has a gap, and is not solved", () => {
     expect(markWorking(P, ["2x = 12", "x = 6"])).toMatchObject({ marks: ["correct", "correct"], gaps: [true, true], solved: false, state: "gaps" });
   });
-  it("[G-EXTRA] an extra move is a tick with EXTRA MOVE", () => {
-    expect(markWorking("-4x - 1 = -9", ["+4x +4x", "-1 = -9 + 4x"])).toMatchObject({ marks: ["op-extra", "correct"] });
+  it("[G-EXTRA] an extra move is marked EXTRA MOVE; [G-WRONGOP] a wrong-way row is crossed", () => {
+    expect(markWorking("2x + 4 = 10", ["+3 +3", "2x + 7 = 13"])).toMatchObject({ marks: ["op-extra", "correct"] });
+    expect(markWorking("3x = 24", ["-3 -3", "x = 21"])).toMatchObject({ marks: ["op-wrong-op", "follow"], undo: ["÷ 3", null], firstMistake: null });
   });
   it("[G-UNFINISHED] simplify and not finished", () => {
     expect(markWorking("4x = 8", ["÷4 ÷4", "x = 8/4"])).toMatchObject({ state: "simplify", solved: false });

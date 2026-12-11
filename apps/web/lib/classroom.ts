@@ -11,6 +11,8 @@ export interface Slip {
   /** 1-based working line that went wrong. */
   line: number;
   prev: string;
+  /** What the wrong line should say given the both-sides rows above it, when there are rows (G-MOVE). */
+  ref?: string;
   wrong: string;
   /** Misconception id, "arithmetic-slip", or null while nobody has named it. */
   label: string | null;

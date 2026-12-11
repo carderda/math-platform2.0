@@ -87,6 +87,11 @@ export function checkSolution(problem: string, lines: readonly string[]): CheckR
     try {
       const chained = collapseChain(text);
       const eq = parseEquation(chained ?? text);
+      // A check (x put back in, both sides equal): right, and changes nothing (G-MOVE, Year 7 checks).
+      if (eq.lhs.a.isZero() && eq.rhs.a.isZero() && eq.lhs.b.eq(eq.rhs.b)) {
+        verdicts.push({ line, text, verdict: "ok", followThrough: false });
+        continue;
+      }
       const sol = solveEquation(eq);
       const verdict: Verdict = sameSolution(sol, prev) ? "ok" : "wrong";
       if (chained && verdict === "wrong") throw new ParseError("= used as 'gives'"); // handled as an equals-chain below
