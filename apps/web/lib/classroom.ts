@@ -26,6 +26,8 @@ export interface Slip {
 
 /** A marked Submit as the teacher sees it (S-ATTEMPTS): the lines and which one went wrong first. */
 export interface AttemptView {
+  /** 0-based question. */
+  q: number;
   n: number;
   lines: string[];
   /** 1-based; null when the attempt had no mistake. */
@@ -55,8 +57,10 @@ export interface StudentView {
   /** Every slip on the worksheet, fixed or not. */
   slips: Slip[];
   help: Help | null;
-  /** Marked attempts on this question, oldest first (real tabs only). */
+  /** Every marked attempt on the worksheet, oldest first (real tabs only). */
   attempts?: AttemptView[];
+  /** Earlier tutor sessions' logs, oldest first (real tabs only); `help` is the current one. */
+  pastHelp?: { q: number; log: string[] }[];
   /** In the tutor right now, whoever opened it (real tabs open it themselves on Submit). */
   inTutor?: boolean;
   /** Simulated students' handwriting seed. */

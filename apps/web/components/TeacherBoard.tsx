@@ -216,7 +216,8 @@ export function TeacherBoard({ classId }: { classId: string }) {
           {groups.length === 0 ? <p className="t-sub t-empty">No mistakes yet.</p> : null}
           {groups.map((g) => {
             const w = teacherWording(g.label);
-            const twice = g.students.filter((s) => (g.repeats[s.id] ?? 0) >= 2).map((s) => `${s.name} ${g.repeats[s.id] === 2 ? "twice" : `${g.repeats[s.id]} times`}`);
+            // Unnamed slips aren't known to be the same mistake, so they never count as a repeat.
+            const twice = g.label === null ? [] : g.students.filter((s) => (g.repeats[s.id] ?? 0) >= 2).map((s) => `${s.name} ${g.repeats[s.id] === 2 ? "twice" : `${g.repeats[s.id]} times`}`);
             return (
               <article key={g.label ?? "none"} className="t-mrow">
                 <div className="t-mname">
@@ -281,7 +282,7 @@ function StudentPanel({ s, problems, now, onClose, onHelp }: { s: StudentView; p
   // Every slip but the open one, newest first, each with the line before it (T-PANEL).
   const earlier = s.slips.filter((x) => x !== s.open && x.fixedAt !== null).sort((a, b) => b.at - a.at);
   // The latest attempt is the work shown above while it's unchanged; every other one is history.
-  const last = s.attempts?.[s.attempts.length - 1];
+  const last = s.attempts?.filter((a) => a.q === s.q).at(-1);
   const pastAttempts = (s.attempts ?? []).filter((a) => a !== last || a.lines.join("\n") !== s.lines.map((l) => l.trim()).join("\n")).reverse();
   const upTo = s.open ? s.lines.slice(0, s.open.line - 1) : s.lines;
   return (
@@ -297,7 +298,10 @@ function StudentPanel({ s, problems, now, onClose, onHelp }: { s: StudentView; p
       </div>
       <p className="t-sub">
         {done ? "Finished the worksheet" : `${qName(s.q)} · on it ${mins(now - s.qSince)}`}
-        {s.attempts?.length ? ` · ${s.attempts.length} ${s.attempts.length === 1 ? "attempt" : "attempts"} submitted` : ""}
+        {(() => {
+          const here = (s.attempts ?? []).filter((a) => a.q === s.q).length;
+          return here ? ` · ${here} ${here === 1 ? "attempt" : "attempts"} submitted` : "";
+        })()}
       </p>
       {!done ? (
         <div className="t-work">
@@ -346,15 +350,32 @@ function StudentPanel({ s, problems, now, onClose, onHelp }: { s: StudentView; p
       ) : null}
       {pastAttempts.length ? (
         <>
-          <h3>Earlier attempts on {qName(s.q)}</h3>
+          <h3>Earlier attempts</h3>
           {pastAttempts.map((a) => (
-            <div key={a.n} className="t-work t-attempt">
-              <p className="t-sub">Attempt {a.n}</p>
+            <div key={`${a.q}-${a.n}`} className="t-work t-attempt">
+              <p className="t-sub">
+                {qName(a.q)} · attempt {a.n}
+              </p>
               {a.lines.map((l, i) => (
                 <span key={i} className={`ln${a.firstMistake === i + 1 ? " w" : a.firstMistake !== null && i + 1 > a.firstMistake ? " after" : ""}`}>
                   <MathLine text={l} />
                 </span>
               ))}
+            </div>
+          ))}
+        </>
+      ) : null}
+      {s.pastHelp?.length ? (
+        <>
+          <h3>Earlier in the tutor</h3>
+          {s.pastHelp.map((h, k) => (
+            <div key={k} className="t-earlier">
+              <p className="t-sub">{qName(h.q)}</p>
+              <ol className="t-log">
+                {h.log.map((l, i) => (
+                  <li key={i}>{l}</li>
+                ))}
+              </ol>
             </div>
           ))}
         </>
