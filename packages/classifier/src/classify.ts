@@ -35,7 +35,9 @@ export interface MessagesClient {
 export class ClassifierError extends Error {}
 
 /** Calls the pinned model with a structured-output schema whose `label` is restricted to `req.labels`. */
-export function liveClassifier(client: MessagesClient = new Anthropic()): Classifier {
+/** `maxRetries: 0` for a live route that answers within a deadline: a retry after the route has given up still costs a call. */
+export function liveClassifier(client: MessagesClient = new Anthropic(), maxRetries?: number): Classifier {
+  if (maxRetries !== undefined && client instanceof Anthropic) client = client.withOptions({ maxRetries });
   return async (req) => {
     const schema = z.object({
       label: z.enum(req.labels as [string, ...string[]]),

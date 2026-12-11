@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { type ClassMsg, openClass } from "../lib/class-channel";
-import type { Help, Slip, StudentView } from "../lib/classroom";
+import type { AttemptView, Help, Slip, StudentView } from "../lib/classroom";
 import { markWorking } from "../lib/marks";
 import { type FlowReport, StudentFlow } from "./StudentFlow";
 
@@ -28,6 +28,9 @@ export function ClassStudent({ classId, problems, name: asked }: { classId: stri
   const [help, setHelp] = useState<(Help & { slipAt: number | null }) | null>(null);
   const [helpAt, setHelpAt] = useState<number | undefined>(undefined);
   const [slips, setSlips] = useState<Slip[]>([]);
+  /** Attempts on questions already finished: the teacher keeps seeing them (S-ATTEMPTS). */
+  const [doneAttempts, setDoneAttempts] = useState<AttemptView[]>([]);
+  const [pastHelp, setPastHelp] = useState<{ q: number; log: string[] }[]>([]);
   const chan = useRef<ReturnType<typeof openClass> | null>(null);
 
   useEffect(() => {
@@ -54,19 +57,29 @@ export function ClassStudent({ classId, problems, name: asked }: { classId: stri
         const attempt = [...(report?.attempts ?? [])].reverse().find((a) => a.firstMistake === bad && a.lines[bad - 1] === wrong.trim());
         const label = typeof attempt?.label === "string" ? attempt.label : null;
         const same = prev.find((s) => s.q === q && s.line === bad && s.wrong === wrong && s.fixedAt === null);
+        const submitted = !!attempt || !!same?.submitted;
         open = same
-          ? { ...same, label: label ?? same.label, source: label ?? same.label ? "live" : "none" }
-          : { q, line: bad, prev: bad > 1 ? lines[bad - 2]! : problem, wrong, label, source: label ? "live" : "none", at: now, fixedAt: null };
+          ? { ...same, label: label ?? same.label, source: label ?? same.label ? "live" : "none", submitted }
+          : { q, line: bad, prev: bad > 1 ? lines[bad - 2]! : problem, wrong, label, source: label ? "live" : "none", at: now, fixedAt: null, submitted };
+        if (same && same.submitted === submitted && same.label === open.label) open = same;
         next = same ? prev.map((s) => (s === same ? open! : s)) : [...prev, open];
       }
       next = next.map((s) => (s.fixedAt === null && s !== open ? { ...s, fixedAt: now } : s));
-      // A slip fixed before anyone named it says nothing about a misconception: it leaves the board.
-      next = next.filter((s) => s.fixedAt === null || s.label !== null);
+      // A slip the student caught before submitting says nothing about a misconception: it leaves the board.
+      // One that was submitted (marked) stays, named or not.
+      next = next.filter((s) => s.fixedAt === null || s.label !== null || s.submitted);
       return next.length === prev.length && next.every((s, i) => s === prev[i]) ? prev : next;
     });
   }, [q, problem, problems.length, lines, report]);
 
   const open = slips.find((s) => s.fixedAt === null && s.q === q) ?? null;
+
+  // Submit opens the tutor by itself (S-GUIDED): the teacher sees that, and its log, without having to press Help.
+  const tutorOpen = !!report?.tutorOpen;
+  useEffect(() => {
+    if (!tutorOpen || !open) return;
+    setHelp((h) => (h && h.slipAt === open.at && h.step !== "fixed" ? h : { at: Date.now(), step: "find", log: ["Opened the tutor after Submit"], slipAt: open.at }));
+  }, [tutorOpen, open]);
 
   // Help belongs to one slip: once that slip is gone it reads as fixed, and a new slip starts clean.
   useEffect(() => {
@@ -77,11 +90,22 @@ export function ClassStudent({ classId, problems, name: asked }: { classId: stri
     });
   }, [open]);
 
+  const attempts = useMemo(
+    () => [...doneAttempts, ...(report?.attempts ?? []).map((a) => ({ q, n: a.n, lines: a.lines, firstMistake: a.firstMistake, solved: a.solved }))],
+    [doneAttempts, report, q],
+  );
+  // A new tutor session replaces `help`; the one before it moves to the history the panel shows.
+  const helpWas = useRef<{ at: number; q: number; log: string[] } | null>(null);
+  useEffect(() => {
+    const was = helpWas.current;
+    if (was && (!help || help.at !== was.at)) setPastHelp((ps) => [...ps, { q: was.q, log: was.log }]);
+    helpWas.current = help ? { at: help.at, q, log: help.log } : null;
+  }, [help, q]);
   const view: StudentView | null = useMemo(() => {
     if (!me) return null;
     const shownHelp = help && (help.step === "fixed" || (open && open.at === help.slipAt)) ? { at: help.at, step: help.step, log: help.log } : null;
-    return { id: me.id, name: me.name, kind: "tab", q, qSince, lines, open, slips, help: shownHelp, attempts: report?.attempts.length ?? 0 };
-  }, [me, q, qSince, lines, open, slips, help, report]);
+    return { id: me.id, name: me.name, kind: "tab", q, qSince, lines, open, slips, help: shownHelp, attempts, pastHelp, inTutor: tutorOpen };
+  }, [me, q, qSince, lines, open, slips, help, attempts, pastHelp, tutorOpen]);
 
   const latest = useRef(view);
   latest.current = view;
@@ -141,6 +165,7 @@ export function ClassStudent({ classId, problems, name: asked }: { classId: stri
       next={{
         label: q + 1 < problems.length ? "Next question" : "Finish",
         onClick: () => {
+          setDoneAttempts((d) => [...d, ...(report?.attempts ?? []).map((a) => ({ q, n: a.n, lines: a.lines, firstMistake: a.firstMistake, solved: a.solved }))]);
           setQ(q + 1);
           setQSince(Date.now());
           setReport(null);

@@ -27,3 +27,11 @@ export function makeLimiter(limits: Limits = LIMITS, now: () => number = Date.no
     return true;
   };
 }
+
+/**
+ * Which client a request is from. Netlify's own client-IP header can't be set by the browser. x-forwarded-for's
+ * first entry can be (a proxy appends), so the fallback is its last entry, the one the nearest proxy added.
+ */
+// @spec R-LIVE
+export const clientKey = (h: Headers): string =>
+  h.get("x-nf-client-connection-ip")?.trim() || h.get("x-forwarded-for")?.split(",").at(-1)?.trim() || "local";

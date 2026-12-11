@@ -100,7 +100,7 @@ export function Tutor({
       <div className="tutor">
         <p className="tut-step">[ 1 / 2 ]</p>
         <p className="prompt">{FIND_PROMPT}</p>
-        <div className="tut-tiles" role="group" aria-label="the crossed line">
+        <div className="tut-tiles" role="group" aria-label="the line marked ✕">
           {plan.terms.map((t, i) => (
             <span key={i} className="tut-tilewrap">
               {i === firstRhs ? <span className="tut-eq">=</span> : null}
@@ -108,7 +108,7 @@ export function Tutor({
                 className={`tut-tile${tried.includes(i) ? " tried" : ""}`}
                 onClick={() => tap(i)}
                 aria-disabled={tried.includes(i)}
-                aria-label={`term ${t.text.replace(/-/g, "minus ").replace(/\+/g, "plus ")}`}
+                aria-label={`term ${t.text.replace(/-/g, " minus ").replace(/\+/g, " plus ").replace(/\s+/g, " ").trim()}`}
               >
                 <TypedMath text={t.text} />
               </button>

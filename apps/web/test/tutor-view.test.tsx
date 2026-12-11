@@ -16,7 +16,7 @@ const text = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " "
 describe("[S-GUIDED] Tutor view", () => {
   it("[S-GUIDED] Find it: the crossed line as tappable tiles, = between the sides, no skip or reveal", () => {
     const html = view("4x + 7 = 2x + 19", ["4x - 2x = 19 + 7"], undefined);
-    expect(text(html)).toContain("Tap the term on the crossed line that went wrong.");
+    expect(text(html)).toContain("Tap the term that went wrong on the line marked ✕.");
     expect(html.match(/class="tut-tile"/g)).toHaveLength(4);
     expect(html).toContain('class="tut-eq"');
     expect(text(html)).not.toMatch(/skip|tell me|answer|don.t know/i);

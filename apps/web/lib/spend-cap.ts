@@ -34,11 +34,18 @@ export function makeSpendCap(store: CountStore, limit = DAILY_CALLS, now: () => 
     console.info(`[spend-cap] ${used + 1}/${limit} today (read ${t1 - t0} ms, write ${Date.now() - t1} ms)`);
     return true;
   };
+  // One take at a time on this instance: a read-then-write that overlaps another would count two calls as one.
+  let queue: Promise<unknown> = Promise.resolve();
+  const takeInTurn = (day: string): Promise<boolean> => {
+    const next = queue.then(() => take(day));
+    queue = next.catch(() => undefined);
+    return next;
+  };
   return async (): Promise<boolean> => {
     let timer: ReturnType<typeof setTimeout> | undefined;
     const late = new Promise<"late">((res) => (timer = setTimeout(() => res("late"), timeoutMs)));
     try {
-      const ok = await Promise.race([take(capDay(now())), late]);
+      const ok = await Promise.race([takeInTurn(capDay(now())), late]);
       if (ok === "late") {
         console.warn(`[spend-cap] count took over ${timeoutMs} ms, no call`);
         return false;

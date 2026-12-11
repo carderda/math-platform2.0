@@ -16,7 +16,19 @@ export function sideWithPiece(text: string, offset: number, start: number, end: 
         {binary ? <span className="tm-op">{binary[0].trim().replace("-", "−")}</span> : null}
         <TypedMath text={binary ? mid.slice(binary[0].length) : mid} />
       </span>
-      <TypedMath text={text.slice(b)} />
+      <Rest text={text.slice(b)} />
+    </>
+  );
+}
+
+/** What follows the piece: a leading sign there is binary too (TypedMath alone would read it as unary and drop its spacing). */
+function Rest({ text }: { text: string }) {
+  const op = /^\s*([+\-−])\s*/.exec(text);
+  if (!op) return <TypedMath text={text} />;
+  return (
+    <>
+      <span className="tm-op">{op[1]!.replace("-", "−")}</span>
+      <TypedMath text={text.slice(op[0].length)} />
     </>
   );
 }

@@ -64,21 +64,15 @@ export function StudentFlow({
   const [step, setStep] = useState<TutorStep>("find");
   const [fading, setFading] = useState<Fixed | null>(null);
   const [fresh, setFresh] = useState<{ index: number; fixed: Fixed } | null>(null);
+  /** After an auto-fix, "Fixed. Carry on from here." stays until the student writes or changes a line. */
+  const [carryOn, setCarryOn] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const asking = useRef(0);
   const [round, setRound] = useState(0);
 
   const solved = marking?.kind === "marked" && marking.solved;
-  // S-WORK: every line is checked silently as it is written; nothing is shown until Submit.
-  // The result is for the teacher views (M4, "where students are"), which will read it; the student never sees it.
-  const silentCheck = useMemo(() => (lines.length ? markWorking(problem, lines) : null), [problem, lines]);
-  void silentCheck;
+  // S-WORK: nothing is marked on screen until Submit. In a class, ClassStudent runs the silent check on the reported lines.
   const focus = () => setTimeout(() => input.current?.focus(), 0);
-
-  // S-ATTEMPTS: kept for the teacher views (M4 reads them); the student never sees earlier attempts.
-  useEffect(() => {
-    if (attempts.length) sessionStorage.setItem(`mf:attempts:${seed}`, JSON.stringify(attempts));
-  }, [attempts, seed]);
 
   const plan = useMemo(
     () => (phase === "marked" && marking?.kind === "marked" && !marking.solved ? planTutor(problem, lines, marking.firstMistake) : null),
@@ -95,7 +89,7 @@ export function StudentFlow({
       setLines((ls) => (t ? ls.map((l, i) => (i === editing ? t : l)) : ls.filter((_, i) => i !== editing)));
       setEditing(null);
     } else if (t) setLines((ls) => [...ls, t]);
-    setDraft("");
+    setDraft(""); setCarryOn(false);
     setMarking(null);
     focus();
   };
@@ -127,7 +121,7 @@ export function StudentFlow({
     const all = !draftToo ? workingLines(lines) : editing !== null ? lines.map((l, i) => (i === editing ? t : l)).filter(Boolean) : t ? [...lines, t] : lines;
     if (all.length === 0) return;
     setLines(all);
-    setDraft("");
+    setDraft(""); setCarryOn(false);
     setEditing(null);
     setFresh(null);
     const m = markWorking(problem, all);
@@ -169,6 +163,7 @@ export function StudentFlow({
       setFading(null);
       setPhase("work");
       setFresh({ index: plan.line - 1, fixed });
+      setCarryOn(true);
       setTimeout(() => setFresh((f) => (f?.fixed === fixed ? null : f)), FADE_IN_MS);
       focus();
     };
@@ -250,7 +245,7 @@ export function StudentFlow({
         <p className="note" role="status">
           {unreadable.length
             ? `${unreadable.length === 1 ? "The dashed line needs fixing" : "The dashed lines need fixing"}. Click to change, then submit again.`
-            : fresh
+            : carryOn
               ? "Fixed. Carry on from here."
               : "Enter adds the line. Click any line to change it."}
         </p>

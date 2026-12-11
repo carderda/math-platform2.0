@@ -14,11 +14,11 @@ export interface Wording {
   fixHint: string;
 }
 
-export const FIND_PROMPT = "Tap the term on the crossed line that went wrong.";
+export const FIND_PROMPT = "Tap the term that went wrong on the line marked ✕.";
 /** Said before every nudge: confirms the tapped term without naming the wrong one. */
 export const WRONG_TAP = "That one is fine.";
 export const SOLVED_FIX_PROMPT = "What should x equal?";
-export const REWRITE_PROMPT = "Something on this line doesn't follow from {prev}. Rewrite it.";
+export const REWRITE_PROMPT = "Something on the line marked ✕ doesn't follow from {prev}. Rewrite it.";
 /** The rewrite hint when no label fits: there is no single side to point at. */
 export const REWRITE_HINT = "Each line must balance like the one above. Check both sides against {prev}.";
 
