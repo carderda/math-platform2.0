@@ -51,3 +51,17 @@ describe("[G-MOVE] the gap", () => {
     expect(all).toContain("MISSING STEPS");
   });
 });
+
+describe("[G-ONESIDE] a right both-sides row has no mark", () => {
+  it("[G-ONESIDE] no tick on a right row; a ✕ on a wrong one; [G-EXTRA] EXTRA MOVE without a tick", () => {
+    const row = (t: string, i: number) => ({ key: String(i), lhs: t, eq: "=", rhs: "" });
+    const draw = (p: string, ls: string[]) => renderToStaticMarkup(<Working problem={row(p, -1)} rows={ls.map(row)} marking={markWorking(p, ls)} />);
+    const ok = draw(P, ["-8x -8x", "-4x - 1 = -9"]);
+    expect(ok).not.toContain("both-sides step right");
+    expect(ok).not.toContain("mark small");
+    expect(draw(P, ["-8x", "4x - 1 = -9"])).toContain("both-sides step wrong");
+    const extra = draw("-4x - 1 = -9", ["+4x +4x", "-1 = -9 + 4x"]);
+    expect(extra).toContain("EXTRA MOVE");
+    expect(extra).not.toContain("both-sides step right");
+  });
+});

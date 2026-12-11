@@ -38,7 +38,7 @@ The learner is a Year 7 student: full working, every move shown, plain wording. 
 
 - **Two kinds of step.** An equation line, and a both-sides line: what the student does to each side, written as one line with two parts and no `=` (typed `-8x  -8x`, drawn as two parts). It sits between the equation it acts on and the result, the left part centred under the term it acts on on the left, the right part likewise on the right; every `=` on the page shares one column. Rendered exactly as written, so a badly written one can be marked.
 - **Every move on both sides needs its row.** An equation line whose sides change (not just collecting, reordering or swapping sides) with no both-sides row before it is right but not shown: a dashed "? What did you do to both sides?" gap above it. Answer-only work gets the same gap. Not solved until it is filled.
-- **A both-sides row is marked on its own** (small tick or ✕): ✕ ONE SIDE ONLY when one part is missing, ✕ NOT THE SAME when the two parts differ, ✕ for × 0 or ÷ 0. A row that is right but brings the equation no closer to solved gets a tick and EXTRA MOVE.
+- **A both-sides row is marked on its own**, only when something is off (a right row has no mark; Carson, 11 Dec 2026): ✕ ONE SIDE ONLY when one part is missing, ✕ NOT THE SAME when the two parts differ, ✕ for × 0 or ÷ 0. A row that is right but brings the equation no closer to solved gets the words EXTRA MOVE, no tick.
 - **Right but not finished.** When every line is right but the last is not `x = number` (or `number = x`) in simplest form, a dashed empty `x = ?` line sits under the work with NOT FINISHED, or SIMPLIFY when only the number needs simplifying (`x = 8/4`). Never SOLVED. `−8 = x` counts as finished.
 - **Quicker way.** After SOLVED only, one rule-based note when the working took more lines or moves than needed (a line left uncollected after a move, an extra move). No note when the working is complete and short.
 
@@ -145,8 +145,8 @@ Every row has a stable ID. Tests cite it in a `describe`/`it` title as `[ID]`; c
 | X-DOMAIN2 | M6 | Optional second domain on the same engine |
 | G-OPS | M7 | Both-sides rows: a line with no `=` in two parts (left, right), read, stored and drawn as written; each part centred on the term it acts on in the line above; one `=` column for the page |
 | G-MOVE | M7 | A line whose sides change with no both-sides row before it is right but gets the dashed "? What did you do to both sides?" gap (answer-only too); collecting, reordering and swapping sides need no row; not solved until filled |
-| G-ONESIDE | M7 | A both-sides row is marked on its own: ✕ ONE SIDE ONLY, ✕ NOT THE SAME, ✕ for × 0 / ÷ 0, tick otherwise |
+| G-ONESIDE | M7 | A both-sides row is marked on its own: ✕ ONE SIDE ONLY, ✕ NOT THE SAME, ✕ for × 0 / ÷ 0; a right row has no mark (rev 2) |
 | G-UNFINISHED | M7 | Right but not finished: dashed `x = ?` line with NOT FINISHED, or SIMPLIFY for an unsimplified number; never SOLVED; `number = x` counts as finished |
-| G-EXTRA | M7 | A right both-sides move that brings the equation no closer to solved gets a tick and EXTRA MOVE |
+| G-EXTRA | M7 | A right both-sides move that brings the equation no closer to solved gets EXTRA MOVE, no tick (rev 2) |
 | G-TIP | M7 | After SOLVED only, one rule-based QUICKER WAY note (line left uncollected after a move, extra move); none for complete, short working |
 | G-ALIGN | M7 | Measured headless: every both-sides part centred on its term (within 1px) and every `=` of a page in one column |

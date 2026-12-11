@@ -105,7 +105,7 @@ export function Working({
                 <span>{r.eq}</span>
                 <span className="r">{r.rhs}</span>
               </div>
-              {mark ? <div className="mark small"><Mark mark={mark} /></div> : unreadable.has(n) ? <div className="mark"><span className="note">can’t read this line</span></div> : null}
+              {mark && mark !== "op-ok" ? <div className="mark small"><Mark mark={mark} /></div> : unreadable.has(n) ? <div className="mark"><span className="note">can’t read this line</span></div> : null}
             </div>,
           ];
         // S-COLOURS: an all-correct last line gets the tick and SOLVED, with no box around it.
