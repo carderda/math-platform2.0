@@ -54,19 +54,29 @@ export function ClassStudent({ classId, problems, name: asked }: { classId: stri
         const attempt = [...(report?.attempts ?? [])].reverse().find((a) => a.firstMistake === bad && a.lines[bad - 1] === wrong.trim());
         const label = typeof attempt?.label === "string" ? attempt.label : null;
         const same = prev.find((s) => s.q === q && s.line === bad && s.wrong === wrong && s.fixedAt === null);
+        const submitted = !!attempt || !!same?.submitted;
         open = same
-          ? { ...same, label: label ?? same.label, source: label ?? same.label ? "live" : "none" }
-          : { q, line: bad, prev: bad > 1 ? lines[bad - 2]! : problem, wrong, label, source: label ? "live" : "none", at: now, fixedAt: null };
+          ? { ...same, label: label ?? same.label, source: label ?? same.label ? "live" : "none", submitted }
+          : { q, line: bad, prev: bad > 1 ? lines[bad - 2]! : problem, wrong, label, source: label ? "live" : "none", at: now, fixedAt: null, submitted };
+        if (same && same.submitted === submitted && same.label === open.label) open = same;
         next = same ? prev.map((s) => (s === same ? open! : s)) : [...prev, open];
       }
       next = next.map((s) => (s.fixedAt === null && s !== open ? { ...s, fixedAt: now } : s));
-      // A slip fixed before anyone named it says nothing about a misconception: it leaves the board.
-      next = next.filter((s) => s.fixedAt === null || s.label !== null);
+      // A slip the student caught before submitting says nothing about a misconception: it leaves the board.
+      // One that was submitted (marked) stays, named or not.
+      next = next.filter((s) => s.fixedAt === null || s.label !== null || s.submitted);
       return next.length === prev.length && next.every((s, i) => s === prev[i]) ? prev : next;
     });
   }, [q, problem, problems.length, lines, report]);
 
   const open = slips.find((s) => s.fixedAt === null && s.q === q) ?? null;
+
+  // Submit opens the tutor by itself (S-GUIDED): the teacher sees that, and its log, without having to press Help.
+  const tutorOpen = !!report?.tutorOpen;
+  useEffect(() => {
+    if (!tutorOpen || !open) return;
+    setHelp((h) => (h && h.slipAt === open.at && h.step !== "fixed" ? h : { at: Date.now(), step: "find", log: ["Opened the tutor after Submit"], slipAt: open.at }));
+  }, [tutorOpen, open]);
 
   // Help belongs to one slip: once that slip is gone it reads as fixed, and a new slip starts clean.
   useEffect(() => {
@@ -77,11 +87,12 @@ export function ClassStudent({ classId, problems, name: asked }: { classId: stri
     });
   }, [open]);
 
+  const attempts = useMemo(() => (report?.attempts ?? []).map((a) => ({ n: a.n, lines: a.lines, firstMistake: a.firstMistake })), [report]);
   const view: StudentView | null = useMemo(() => {
     if (!me) return null;
     const shownHelp = help && (help.step === "fixed" || (open && open.at === help.slipAt)) ? { at: help.at, step: help.step, log: help.log } : null;
-    return { id: me.id, name: me.name, kind: "tab", q, qSince, lines, open, slips, help: shownHelp, attempts: report?.attempts.length ?? 0 };
-  }, [me, q, qSince, lines, open, slips, help, report]);
+    return { id: me.id, name: me.name, kind: "tab", q, qSince, lines, open, slips, help: shownHelp, attempts, inTutor: tutorOpen };
+  }, [me, q, qSince, lines, open, slips, help, attempts, tutorOpen]);
 
   const latest = useRef(view);
   latest.current = view;

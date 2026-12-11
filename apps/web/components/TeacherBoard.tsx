@@ -23,6 +23,8 @@ const TAB_GONE_MS = 180_000; // long: a hidden tab's heartbeat is throttled; "by
 
 const mins = (ms: number): string => (ms < 60_000 ? "under 1 min" : `${Math.floor(ms / 60_000)} min`);
 const qName = (q: number) => `Q${q + 1}`;
+/** Already in the tutor on their open slip, sent by the teacher or by their own Submit: Help would add nothing. */
+const helping = (s: StudentView): boolean => !!(s.open && s.help && s.help.step !== "fixed");
 const listNames = (xs: string[]) => (xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
 
 /** Previous line (green) over the wrong line with its wrong term in red: never a wrong line on its own. */
@@ -112,8 +114,8 @@ export function TeacherBoard({ classId }: { classId: string }) {
   const sel = panel ? byId(panel) : undefined;
 
   const helpButton = (s: StudentView, ghost = false) =>
-    s.help && s.open && s.help.step !== "fixed" ? (
-      <span className="t-helping">Helping… {s.help.log[s.help.log.length - 1]}</span>
+    helping(s) ? (
+      <span className="t-helping">In the tutor · {s.help!.log[s.help!.log.length - 1]}</span>
     ) : (
       <button className={`t-btn${ghost ? " ghost" : ""}`} onClick={() => help([s.id])}>
         Help
@@ -151,13 +153,13 @@ export function TeacherBoard({ classId }: { classId: string }) {
                 {r.stuck.length ? (
                   <>
                     {" · "}
-                    <b className="t-hot">
-                      {listNames(r.stuck.map((s) => s.name))} stuck {mins(now - r.stuck[0]!.open!.at)}
-                    </b>
+                    <b className="t-hot">stuck: {listNames(r.stuck.map((s) => `${s.name} ${mins(now - s.open!.at)}`))}</b>
                   </>
-                ) : r.slipped.length ? (
-                  ` · ${listNames(r.slipped.map((s) => s.name))} ${r.slipped.length === 1 ? "has" : "have"} a mistake`
                 ) : null}
+                {(() => {
+                  const fresh = r.slipped.filter((s) => !r.stuck.includes(s));
+                  return fresh.length ? ` · ${listNames(fresh.map((s) => s.name))} ${fresh.length === 1 ? "has" : "have"} a mistake` : null;
+                })()}
               </span>
               {openRow === r.q ? (
                 <div className="t-names">
@@ -229,28 +231,35 @@ export function TeacherBoard({ classId }: { classId: string }) {
                   <SlipLines slip={g.example} />
                 </div>
                 <div className="t-mact">
-                  {g.open.length ? (
-                    <button className="t-btn" onClick={() => help(g.open.map((s) => s.id))}>
-                      {g.open.length === 1
-                        ? `Help ${g.open[0]!.name}`
-                        : g.open.length < g.students.length
-                          ? `Help the ${g.open.length} still on it`
-                          : g.open.length === 2
-                            ? "Help both"
-                            : `Help all ${g.open.length}`}
-                    </button>
-                  ) : (
-                    <span className="t-sub">All fixed ✓</span>
-                  )}
+                  {(() => {
+                    const toHelp = g.open.filter((s) => !helping(s));
+                    if (!g.open.length) return <span className="t-sub">All fixed ✓</span>;
+                    if (!toHelp.length) return <span className="t-helping">{g.open.length === 1 ? "In the tutor" : `All ${g.open.length} in the tutor`}</span>;
+                    return (
+                      <button className="t-btn" onClick={() => help(toHelp.map((s) => s.id))}>
+                        {toHelp.length === 1
+                          ? `Help ${toHelp[0]!.name}`
+                          : toHelp.length < g.students.length
+                            ? `Help the ${toHelp.length} still on it`
+                            : toHelp.length === 2
+                              ? "Help both"
+                              : `Help all ${toHelp.length}`}
+                      </button>
+                    );
+                  })()}
                   <span className="t-sub">
-                    {g.students.map((s, i) => (
-                      <span key={s.id}>
-                        {i ? ", " : ""}
-                        <button className="t-link" onClick={() => setPanel(s.id)}>
-                          {s.name}
-                        </button>
-                      </span>
-                    ))}
+                    {g.students.map((s, i) => {
+                      const on = g.open.includes(s);
+                      return (
+                        <span key={s.id}>
+                          {i ? ", " : ""}
+                          <button className={`t-link${on ? " hot" : ""}`} onClick={() => setPanel(s.id)} title={on ? "still on it" : "fixed"}>
+                            {s.name}
+                            {on ? "" : " ✓"}
+                          </button>
+                        </span>
+                      );
+                    })}
                   </span>
                 </div>
               </article>
@@ -268,8 +277,12 @@ export function TeacherBoard({ classId }: { classId: string }) {
 // @spec T-PANEL
 function StudentPanel({ s, problems, now, onClose, onHelp }: { s: StudentView; problems: string[]; now: number; onClose: () => void; onHelp: () => void }) {
   const done = s.q >= problems.length;
-  const slip = s.open ?? [...s.slips].reverse()[0] ?? null;
-  const w = teacherWording(slip?.label);
+  const w = teacherWording(s.open?.label);
+  // Every slip but the open one, newest first, each with the line before it (T-PANEL).
+  const earlier = s.slips.filter((x) => x !== s.open && x.fixedAt !== null).sort((a, b) => b.at - a.at);
+  // The latest attempt is the work shown above while it's unchanged; every other one is history.
+  const last = s.attempts?.[s.attempts.length - 1];
+  const pastAttempts = (s.attempts ?? []).filter((a) => a !== last || a.lines.join("\n") !== s.lines.map((l) => l.trim()).join("\n")).reverse();
   const upTo = s.open ? s.lines.slice(0, s.open.line - 1) : s.lines;
   return (
     <aside className="t-panel" aria-label={`${s.name}'s work`}>
@@ -284,7 +297,7 @@ function StudentPanel({ s, problems, now, onClose, onHelp }: { s: StudentView; p
       </div>
       <p className="t-sub">
         {done ? "Finished the worksheet" : `${qName(s.q)} · on it ${mins(now - s.qSince)}`}
-        {s.attempts ? ` · ${s.attempts} ${s.attempts === 1 ? "attempt" : "attempts"} submitted` : ""}
+        {s.attempts?.length ? ` · ${s.attempts.length} ${s.attempts.length === 1 ? "attempt" : "attempts"} submitted` : ""}
       </p>
       {!done ? (
         <div className="t-work">
@@ -309,19 +322,43 @@ function StudentPanel({ s, problems, now, onClose, onHelp }: { s: StudentView; p
             <b>{w.name}.</b> {w.did}
           </p>
           <p className="t-sub">Stuck on this line {mins(now - s.open.at)}.</p>
-          {s.help && s.help.step !== "fixed" ? null : (
+          {helping(s) ? null : (
             <button className="t-btn" onClick={onHelp}>
               Help {s.name}
             </button>
           )}
         </>
-      ) : slip ? (
-        <p className="t-sub">
-          Earlier: {slip.label ? `${w.name.toLowerCase()} on ${qName(slip.q)}` : `a mistake on ${qName(slip.q)}`}, fixed.
-        </p>
-      ) : (
+      ) : null}
+      {earlier.length ? (
+        <>
+          <h3>Earlier mistakes</h3>
+          {earlier.map((x) => (
+            <div key={`${x.q}-${x.at}`} className="t-earlier">
+              <p className="t-sub">
+                {qName(x.q)} · {teacherWording(x.label).name.toLowerCase()} · fixed
+              </p>
+              <SlipLines slip={x} />
+            </div>
+          ))}
+        </>
+      ) : !s.open ? (
         <p className="t-sub">No mistakes so far.</p>
-      )}
+      ) : null}
+      {pastAttempts.length ? (
+        <>
+          <h3>Earlier attempts on {qName(s.q)}</h3>
+          {pastAttempts.map((a) => (
+            <div key={a.n} className="t-work t-attempt">
+              <p className="t-sub">Attempt {a.n}</p>
+              {a.lines.map((l, i) => (
+                <span key={i} className={`ln${a.firstMistake === i + 1 ? " w" : a.firstMistake !== null && i + 1 > a.firstMistake ? " after" : ""}`}>
+                  <MathLine text={l} />
+                </span>
+              ))}
+            </div>
+          ))}
+        </>
+      ) : null}
       {s.help ? (
         <>
           <h3>In the tutor</h3>

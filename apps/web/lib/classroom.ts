@@ -20,6 +20,16 @@ export interface Slip {
   at: number;
   /** ms when it was fixed; null while open. */
   fixedAt: number | null;
+  /** The student submitted with it (real tabs): it was marked, so it stays on the board after a fix even unnamed. */
+  submitted?: boolean;
+}
+
+/** A marked Submit as the teacher sees it (S-ATTEMPTS): the lines and which one went wrong first. */
+export interface AttemptView {
+  n: number;
+  lines: string[];
+  /** 1-based; null when the attempt had no mistake. */
+  firstMistake: number | null;
 }
 
 export type HelpStep = "sent" | "find" | "fix" | "fixed";
@@ -45,8 +55,10 @@ export interface StudentView {
   /** Every slip on the worksheet, fixed or not. */
   slips: Slip[];
   help: Help | null;
-  /** Earlier marked attempts on this question (real tabs only). */
-  attempts?: number;
+  /** Marked attempts on this question, oldest first (real tabs only). */
+  attempts?: AttemptView[];
+  /** In the tutor right now, whoever opened it (real tabs open it themselves on Submit). */
+  inTutor?: boolean;
   /** Simulated students' handwriting seed. */
   inkSeed?: number;
 }

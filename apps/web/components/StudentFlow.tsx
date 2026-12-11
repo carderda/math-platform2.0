@@ -69,16 +69,8 @@ export function StudentFlow({
   const [round, setRound] = useState(0);
 
   const solved = marking?.kind === "marked" && marking.solved;
-  // S-WORK: every line is checked silently as it is written; nothing is shown until Submit.
-  // The result is for the teacher views (M4, "where students are"), which will read it; the student never sees it.
-  const silentCheck = useMemo(() => (lines.length ? markWorking(problem, lines) : null), [problem, lines]);
-  void silentCheck;
+  // S-WORK: nothing is marked on screen until Submit. In a class, ClassStudent runs the silent check on the reported lines.
   const focus = () => setTimeout(() => input.current?.focus(), 0);
-
-  // S-ATTEMPTS: kept for the teacher views (M4 reads them); the student never sees earlier attempts.
-  useEffect(() => {
-    if (attempts.length) sessionStorage.setItem(`mf:attempts:${seed}`, JSON.stringify(attempts));
-  }, [attempts, seed]);
 
   const plan = useMemo(
     () => (phase === "marked" && marking?.kind === "marked" && !marking.solved ? planTutor(problem, lines, marking.firstMistake) : null),
