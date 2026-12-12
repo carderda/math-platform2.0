@@ -1,4 +1,5 @@
 import { type Classifier, buildRequest, linearDomain, liveClassifier } from "@mf/classifier";
+import { MAX_LINE_CHARS } from "./limits";
 
 /**
  * Names the misconception behind the first crossed line, live, at Submit (SPEC section 2 step 3, S-LABEL).
@@ -18,7 +19,7 @@ export interface ClassifyOutput {
 }
 
 const MAX_LINES = 24; // the whole working, both-sides rows too (G-ONE)
-const MAX_CHARS = 64;
+const MAX_CHARS = MAX_LINE_CHARS;
 export const TIMEOUT_MS = 20_000;
 
 export function parseInput(body: unknown): ClassifyInput | null {

@@ -106,6 +106,9 @@ export function planTutor(problem: string, rawLines: readonly string[], firstMis
   if (wrong === undefined) return null;
   const prev = previousEquation(problem, lines, firstMistake); // a both-sides row above it is skipped (SPEC 2a)
   const base = { line: firstMistake, prev, wrong };
+  // G-NONE rev 2: x written under a line with no x left (x = 0 under −8 = −8): the question is true or false, not
+  // which number. Rewriting asks it (Tutor's ANSWER_PROMPT); a term fix would make the student type a number.
+  if (numbersOnlyLine(prev) && /x/i.test(wrong)) return { kind: "rewrite", ...base };
   // With both-sides rows above, judge against what those rows give (−4x − 1 = −9, +1 +1 → −4x = −8), so the
   // wrong term is the one that breaks the student's own move; fall back to the equation above.
   const ref = expectedBefore(problem, lines, firstMistake);
@@ -303,3 +306,13 @@ export function fixFollows(problem: string, lines: readonly string[]): boolean {
 /** The side ("left"/"right") of the term to find, for the {side} placeholder. */
 export const sideOf = (plan: TutorPlan): string =>
   plan.kind === "term" && plan.terms[plan.target]!.side === "rhs" ? "right" : "left";
+
+/** A line with no x on either side (5 = 9, −8 = −8). */
+function numbersOnlyLine(line: string): boolean {
+  try {
+    const eq = parseEquation(line);
+    return eq.lhs.a.isZero() && eq.rhs.a.isZero();
+  } catch {
+    return false;
+  }
+}

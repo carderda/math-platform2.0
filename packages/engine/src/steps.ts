@@ -57,7 +57,9 @@ export function parseOpRow(src: string): OpRow | null {
       operand = s.slice(i + 1, close);
       i = close + 1;
     } else {
-      const m = /^[+\-−–—]?\s*(\d+(\.\d+)?)?\s*[xX]?/.exec(s.slice(i))!;
+      // × and ÷ take a fraction written without spaces as one amount: ×3/2 is × (3/2); "/4 /4" is still two parts.
+      const frac = kind === "*" || kind === "/" ? /^[+\-−–—]?\s*\d+(\.\d+)?\/\d+(?![\d.xX])/.exec(s.slice(i)) : null;
+      const m = frac ?? /^[+\-−–—]?\s*(\d+(\.\d+)?)?\s*[xX]?/.exec(s.slice(i))!;
       operand = m[0];
       i += m[0].length;
     }
@@ -121,8 +123,11 @@ const showTerm = (v: Lin): string => {
   return `${c.sign() < 0 ? "−" : "+"}${body}`;
 };
 
-/** Why a row is the wrong opposite: the term added again the way it already is (+8x on 8x), or the wrong operation (−3 on 3x, ×3 on 3x). */
-export type WrongOp = "same-term" | "inverse";
+/**
+ * Why a row is the wrong opposite: the term added again the way it already is (+8x on 8x), the wrong operation on
+ * an x term (−3 on 3x, ×3 on 3x, ÷4 on −4x), or a number undone the wrong way (÷3 on +3, +1 where +9 was needed).
+ */
+export type WrongOp = "same-term" | "inverse" | "number";
 
 /**
  * What a right-on-both-sides move does for this equation (Grade 8: every move should undo something).
@@ -160,6 +165,40 @@ export function judgeMove(eq: Equation, e: Effect): { kind: "useful" } | { kind:
     return { kind: "wrong-op", undo: s.a.isInt() ? `÷ ${showNum(s.a)}` : `× ${showNum(Q.ONE.div(s.a))}`, why: "inverse", aimed: plainTerm(lin(s.a, 0)) };
   }
   return { kind: "useful" };
+}
+
+/**
+ * The one move done to both sides that turns one equation into the other, side for side (no swap), or null when it
+ * takes more than one: c·(each side) + v with c = 1 and one term in v (a term added), or v = 0 (× a number).
+ */
+function oneMove(from: Equation, to: Equation): Effect | null {
+  const d1 = lin(from.lhs.a.sub(from.rhs.a), from.lhs.b.sub(from.rhs.b));
+  const d2 = lin(to.lhs.a.sub(to.rhs.a), to.lhs.b.sub(to.rhs.b));
+  const c = !d1.a.isZero() ? d2.a.div(d1.a) : !d1.b.isZero() ? d2.b.div(d1.b) : null;
+  if (!c || c.isZero() || !linEq(linScale(d1, c), d2)) return null;
+  const v = lin(to.lhs.a.sub(from.lhs.a.mul(c)), to.lhs.b.sub(from.lhs.b.mul(c)));
+  if (!linEq(linAdd(linScale(from.rhs, c), v), to.rhs)) return null;
+  const noAdd = v.a.isZero() && v.b.isZero();
+  // One term added (an x-term or a number): −8x and +1 together are two moves, so the line skips one.
+  if (c.eq(Q.ONE)) return noAdd || (!v.a.isZero() && !v.b.isZero()) ? null : { add: v };
+  return noAdd ? { scale: c } : null;
+}
+
+/**
+ * G-ROW: the row the student should have written to get this line from the equation above in one move, as a
+ * wrong-op verdict (what it undoes and how), or null when the line takes more than one move or the row is that move.
+ */
+// @spec G-ROW
+export function wrongRowFor(above: Equation, row: Effect, line: Equation): { undo: string; why: WrongOp; aimed: string } | null {
+  for (const to of [line, { lhs: line.rhs, rhs: line.lhs }]) {
+    const m = oneMove(above, to);
+    if (!m || sameEffect(m, row)) continue;
+    if ("add" in m) return { undo: showTerm(m.add), why: m.add.a.isZero() ? "number" : "inverse", aimed: plainTerm(lin(m.add.a.neg(), m.add.b.neg())) };
+    const side = [above.lhs, above.rhs].find((s) => !s.a.isZero() && s.b.isZero() && s.a.mul(m.scale).eq(Q.ONE));
+    const k = Q.ONE.div(m.scale);
+    return { undo: k.isInt() ? `÷ ${showNum(k)}` : `× ${showNum(m.scale)}`, why: "inverse", aimed: side ? plainTerm(lin(side.a, 0)) : "" };
+  }
+  return null;
 }
 
 /** Same sides, or the same sides swapped: collecting, reordering and swapping need no both-sides row. */
@@ -266,14 +305,30 @@ const isEqLine = (s: string): boolean => s.includes("=");
  */
 // @spec G-NONE
 export function conclusionOf(line: string): "none" | "all" | null {
-  const t = line
+  let t = line
     .toLowerCase()
+    .replace(/[−–—]/g, "-")
     .replace(/[.!]/g, "")
     .replace(/\s+/g, " ")
     .trim()
-    .replace(/^(so|therefore|answer:?) /, "");
-  if (/^(no solutions?|there is no solution|none|no x works)$/.test(t)) return "none";
-  if (/^(all x|every x|any x|all values( of x)?|all (real )?numbers|any number|infinitely many( solutions)?|infinite solutions|x can be any number|x is any number)$/.test(t)) return "all";
+    .replace(/^(so|therefore|answer:?),? /, "");
+  // G-NONE rev 2: a numbers-only line said true or false in words first ("5 = 9 false", "5 ≠ 9 so no solution").
+  let said: "none" | "all" | null = null;
+  const numbers = /^-?\d+(\.\d+)?(\/\d+)? ?(=|≠|!=) ?-?\d+(\.\d+)?(\/\d+)?(?=$|[ ,])/.exec(t);
+  if (numbers) {
+    if (numbers[3] !== "=") said = "none";
+    t = t.slice(numbers[0].length).replace(/^[ ,]+/, "");
+    if (!t && !said) return null; // just "5 = 9": a step, not the answer
+  }
+  const verdict = /^(is )?(not true|false|true)\b[ ,]*(so )?/.exec(t);
+  if (verdict) {
+    said = verdict[2] === "true" ? "all" : "none";
+    t = t.slice(verdict[0].length);
+  }
+  t = t.replace(/^x ?= ?/, "").replace(/^(so|therefore),? /, "").trim();
+  if (!t) return said;
+  if (/^(no (real )?solutions?|there (is|are) no (real )?solutions?|none|no x works|no values?( of x)?)$/.test(t)) return "none";
+  if (/^(all x|all real x|every x|any x|all values( of x)?|all (real )?numbers|any (real )?number|infinitely many( solutions)?|infinite(ly many)? solutions|x (can be|is) any (real )?number|((true|works) )?for (all|every|any) x)$/.test(t)) return "all";
   return null;
 }
 
@@ -389,6 +444,13 @@ export function inlineMove(text: string, before: Equation, eq: Equation): "consi
       const shown = (lm.length ? sideMoves(sides[0]!).filter((m) => linEq(m.base, bl)) : sideMoves(sides[1]!).filter((m) => linEq(m.base, br)));
       const other = lm.length ? singleMoves(br, eq.rhs) : singleMoves(bl, eq.lhs);
       if (shown.some((m) => wrongInverse(m, other))) bad = true;
+      // G-METHOD rev 2: the line is one move from the line above, and the move written in is a misreading of it:
+      // × or ÷ written where a term was taken away (x = 8 ÷ 2 under x + 4 = 8), or the coefficient less one taken
+      // away to turn 4x into x (x = 4 − 3 under 4x = 4). Doubling and halving written as + and − (7 + 7, 6 − 3)
+      // are the right move worked out, so they stay a gap.
+      const done = oneMove({ lhs: bl, rhs: br }, eq);
+      const coefLessOne = (k: Lin): boolean => !!done && "scale" in done && k.a.isZero() && k.b.add(Q.ONE.div(done.scale)).sub(Q.ONE).isZero();
+      if (done && shown.some((m) => ("add" in done ? "scale" in m.move : "add" in m.move && coefLessOne(m.move.add)))) bad = true;
     }
   }
   return bad ? "inconsistent" : "none";
@@ -429,6 +491,8 @@ export function gradeSteps(problem: string, lines: readonly string[]): StepResul
   /** The last equation line read (the problem at first), and how many rows since it: a move in a line is checked against it too. */
   let lastEq: Equation = problemEq;
   let rowsSince = 0;
+  /** The move of the last right row, for G-ROW. */
+  let lastRowEffect: Effect | null = null;
 
   for (const [i, text] of lines.entries()) {
     const said = conclusionOf(text);
@@ -477,6 +541,14 @@ export function gradeSteps(problem: string, lines: readonly string[]): StepResul
       }
       eqs.push(eq);
       const sol = solveEquation(eq);
+      // G-ROW: one row since the last equation, and this line is one move from that equation, but not the row's move.
+      const rowStep = steps[i - 1];
+      const rowEffect = rowsSince === 1 && rowStep?.kind === "op" && rowStep.verdict === "ok" ? lastRowEffect : null;
+      const notTheRow = rowEffect && expected && !sameUpToSwap(eq, expected) && sameSolution(sol, prevSol) ? wrongRowFor(lastEq, rowEffect, eq) : null;
+      if (notTheRow) {
+        steps[i - 1] = { kind: "op", verdict: "wrong-op", extra: false, undo: notTheRow.undo, wrongOp: notTheRow.why, aimed: notTheRow.aimed };
+        wrongMoveBefore = true;
+      }
       const followsWrongMove = wrongMoveBefore;
       wrongMoveBefore = false;
       // G-METHOD: a move written into the line must be done to both sides of the line above (against the rows'
@@ -541,6 +613,7 @@ export function gradeSteps(problem: string, lines: readonly string[]): StepResul
       extra = j.kind === "extra";
       expected = apply(expected, l);
     }
+    lastRowEffect = l;
     steps.push({ kind: "op", verdict: "ok", extra });
   }
 

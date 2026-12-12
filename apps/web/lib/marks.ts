@@ -45,14 +45,17 @@ export const isOpLine = (line: string): boolean => parseOpRow(line) !== null;
  * work is never marked by the student's own Submit, and nothing says "not finished".
  */
 // @spec G-UNFINISHED
-export function canSubmitAfter(line: string | undefined): boolean {
-  const t = line?.trim();
+export function canSubmitAfter(lines: readonly (string | undefined)[]): boolean {
+  const ls = lines.map((l) => l?.trim() ?? "").filter(Boolean);
+  const t = ls.at(-1);
   if (!t) return false;
   if (conclusionOf(t)) return true;
   if (isOpLine(t)) return false;
   try {
     const eq = parseEquation(t);
-    return isSolvedForm(eq) || isSolvedForm({ lhs: eq.rhs, rhs: eq.lhs });
+    if (isSolvedForm(eq) || isSolvedForm({ lhs: eq.rhs, rhs: eq.lhs })) return true;
+    // rev 3: a check after the answer (6(5) + 3 = 5(5) + 8): numbers only, with an answer line somewhere above it.
+    return eq.lhs.a.isZero() && eq.rhs.a.isZero() && ls.slice(0, -1).some((l) => canSubmitAfter([l]) && !isOpLine(l));
   } catch {
     return true;
   }

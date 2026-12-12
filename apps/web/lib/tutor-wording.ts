@@ -147,13 +147,19 @@ export function fill(template: string, vars: { term: string; prev: string; side:
  * Never names the move (Carson, 12 Dec 2026). Maths pieces come back as segments so the page can typeset them.
  */
 // @spec G-UNDO
-export function movePrompt(aimed: string, why: "same-term" | "inverse", row: string): Segment[] {
+export function movePrompt(aimed: string, why: "same-term" | "inverse" | "number", row: string): Segment[] {
   const m = (s: string): Segment => ({ math: s.replace(/−/g, "-") });
   const t = (s: string): Segment => ({ text: s });
   if (why === "same-term") {
     const part = (row.trim().split(/\s{2,}|\s(?=[+\-−×÷*/])/)[0] ?? row).trim();
     return [m(part), t(" adds another "), m(aimed), t(" instead of cancelling it. What do you do to both sides to cancel "), m(aimed), t("?")];
   }
+  // G-ROW: a number undone with × or ÷, or with the wrong number (÷3 on +3, +1 where −9 needed +9).
+  if (why === "number") {
+    const signed = /^−/.test(aimed) ? aimed : `+${aimed}`;
+    return [m(signed), t(" is on the x side. What do you do to both sides to cancel "), m(signed), t("?")];
+  }
+  if (!aimed) return [t("What one move, done to both sides, gives the line under it?")];
   const num = (n: string, neg: string) => (neg ? `(−${n})` : n);
   let r = /^(−?)(\d+)x$/.exec(aimed);
   if (r) return [m(aimed), t(" means "), m(`${num(r[2]!, r[1]!)} × x`), t(". What do you do to both sides to undo "), m(`× ${num(r[2]!, r[1]!)}`), t("?")];
@@ -165,8 +171,8 @@ export function movePrompt(aimed: string, why: "same-term" | "inverse", row: str
 }
 
 /** After a wrong move: the rule, not the answer. */
-export const moveHint = (why: "same-term" | "inverse"): string =>
-  why === "same-term"
+export const moveHint = (why: "same-term" | "inverse" | "number"): string =>
+  why !== "inverse"
     ? "Not quite. To cancel a term, do its opposite to both sides: the opposite of + is −, and of − is +."
     : "Not quite. Undo × by dividing and ÷ by multiplying, by the same number.";
 

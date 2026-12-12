@@ -2,6 +2,10 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { checkSolution } from "@mf/engine";
 import Home from "../app/page";
+import { parseInput } from "../lib/classify-server";
+import { MAX_LINE_CHARS } from "../lib/limits";
+import { movePrompt } from "../lib/tutor-wording";
+import { planFor } from "../lib/tutor";
 import { opRow } from "../components/OpRow";
 import { Working } from "../components/Working";
 import { canSubmitAfter, markWorking, whyUnreadable } from "../lib/marks";
@@ -72,7 +76,42 @@ describe("[R-NAV] getting around", () => {
 
 describe("[G-UNFINISHED] Submit waits for the answer", () => {
   it("[G-UNFINISHED] rev 2: only an answer, or a line that can't be read, lets the student submit", () => {
-    for (const l of ["x = 2", "-8 = x", "x = 8/4", "no solution", "all x", "x = two", "divide by 4"]) expect(canSubmitAfter(l), l).toBe(true);
-    for (const l of ["-4x - 1 = -9", "2x = 4", "-x = 3", "5 = 9", "÷-4 ÷-4", "-8x -8x", "", undefined]) expect(canSubmitAfter(l), String(l)).toBe(false);
+    for (const l of ["x = 2", "-8 = x", "x = 8/4", "no solution", "all x", "x = two", "divide by 4"]) expect(canSubmitAfter([l]), l).toBe(true);
+    for (const l of ["-4x - 1 = -9", "2x = 4", "-x = 3", "5 = 9", "÷-4 ÷-4", "-8x -8x", "", undefined]) expect(canSubmitAfter([l]), String(l)).toBe(false);
+  });
+});
+
+describe("[G-UNFINISHED] rev 3: a check after the answer", () => {
+  it("[G-UNFINISHED] a check line can be submitted after an answer, not on its own", () => {
+    expect(canSubmitAfter(["-5x -5x", "x + 3 = 8", "-3 -3", "x = 5", "6(5) + 3 = 5(5) + 8"])).toBe(true);
+    expect(canSubmitAfter(["6(5) + 3 = 5(5) + 8"])).toBe(false);
+  });
+});
+
+describe("[S-LONG] a line is never cut short", () => {
+  it("[S-LONG] the reviewer's 35-character line fits, and the API takes any line the field does", () => {
+    const line = "12x - 4 - 2x + 4 = 2x + 26 - 2x + 4";
+    expect(line.length).toBeLessThanOrEqual(MAX_LINE_CHARS);
+    expect(parseInput({ problem: "12x - 4 = 2x + 26", lines: ["x".repeat(MAX_LINE_CHARS)] })).not.toBeNull();
+    expect(parseInput({ problem: "12x - 4 = 2x + 26", lines: ["x".repeat(MAX_LINE_CHARS + 1)] })).toBeNull();
+  });
+});
+
+describe("[G-ROW] the tutor asks for the move a wrong row should have been", () => {
+  const plain = (segs: { text?: string; math?: string }[]) => segs.map((s) => s.text ?? s.math).join("");
+  it("[G-ROW] ÷3 to undo +3: the tutor asks how to cancel +3, and only −3 is right", () => {
+    const P = "6x + 3 = 5x + 8", ls = ["-5x -5x", "x + 3 = 8", "÷3 ÷3", "x = 5"];
+    const m = markWorking(P, ls);
+    const plan = m.kind === "marked" ? planFor(P, ls, m) : null;
+    expect(plan).toMatchObject({ kind: "move", line: 3, undo: "−3" });
+    expect(plain(movePrompt((plan as { aimed: string }).aimed, "number", "÷3 ÷3"))).toBe("+3 is on the x side. What do you do to both sides to cancel +3?");
+  });
+});
+
+describe("[G-NONE] rev 2: x = 0 under −8 = −8", () => {
+  it("[G-NONE] the tutor asks true or false (a rewrite), never for a number", () => {
+    const P = "7x - 8 + 4x = 11x - 8", ls = ["11x - 8 = 11x - 8", "-11x -11x", "-8 = -8", "x = 0"];
+    const m = markWorking(P, ls);
+    expect(m.kind === "marked" ? planFor(P, ls, m) : null).toMatchObject({ kind: "rewrite", line: 4 });
   });
 });
