@@ -104,6 +104,17 @@ const apply = (eq: Equation, e: Effect): Equation =>
 
 const mag = (q: Q): Q => (q.sign() < 0 ? q.neg() : q);
 const showNum = (q: Q): string => (q.sign() < 0 ? `(−${q.neg()})` : `${q}`);
+/** A term as it sits in a line, no leading +: "8x", "−3", "x/2", "−x/4", "(2/3)x". */
+export const plainTerm = (v: Lin): string => {
+  const c = v.a.isZero() ? v.b : v.a;
+  const neg = c.sign() < 0 ? "−" : "";
+  const m = mag(c);
+  if (v.a.isZero()) return `${neg}${m}`;
+  if (m.eq(Q.ONE)) return `${neg}x`;
+  if (m.isInt()) return `${neg}${m}x`;
+  const inv = Q.ONE.div(m);
+  return inv.isInt() ? `${neg}x/${inv}` : `${neg}(${m})x`;
+};
 const showTerm = (v: Lin): string => {
   const c = v.a.isZero() ? v.b : v.a;
   const body = v.a.isZero() ? `${mag(c)}` : mag(c).eq(Q.ONE) ? "x" : `${mag(c)}x`;
@@ -119,7 +130,7 @@ export type WrongOp = "same-term" | "inverse";
  * but uses the wrong opposite, with the move that would undo that term.
  */
 // @spec G-EXTRA
-export function judgeMove(eq: Equation, e: Effect): { kind: "useful" } | { kind: "extra" } | { kind: "wrong-op"; undo: string; why: WrongOp } {
+export function judgeMove(eq: Equation, e: Effect): { kind: "useful" } | { kind: "extra" } | { kind: "wrong-op"; undo: string; why: WrongOp; aimed: string } {
   const sides = [eq.lhs, eq.rhs];
   if ("add" in e) {
     const v = e.add;
@@ -133,11 +144,11 @@ export function judgeMove(eq: Equation, e: Effect): { kind: "useful" } | { kind:
     if (sides.some((s) => (isX ? !s.a.isZero() && s.a.add(v.a).isZero() : !s.b.isZero() && s.b.add(v.b).isZero()))) return { kind: "useful" };
     // The same term again (adds +8x where 8x is): the right term, the wrong way.
     const same = sides.find((s) => (isX ? !s.a.isZero() && s.a.eq(v.a) : !s.b.isZero() && s.b.eq(v.b)));
-    if (same) return { kind: "wrong-op", undo: showTerm(lin(v.a.neg(), v.b.neg())), why: "same-term" };
+    if (same) return { kind: "wrong-op", undo: showTerm(lin(v.a.neg(), v.b.neg())), why: "same-term", aimed: plainTerm(v) };
     // A number equal to a coefficient, on a side with x and no number (3x = 24 with −3): undo × by ÷.
     if (!isX) {
       const coef = sides.find((s) => !s.a.isZero() && s.b.isZero() && !mag(s.a).eq(Q.ONE) && mag(s.a).eq(mag(v.b)));
-      if (coef) return { kind: "wrong-op", undo: `÷ ${showNum(coef.a)}`, why: "inverse" };
+      if (coef) return { kind: "wrong-op", undo: `÷ ${showNum(coef.a)}`, why: "inverse", aimed: plainTerm(lin(coef.a, 0)) };
     }
     return { kind: "extra" };
   }
@@ -146,7 +157,7 @@ export function judgeMove(eq: Equation, e: Effect): { kind: "useful" } | { kind:
     if (s.a.isZero() || !s.b.isZero() || mag(s.a).eq(Q.ONE)) continue;
     // ×3 on 3x, or ÷2 on x/2 (× ½ on ½x): the operation x already has, done again.
     if (!k.eq(s.a)) continue;
-    return { kind: "wrong-op", undo: s.a.isInt() ? `÷ ${showNum(s.a)}` : `× ${showNum(Q.ONE.div(s.a))}`, why: "inverse" };
+    return { kind: "wrong-op", undo: s.a.isInt() ? `÷ ${showNum(s.a)}` : `× ${showNum(Q.ONE.div(s.a))}`, why: "inverse", aimed: plainTerm(lin(s.a, 0)) };
   }
   return { kind: "useful" };
 }
@@ -194,6 +205,8 @@ export type StepGrade =
       /** For "wrong-op": what undoes the term it was aimed at, as a student would write it ("÷ 3", "× 2", "−8x"). */
       undo?: string;
       wrongOp?: WrongOp;
+      /** For "wrong-op": the term the row was aimed at, as written in a line ("3x", "x/2", "−3"). */
+      aimed?: string;
       /** Right, but brings the equation no closer to solved (G-EXTRA). */
       extra: boolean;
     }
@@ -465,7 +478,7 @@ export function gradeSteps(problem: string, lines: readonly string[]): StepResul
     if (expected) {
       const j = judgeMove(expected, l);
       if (j.kind === "wrong-op") {
-        steps.push({ kind: "op", verdict: "wrong-op", extra: false, undo: j.undo, wrongOp: j.why });
+        steps.push({ kind: "op", verdict: "wrong-op", extra: false, undo: j.undo, wrongOp: j.why, aimed: j.aimed });
         // The next equation line carries the student's own move: judged as follow-through, not a new mistake.
         expected = null;
         wrongMoveBefore = true;
@@ -529,6 +542,22 @@ function collectable(line: string, next: string): string | null {
     }
   }
   return null;
+}
+
+/**
+ * Whether a move the student typed does what `want` does ("÷3", "/ 3", "÷ 3 ÷ 3" all match "÷ 3"; "×(1/3)" too).
+ * Both sides, if typed, must be the same move. Used by the tutor's "what undoes it?" step (G-UNDO).
+ */
+// @spec G-UNDO
+export function sameMove(typed: string, want: string): boolean {
+  const t = parseOpRow(typed.trim()), w = parseOpRow(want.trim());
+  const te = t?.left && effectOf(t.left), we = w?.left && effectOf(w.left);
+  if (!te || !we) return false;
+  if (t!.right) {
+    const r = effectOf(t!.right);
+    if (!r || !sameEffect(te, r)) return false;
+  }
+  return sameEffect(te, we);
 }
 
 // ---------------------------------------------------------------- simulated students
