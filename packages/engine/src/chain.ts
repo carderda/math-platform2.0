@@ -16,7 +16,7 @@ export function isEqualsChain(text: string): boolean {
 }
 
 /**
- * A true chain, the way Year 7s simplify an answer ("x = 8/4 = 2"): every piece after the first has the same value,
+ * A true chain, the way Grade 8s simplify an answer ("x = 8/4 = 2"): every piece after the first has the same value,
  * so the line means "first = last". Returns that equation, or null when the pieces differ (equals as "answer").
  */
 // @spec T-CHAIN

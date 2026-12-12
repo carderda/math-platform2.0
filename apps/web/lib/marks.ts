@@ -29,6 +29,8 @@ export type Marking =
       solved: boolean;
       state: StepState;
       tip: StepTip | null;
+      /** When not finished: the missing last line is x = a number, or the answer in words (G-NONE). */
+      needs: "x" | "words";
     };
 
 /** Blank lines are not working lines. */
@@ -71,5 +73,5 @@ export function markWorking(problem: string, rawLines: readonly string[]): Marki
   const gaps = g.steps.map((s) => s.kind === "eq" && s.gap);
   const skipped = g.steps.map((s) => (s.kind === "eq" ? s.skipped : 0));
   const wrongRows = g.steps.map((s) => (s.kind === "op" && s.undo && s.wrongOp && s.aimed ? { aimed: s.aimed, why: s.wrongOp, undo: s.undo } : null));
-  return { kind: "marked", marks, gaps, skipped, wrongRows, firstMistake: g.firstMistake, firstCrossed: g.firstWrong, solved: g.state === "solved", state: g.state, tip: g.tip };
+  return { kind: "marked", marks, gaps, skipped, wrongRows, firstMistake: g.firstMistake, firstCrossed: g.firstWrong, solved: g.state === "solved", state: g.state, tip: g.tip, needs: g.needs };
 }

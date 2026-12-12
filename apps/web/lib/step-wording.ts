@@ -2,7 +2,7 @@ import type { StepTip } from "@mf/engine";
 import { type Marking, workingLines } from "./marks";
 
 /**
- * Plain words for the step grader's verdicts (SPEC 2a), written for a Year 7 student. One sentence each; the
+ * Plain words for the step grader's verdicts (SPEC 2a), written for a Grade 8 student. One sentence each; the
  * page already shows where (the dashed gap, the boxed row, the dashed x = ? line).
  */
 
@@ -12,6 +12,8 @@ export function stateNote(m: Extract<Marking, { kind: "marked" }>, rawLines: rea
   const extra = m.marks.includes("op-extra") ? " The EXTRA MOVE row doesn’t cancel any term, so it adds a step." : "";
   switch (m.state) {
     case "unfinished":
+      // G-NONE: no x left; the last line to write is the answer in words.
+      if (m.needs === "words") return `Every step is right. The x terms are gone: is the last line true or false? Write no solution or all x.${extra}`;
       return `Every step is right. Keep going until x is on its own.${extra}`;
     case "simplify": {
       const last = lines[lines.length - 1] ?? "";

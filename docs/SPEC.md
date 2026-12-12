@@ -8,6 +8,8 @@ A student writes a worked solution to a linear equation line by line. The app fi
 
 Scope: one-variable linear equations, 3 to 5 line solutions, 8 misconceptions plus arithmetic slip (taxonomy `linear-misconceptions-0`).
 
+Audience: US Grade 8, Common Core 8.EE.C.7 (Carson, 12 Dec 2026; was Year 7): rational coefficients, brackets to expand, like terms to collect, x on both sides, and equations with one solution, no solution or infinitely many (8.EE.C.7a).
+
 ## 2. Student flow
 
 1. **Work.** Lines are written with no marking. The app checks every line silently; the student sees nothing.
@@ -32,15 +34,16 @@ Scope: one-variable linear equations, 3 to 5 line solutions, 8 misconceptions pl
 
 Every attempt is kept (attempt 1, attempt 2). Only the teacher sees earlier attempts, in the M4 views; the student sees only the current working (Carson, 10 Dec 2026).
 
-## 2a. Steps and finishing (Year 7; Carson, 11 Dec 2026)
+## 2a. Steps and finishing (Grade 8; Carson, 11 and 12 Dec 2026)
 
-The learner is a Year 7 student: full working, every move shown, plain wording. Adaptive help for stronger students is later.
+The learner is a Grade 8 student: full working, every move shown, plain wording. Adaptive help for stronger students is later.
 
 - **Two kinds of step.** An equation line, and a both-sides line: what the student does to each side, written as one line with two parts and no `=` (typed `-8x  -8x`, drawn as two parts). It sits between the equation it acts on and the result, the left part centred under the term it acts on on the left, the right part likewise on the right; every `=` on the page shares one column. Rendered exactly as written, so a badly written one can be marked.
 - **Every move on both sides needs its row.** An equation line whose sides change (not just collecting, reordering or swapping sides) with no both-sides row before it is right but not shown: a dashed "? What did you do to both sides?" gap above it. Answer-only work gets the same gap. Not solved until it is filled.
 - **A both-sides row is marked on its own**, only when something is off (a right row has no mark; Carson, 11 Dec 2026): ✕ ONE SIDE ONLY when one part is missing, ✕ NOT THE SAME when the two parts differ, ✕ for × 0 or ÷ 0. A row that is right but brings the equation no closer to solved gets the words EXTRA MOVE, no tick.
 - **A row that undoes the wrong way is wrong** (reviewers, 11 Dec 2026): −3 on 3x, ÷2 on x/2. It gets ✕ WRONG OPPOSITE with the move that would undo it; the line written from it is follow-through. EXTRA MOVE is only for a row that cancels no term.
 - **Right but not finished.** When every line is right but the last is not `x = number` (or `number = x`) in simplest form, a dashed empty `x = ?` line sits under the work with NOT FINISHED, or SIMPLIFY when only the number needs simplifying (`x = 8/4`). Never SOLVED. `−8 = x` counts as finished.
+- **No solution or every x (8.EE.C.7a).** When the x terms cancel, the working reaches a line with numbers only: false (`3 = 5`) means no solution, true (`6 = 6`) means every x. The student then writes the answer in words on its own line: `no solution`, or `all x` (also accepted: `infinitely many solutions`, `every x`, `all real numbers`). That line needs no both-sides row and is crossed if it disagrees with the line above. Without it the work is NOT FINISHED, with a dashed line asking what that tells you about x. A numbers-only line in such a working is a step, not a check line.
 - **Quicker way.** After SOLVED only, one rule-based note when the working took more lines or moves than needed (a line left uncollected after a move, an extra move). No note when the working is complete and short.
 
 ## 3. Handwriting and typed
@@ -94,6 +97,7 @@ Later: LLM-written problem variety, groups, second domain, real stylus capture a
 - M6 optional second domain.
 - M7 step grader (PR A): both-sides rows, every move shown, not-finished and simplify states, quicker-way note (section 2a).
 - M8 taxonomy v1 (PR B): four new Year 7 mistake types, an honest no-match, a new blind held-out eval.
+- M9 Grade 8 (Carson, 12 Dec 2026): retarget to Common Core 8.EE.C.7, including equations with no solution or every x.
 
 ## 8. Evaluation
 
@@ -168,3 +172,6 @@ Every row has a stable ID. Tests cite it in a `describe`/`it` title as `[ID]`; c
 | G-ONE | M7 | One grader (Carson, 12 Dec 2026): the checker behind the classifier and the eval is the screen's step grader, fed the whole working (rows too), so the first mistake, "finished" (x = 4 and 4 = x) and "correct" never disagree between what the student sees and what is labelled or measured |
 | G-METHOD | M7 | A right value reached by a wrong move is a mistake (Carson, 12 Dec 2026): a move written into the line (x = 4 − 2 under 2x = 4) must do the same to both sides of the line above, or the line is crossed even though x is right |
 | G-INLINE | M7 | Any single move written into the line shows the move and needs no row: 8/4, 4 − 2, 2·7, 7(2), (2)x/2; multiplying the whole equation by −1 (−5 = −x → 5 = x) needs no row |
+| G-GRADE8 | M9 | The audience is US Grade 8 (Common Core 8.EE.C.7, Carson, 12 Dec 2026): the problem mix keeps rational coefficients, brackets, collecting and x on both sides; Year 7 rules (G-YEAR7) still hold |
+| G-NONE | M9 | No solution or every x: a numbers-only line (3 = 5, 6 = 6) is a step, not a check; a final words line (no solution; all x, infinitely many solutions, every x, all real numbers) finishes it, needs no row, and is crossed when it disagrees with the line above; without it NOT FINISHED asks what that tells you about x |
+| G-MIX | M9 | About 1 in 8 new problems has no solution or every x (half each); after a misconception (S-NEXT) the next problem always has one answer |

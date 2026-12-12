@@ -25,7 +25,7 @@ export default async function SimPage({ params }: { params: Promise<{ id: string
   if (!w) notFound();
   const [pl, pr] = splitAtEquals(w.problem);
   const problem: WorkRow = { key: "p", lhs: <TypedMath text={pl} />, eq: "=", rhs: <TypedMath text={pr ?? ""} /> };
-  // SPEC 2a (Year 7): a simulated student writes each move on both sides as its own row. The benchmark keeps only
+  // SPEC 2a (Grade 8): a simulated student writes each move on both sides as its own row. The benchmark keeps only
   // the equation lines (what the classifier eval reads), so the rows a correct move needs are inferred here.
   const rows: WorkRow[] = [];
   const texts: string[] = [];

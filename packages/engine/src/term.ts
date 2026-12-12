@@ -82,16 +82,25 @@ function renderTerm(v: Lin, first: boolean): string {
  * expanded parts. The wrong term is an unexplained term that, replaced by a term of the same kind,
  * makes the line follow. Ties prefer a sign flip, then an integer fix, then reading order. On a solved
  * line "x = c" it is always c. Returns null when no single term can be blamed (for example a term was
- * dropped, or the previous line has no unique solution); the UI then marks the whole line.
+ * dropped); the UI then marks the whole line. When the previous line has no solution or every x (G-NONE), the
+ * line follows when it keeps that: the same mismatch of numbers once the x terms match, or both sides equal.
  */
 export function wrongTerm(prevLine: string, line: string): WrongTerm | null {
   let prevTerms: TermSpan[] | null;
   let terms: TermSpan[] | null;
-  let s: Q;
+  let s: Q | null;
+  /** G-NONE: how (lhs − rhs) must change for the line to follow, when the previous line has no unique answer. */
+  let need: Lin | null = null;
   try {
-    const prevSol = solveEquation(parseEquation(prevLine));
-    if (prevSol.kind !== "unique") return null;
-    s = prevSol.x;
+    const prevEq = parseEquation(prevLine);
+    const prevSol = solveEquation(prevEq);
+    s = prevSol.kind === "unique" ? prevSol.x : null;
+    if (s === null) {
+      const here = parseEquation(line);
+      const d = linSub(here.lhs, here.rhs), pd = linSub(prevEq.lhs, prevEq.rhs);
+      need = lin(d.a.neg(), pd.b.sub(d.b)); // to (0, the previous mismatch); every x: the mismatch is 0
+      if (need.a.isZero() && need.b.isZero()) return null;
+    }
     prevTerms = splitTerms(prevLine);
     terms = splitTerms(line);
   } catch {
@@ -102,7 +111,7 @@ export function wrongTerm(prevLine: string, line: string): WrongTerm | null {
   // Residual of (lhs - rhs) at the previous line's solution; zero means the line already follows.
   const eq = parseEquation(line);
   const diff = linSub(eq.lhs, eq.rhs);
-  const r = diff.a.mul(s).add(diff.b);
+  const r = s !== null ? diff.a.mul(s).add(diff.b) : Q.ONE; // non-zero placeholder when `need` decides
   if (r.isZero()) return null;
 
   // Every term carried over unchanged (same side, same value): a term was dropped, nothing to point at.
@@ -139,9 +148,16 @@ export function wrongTerm(prevLine: string, line: string): WrongTerm | null {
   // The same-kind replacement for a term that makes the line follow, or null.
   const fixFor = (t: TermSpan): Lin | null => {
     const k = kindOf(t.value);
+    if (need) {
+      // Only one kind of term can change: the other part of the change must already be zero.
+      const by = (q: Q): Q => (t.side === "lhs" ? q : q.neg());
+      if ((k === "n" || k === "zero") && need.a.isZero()) return lin(0, t.value.b.add(by(need.b)));
+      if (k === "x" && need.b.isZero()) return lin(t.value.a.add(by(need.a)), 0);
+      return null;
+    }
     const sign = t.side === "lhs" ? Q.of(-1) : Q.ONE;
     if (k === "n" || k === "zero") return lin(0, t.value.b.add(sign.mul(r)));
-    if (k === "x" && !s.isZero()) return lin(t.value.a.add(sign.mul(r).div(s)), 0);
+    if (k === "x" && s !== null && !s.isZero()) return lin(t.value.a.add(sign.mul(r).div(s)), 0);
     return null;
   };
   type Cand = { t: TermSpan; v: Lin };

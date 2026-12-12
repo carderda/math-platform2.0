@@ -1,8 +1,9 @@
 "use client";
+import { parseEquation } from "@mf/engine";
 
 import { useEffect, useRef, useState } from "react";
 import { type Fixed, type TutorPlan, effectiveLabel, fixFor, fixRight, moveRight, sideOf } from "../lib/tutor";
-import { FIND_PROMPT, KEYS_NOTE, MOVE_PLACEHOLDER, REWRITE_HINT, REWRITE_PROMPT, SOLVED_FIX_PROMPT, type Segment, WORDING, WRONG_TAP, fill, moveHint, movePrompt, wordingFor } from "../lib/tutor-wording";
+import { ANSWER_HINT, ANSWER_PROMPT, FIND_PROMPT, KEYS_NOTE, MOVE_PLACEHOLDER, REWRITE_HINT, REWRITE_PROMPT, SOLVED_FIX_PROMPT, type Segment, WORDING, WRONG_TAP, fill, moveHint, movePrompt, wordingFor } from "../lib/tutor-wording";
 import { TypedMath } from "./TypedMath";
 
 export type TutorStep = "find" | "fix" | "rewrite" | "move";
@@ -132,11 +133,13 @@ export function Tutor({
   }
 
   if (plan.kind === "rewrite") {
-    const hint = label && label !== "arithmetic-slip" && WORDING[label] ? WORDING[label]!.fixHint : REWRITE_HINT;
+    // G-NONE: after a numbers-only line, what's wrong is the answer drawn from it.
+    const fromNumbers = numbersOnly(plan.prev);
+    const hint = fromNumbers ? ANSWER_HINT : label && label !== "arithmetic-slip" && WORDING[label] ? WORDING[label]!.fixHint : REWRITE_HINT;
     return (
       <div className="tutor">
         <p className="prompt">
-          <Say segs={fill(REWRITE_PROMPT, vars)} />
+          <Say segs={fill(fromNumbers ? ANSWER_PROMPT : REWRITE_PROMPT, vars)} />
         </p>
         <p className="tut-hint">
           <Say segs={fill(hint, vars)} />
@@ -222,4 +225,14 @@ export function Tutor({
       ) : null}
     </div>
   );
+}
+
+/** "3 = 5", "6 = 6": an equation with no x left (G-NONE). */
+function numbersOnly(line: string): boolean {
+  try {
+    const e = parseEquation(line);
+    return e.lhs.a.isZero() && e.rhs.a.isZero();
+  } catch {
+    return false;
+  }
 }

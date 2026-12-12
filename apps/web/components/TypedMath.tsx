@@ -1,8 +1,11 @@
+import { conclusionOf } from "@mf/engine";
 import { typedTokens } from "../lib/latex";
 
 /** A typed line (or one side of it) as typed math: STIX, italic x, true minus. */
 // @spec S-TYPED
 export function TypedMath({ text }: { text: string }) {
+  // G-NONE: the answer in words ("no solution", "all x") is written as words, not as maths symbols.
+  if (conclusionOf(text)) return <span className="typed words">{text.trim()}</span>;
   return (
     <span className="typed">
       {typedTokens(text).map((k, i, all) => {
