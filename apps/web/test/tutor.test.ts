@@ -1,7 +1,7 @@
 import { generateWrongSolutions } from "@mf/engine";
 import { describe, expect, it } from "vitest";
 import { markWorking } from "../lib/marks";
-import { type TutorPlan, applyFix, choicesFor, effectiveLabel, fixFollows, fixFor, hintFor, planTutor, rewriteFrom } from "../lib/tutor";
+import { type TutorPlan, applyFix, applyMove, effectiveLabel, fixFollows, fixFor, fixRight, hintFor, moveRight, planFor, planTutor, rewriteFrom } from "../lib/tutor";
 import { FIND_PROMPT, GENERIC, WORDING, fill, wordingFor } from "../lib/tutor-wording";
 
 type TermPlan = Extract<TutorPlan, { kind: "term" }>;
@@ -47,9 +47,8 @@ describe("[S-GUIDED] planTutor: Find it", () => {
     const p = termPlan("4x + 3 = 11", ["7x = 11"]);
     expect(p.sideMode).toBe(true);
     expect(effectiveLabel(p, undefined)).toBe("combine-unlike");
-    const cs = choicesFor(p, null);
-    expect(cs.find((c) => c.right)!.text).toBe("4x + 3");
-    for (const c of cs) expect(c.text).not.toMatch(/\//);
+    expect(fixRight(p, null, "4x + 3")).toBe(true);
+    expect(fixRight(p, null, "7x")).toBe(false);
     expect(fixFor(p, null).line).toBe("4x + 3 = 11");
   });
   it("[S-GUIDED] a line with no x left is rewritten", () => {
@@ -60,39 +59,29 @@ describe("[S-GUIDED] planTutor: Find it", () => {
   });
 });
 
-describe("[S-GUIDED] Fix it choices", () => {
-  it("[S-GUIDED] four distinct choices with signs: the right term, the student's own, two distractors", () => {
+describe("[S-GUIDED] Fix it is typed, checked exactly", () => {
+  it("[S-GUIDED] the right term in any equal form is right; the student's own term and others are not", () => {
     const p = termPlan("4x + 7 = 2x + 19", ["4x - 2x = 19 + 7"]);
-    const cs = choicesFor(p, "transpose-sign");
-    expect(cs).toHaveLength(4);
-    expect(new Set(cs.map((c) => c.text)).size).toBe(4);
-    expect(cs.filter((c) => c.right).map((c) => c.text)).toEqual(["− 7"]);
-    expect(cs.map((c) => c.text)).toContain("+ 7");
-    for (const c of cs) expect(c.text).toMatch(/^[+−] /);
+    for (const t of ["-7", "− 7", " -7 "]) expect(fixRight(p, "transpose-sign", t), t).toBe(true);
+    for (const t of ["+7", "7", "-7x", "", "abc", "- -"]) expect(fixRight(p, "transpose-sign", t), t).toBe(false);
   });
-  it("[S-GUIDED] shuffles the same way every time for the same line", () => {
-    const p = termPlan("4x + 7 = 2x + 19", ["4x - 2x = 19 + 7"]);
-    expect(choicesFor(p, null)).toEqual(choicesFor(p, null));
+  it("[S-GUIDED] a solved line asks for the value of x", () => {
+    const p = termPlan("-3x = 15", ["x = 5"]);
+    expect(fixRight(p, "neg-coef-sign", "-5")).toBe(true);
+    expect(fixRight(p, "neg-coef-sign", "5")).toBe(false);
+    expect(fixRight(p, "neg-coef-sign", "-15/3")).toBe(true); // an equal form counts
   });
-  it("[S-GUIDED] a solved line offers values of x", () => {
-    const cs = choicesFor(termPlan("-3x = 15", ["x = 5"]), "neg-coef-sign");
-    expect(cs.find((c) => c.right)!.text).toBe("−5");
-    expect(cs.map((c) => c.text)).toContain("5");
-    for (const c of cs) expect(c.text).not.toContain("x");
-    expect(cs).toHaveLength(4);
-  });
-  it("[S-GUIDED] divide-some-terms: the undivided term, offered alongside its divided value", () => {
+  it("[S-GUIDED] divide-some-terms: the divided term", () => {
     const p = termPlan("4x + 12 = 28", ["x + 12 = 7"]);
     expect(effectiveLabel(p, "divide-some-terms")).toBe("divide-some-terms");
-    const cs = choicesFor(p, "divide-some-terms");
-    expect(cs.find((c) => c.right)!.text).toBe("+ 3");
-    expect(cs.map((c) => c.text)).toEqual(expect.arrayContaining(["+ 3", "+ 12"]));
+    expect(fixRight(p, "divide-some-terms", "+3")).toBe(true);
+    expect(fixRight(p, "divide-some-terms", "12")).toBe(false);
   });
-  it("[S-GUIDED] combine-unlike offers whole sides and fixes the whole side", () => {
+  it("[S-GUIDED] combine-unlike asks for the whole side and fixes the whole side", () => {
     const p = termPlan("2x + 3 + 2x = 15", ["7x = 15"]);
-    const cs = choicesFor(p, "combine-unlike");
-    expect(cs.find((c) => c.right)!.text).toBe("4x + 3");
-    expect(cs.map((c) => c.text)).toContain("7x");
+    expect(fixRight(p, "combine-unlike", "4x + 3")).toBe(true);
+    expect(fixRight(p, "combine-unlike", "3 + 4x")).toBe(true);
+    expect(fixRight(p, "combine-unlike", "7x")).toBe(false);
     expect(fixFor(p, "combine-unlike").line).toBe("4x + 3 = 15");
   });
   it("[S-GUIDED] a label whose rule doesn't fit the line falls back to the generic wording", () => {
@@ -116,18 +105,16 @@ describe("[S-AUTOFIX] applyFix", () => {
     const lines = ["4x - 2x = 19 - 7", "2x = 12", "x = 24"];
     expect(applyFix(lines, termPlan("4x + 7 = 2x + 19", lines), null)).toEqual(["4x - 2x = 19 - 7", "2x = 12", "x = 6"]);
   });
-  it("[S-AUTOFIX] on 160 simulated wrong solutions, the right choice always makes the working follow", () => {
+  it("[S-AUTOFIX] on 160 simulated wrong solutions, the right typed answer always makes the working follow", () => {
     const items = generateWrongSolutions({ seed: 11, perLabel: 20 }).items;
     let terms = 0;
     for (const it of items) {
       const p = plan(it.problem, it.steps);
-      if (p.kind === "rewrite") continue;
+      if (p.kind !== "term") continue;
       terms++;
       const label = it.label;
-      const cs = choicesFor(p, label);
-      expect(cs.filter((c) => c.right)).toHaveLength(1);
-      expect(cs.length).toBeGreaterThanOrEqual(3);
-      expect(new Set(cs.map((c) => c.text)).size).toBe(cs.length);
+      // The student's own wrong term is never accepted.
+      expect(fixRight(p, label, p.terms[p.target]!.text)).toBe(false);
       const f = fixFor(p, label);
       expect(f.line.slice(f.start, f.end).length).toBeGreaterThan(0);
       expect(fixFollows(it.problem, applyFix(it.steps, p, label))).toBe(true);
@@ -181,5 +168,36 @@ describe("[G-ROWREF] the tutor reads the row above", () => {
     const p = plan(["-8x -8x", "-4x - 1 = 9"]);
     expect(p?.kind).toBe("term");
     if (p?.kind === "term") expect(p.terms[p.target]!.text).toBe("9");
+  });
+});
+
+describe("[G-UNDO] a wrong-opposite row asks for the move", () => {
+  const movePlan = (problem: string, lines: string[]) => {
+    const m = markWorking(problem, lines);
+    if (m.kind !== "marked") throw new Error("unreadable");
+    const p = planFor(problem, lines, m);
+    if (!p || p.kind !== "move") throw new Error(`not a move plan: ${p?.kind}`);
+    return p;
+  };
+  it("[G-UNDO] −3 on 3x: the plan is for the row, aimed at 3x, and only ÷ 3 is right", () => {
+    const p = movePlan("3x = 12", ["-3 -3", "x = 9"]);
+    expect(p).toMatchObject({ line: 1, aimed: "3x", why: "inverse" });
+    for (const t of ["÷3", "/3", "÷ 3 ÷ 3", "/ 3", "×(1/3)"]) expect(moveRight(p, t), t).toBe(true);
+    for (const t of ["-3", "÷3 ×3", "÷-3", "x3", "3"]) expect(moveRight(p, t), t).toBe(false);
+  });
+  it("[G-UNDO] +8x on 8x: aimed at 8x, the move is −8x", () => {
+    const p = movePlan("4x - 1 = 8x - 9", ["+8x +8x", "12x - 1 = 16x - 9"]);
+    expect(p).toMatchObject({ aimed: "8x", why: "same-term" });
+    expect(moveRight(p, "-8x")).toBe(true);
+  });
+  it("[G-UNDO] the right move rewrites the row and the line under it, and erases the rest", () => {
+    const lines = ["-4 -4", "3x = 12", "-3 -3", "x = 9", "x = 9"];
+    const p = movePlan("3x + 4 = 16", lines);
+    expect(applyMove("3x + 4 = 16", lines, p)).toEqual(["-4 -4", "3x = 12", "÷3 ÷3", "x = 4"]);
+  });
+  it("[G-UNDO] a crossed equation above the row is handled first", () => {
+    const m = markWorking("3x + 4 = 16", ["3x = 16", "-3 -3", "x = 13"]);
+    if (m.kind !== "marked") throw new Error("unreadable");
+    expect(planFor("3x + 4 = 16", ["3x = 16", "-3 -3", "x = 13"], m)?.kind).not.toBe("move");
   });
 });

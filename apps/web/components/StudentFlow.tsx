@@ -7,7 +7,7 @@ import { type Marking, isOpLine, markWorking, previousEquation, workingLines } f
 import { stateNote } from "../lib/step-wording";
 import { afterParam } from "../lib/problems";
 import { splitAtEquals } from "../lib/split";
-import { type Fixed, planTutor, rewriteFrom } from "../lib/tutor";
+import { type Fixed, applyMove, planFor, rewriteFrom } from "../lib/tutor";
 import { Notebook } from "./Notebook";
 import { Tutor, type TutorStep } from "./Tutor";
 import { pieceRow } from "./MathPiece";
@@ -78,7 +78,7 @@ export function StudentFlow({
   const focus = () => setTimeout(() => input.current?.focus(), 0);
 
   const plan = useMemo(
-    () => (phase === "marked" && marking?.kind === "marked" && !marking.solved ? planTutor(problem, lines, marking.firstMistake) : null),
+    () => (phase === "marked" && marking?.kind === "marked" && !marking.solved ? planFor(problem, lines, marking) : null),
     [phase, marking, problem, lines],
   );
 
@@ -162,7 +162,7 @@ export function StudentFlow({
     if (!helpAt || tutorUp.current) return;
     // Only open the tutor if there is still a mistake; otherwise tell the teacher and leave the student alone.
     const m = markWorking(problem, linesNow.current);
-    if (m.kind === "marked" && m.firstMistake !== null) submitNow.current(false);
+    if (m.kind === "marked" && m.firstCrossed !== null) submitNow.current(false);
     else onTutorEvent?.("Already fixed it");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [helpAt]);
@@ -183,6 +183,16 @@ export function StudentFlow({
     if (reducedMotion()) return apply();
     setFading(fixed);
     setTimeout(apply, FADE_OUT_MS);
+  };
+  /** G-UNDO: the right move typed; the row and the line under it are rewritten, the rest erased. */
+  const onMove = () => {
+    if (!plan || plan.kind !== "move") return;
+    onTutorEvent?.("Fixed the move, carrying on");
+    setLines(applyMove(problem, lines, plan));
+    setMarking(null);
+    setPhase("work");
+    setCarryOn(true);
+    focus();
   };
   const onRewrite = () => {
     if (!plan) return;
@@ -291,7 +301,7 @@ export function StudentFlow({
       </>
     );
 
-  const legend = plan ? (plan.kind === "rewrite" ? "REWRITE IT" : step === "fix" ? "FIX IT" : "FIND IT") : "";
+  const legend = plan ? (plan.kind === "rewrite" ? "REWRITE IT" : plan.kind === "move" ? "UNDO IT" : step === "fix" ? "FIX IT" : "FIND IT") : "";
   return (
     <Notebook
       headLeft={<Link href="/">{title ?? "[ PROBLEM ]"}</Link>}
@@ -301,7 +311,7 @@ export function StudentFlow({
       leftLegend="YOUR WORKING"
       rightLegend={legend}
       left={<Working problem={problemRow} rows={rows} marking={marking} onGap={insertAt} extra={<div className="controls">{controls}</div>} />}
-      right={plan ? <Tutor key={round} plan={plan} label={label} onFix={onFix} onRewrite={onRewrite} onStep={onStep} onEvent={onTutorEvent} /> : null}
+      right={plan ? <Tutor key={round} plan={plan} label={label} onFix={onFix} onMove={onMove} onRewrite={onRewrite} onStep={onStep} onEvent={onTutorEvent} /> : null}
     />
   );
 }

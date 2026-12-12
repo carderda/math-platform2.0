@@ -22,10 +22,10 @@ Scope: one-variable linear equations, 3 to 5 line solutions, 8 misconceptions pl
    - The wrong term is **not** marked. The student finds it; that is the point (Carson, 10 Dec 2026). No red anywhere on student screens.
 3. **Guided questions (the tutor, on the right page).** Two steps about the first mistake, worded from a template per misconception (Carson, 10 Dec 2026; was one question). No skip, no "tell me".
    - **Find it:** the student taps the term on the crossed line that went wrong. A wrong tap gets a nudge that narrows where to look; the student taps again.
-   - **Fix it:** the student picks what that term should be from 3 to 4 choices, one being the misconception's own answer. A wrong pick gets a hint from the template; the student picks again.
+   - **Fix it:** the student types what that term should be; it is checked exactly (any equal form counts: 7, +7). A wrong answer gets a hint from the template, never the answer; the student tries again. No choices (Carson, 12 Dec 2026: choices could be guessed by clicking through them).
    - The misconception is named by a live classifier call (M2, Haiku) made at Submit, while the student does Find it (Carson, 10 Dec 2026). If the call fails, or the label is arithmetic slip or unclear, the tutor uses generic wording.
    - If no single term can be blamed (E-TERM returns none), Find it is skipped and the student rewrites that line.
-   - On a solved line "x = c" Find it is skipped (one term to tap). For combine-unlike, Fix it offers whole sides (4x + 3, 7x, 12x, 7), not one term. A wrong tap or pick greys that tile or choice out.
+   - On a solved line "x = c" Find it is skipped (one term to tap). For combine-unlike, Fix it asks for the whole side (4x + 3), not one term. A wrong tap greys that tile out.
    - Wording per misconception lives in `apps/web/lib/tutor-wording.ts` (teacher pass, 10 Dec 2026).
 4. **Auto-fix.** On the chosen answer the wrong term fades out and the corrected term fades in. Lines below are erased. The student continues from the next line.
 5. **Re-submit.** If correct, a new problem (the generator picks one where repeating the misconception gives a different answer). Otherwise back to 2.
@@ -129,7 +129,7 @@ Every row has a stable ID. Tests cite it in a `describe`/`it` title as `[ID]`; c
 | S-WORK | M3 | Student writes lines with no marking; silent check |
 | S-SUBMIT | M3 | Submit shows per-line colour plus mark; problem line unboxed; no line numbers (rev 2) |
 | S-COLOURS | M3 | Each working line in an equal-width K3 box, `=` aligned, shadow green (correct) / orange (mistake: any line not following from the one before) / yellow (follow-through); icon-only marks, STEP (tick) / RESULT (✕) on yellow lines, SOLVED on an all-correct last line; wrong term not marked (rev 3) |
-| S-GUIDED | M3 | Two-step tutor on the right page: tap the wrong term (nudge on a wrong tap), then pick its fix from 3-4 choices incl. the misconception's answer; wording per misconception from templates, generic fallback; no skip (rev 1) |
+| S-GUIDED | M3 | rev 2 (Carson, 12 Dec 2026): two-step tutor on the right page: tap the wrong term (nudge on a wrong tap), then type its fix, checked exactly; a wrong answer gets the hint, never the answer, and there are no choices to click through; wording per misconception from templates, generic fallback; no skip |
 | S-LABEL | M3 | Live classifier call (Haiku) at Submit names the misconception for the tutor; a failed call, arithmetic slip or unclear falls back to generic wording |
 | S-AUTOFIX | M3 | Wrong term fades out, corrected term fades in, later lines erased |
 | S-NEXT | M3 | Re-submit leads to a generator problem where the misconception gives a different answer |
@@ -162,6 +162,7 @@ Every row has a stable ID. Tests cite it in a `describe`/`it` title as `[ID]`; c
 | T-MISCOPY | M8 | A number or term copied down wrong with no calculation behind it is its own label, not a misconception; the teacher sees "Miscopied a number"; arithmetic slip now means a calculation that came out wrong (Carson, 11 Dec 2026) |
 | T-EVAL | M8 | Held-out v1 (50 items, blind agent): top-1 accuracy with Wilson 95% CI, no-match recall, false alarms; the old 10-item set still reported |
 | G-WRONGOP | M7 | A row aimed at a term but using the wrong opposite (−3 on 3x, ÷2 on x/2, ×3 on 3x, +8x where 8x is) gets ✕ WRONG OPPOSITE and names the move that undoes it; the line under it is follow-through, not the first mistake |
+| G-UNDO | M7 | A wrong-opposite row opens the tutor (Carson, 12 Dec 2026): it asks for the move that undoes the term ("3x means 3 × x. What do you do to both sides to undo × 3?"); the student types it, checked exactly; the right move rewrites the row and the line under it and erases the lines below; nothing on the page names the move before the student types it |
 | G-ROWREF | M7 | With rows above a crossed line, the tutor and the teacher panel find the wrong term against what those rows give (−4x − 1 = −9, +1 +1 → −4x = −8), so the fix never contradicts the row |
 | G-YEAR7 | M7 | Accepted as Year 7 write it: dividing in place (4x/4 = 8/4) shows the move; a check line (x put back in, both sides equal) is right and doesn't stop SOLVED; two moves in one row (−4x − 9  −4x − 9) |
 | G-ONE | M7 | One grader (Carson, 12 Dec 2026): the checker behind the classifier and the eval is the screen's step grader, fed the whole working (rows too), so the first mistake, "finished" (x = 4 and 4 = x) and "correct" never disagree between what the student sees and what is labelled or measured |

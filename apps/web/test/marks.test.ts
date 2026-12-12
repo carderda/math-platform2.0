@@ -63,7 +63,7 @@ describe("[G-OPS] both-sides rows in the marking", () => {
   });
   it("[G-EXTRA] an extra move is marked EXTRA MOVE; [G-WRONGOP] a wrong-way row is crossed", () => {
     expect(markWorking("2x + 4 = 10", ["+3 +3", "2x + 7 = 13"])).toMatchObject({ marks: ["op-extra", "correct"] });
-    expect(markWorking("3x = 24", ["-3 -3", "x = 21"])).toMatchObject({ marks: ["op-wrong-op", "follow"], undo: ["÷ 3", null], firstMistake: null });
+    expect(markWorking("3x = 24", ["-3 -3", "x = 21"])).toMatchObject({ marks: ["op-wrong-op", "follow"], wrongRows: [{ aimed: "3x", why: "inverse", undo: "÷ 3" }, null], firstMistake: null, firstCrossed: 1 });
   });
   it("[G-UNFINISHED] simplify and not finished", () => {
     expect(markWorking("4x = 8", ["÷4 ÷4", "x = 8/4"])).toMatchObject({ state: "simplify", solved: false });

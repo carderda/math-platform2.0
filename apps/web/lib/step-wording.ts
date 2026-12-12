@@ -22,11 +22,8 @@ export function stateNote(m: Extract<Marking, { kind: "marked" }>, rawLines: rea
     case "gaps":
       return `Every line is right, but show each move: click the dashed gap and write what you did to both sides.${extra}`;
     case "op-problem": {
-      const w = m.marks.indexOf("op-wrong-op");
-      if (w >= 0) {
-        const row = (lines[w] ?? "").trim().split(/\s{2,}|\s(?=[+\-−×÷*/])/)[0] ?? "";
-        return `${row.replace(/-/g, "−")} doesn’t undo it. Use the opposite: ${m.undo?.[w] ?? "the opposite operation"} on both sides. Click the row in the box to change it.`;
-      }
+      // G-UNDO: a wrong-opposite row opens the tutor, which asks for the move; this note never names it.
+      if (m.marks.includes("op-wrong-op")) return "The row in the box doesn’t undo the term it’s aimed at.";
       const bad = m.marks.find((k) => k === "op-one-side" || k === "op-mismatch" || k === "op-invalid");
       const why =
         bad === "op-one-side"

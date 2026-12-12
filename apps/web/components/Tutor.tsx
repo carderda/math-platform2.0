@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { type Choice, type Fixed, type TutorPlan, choicesFor, effectiveLabel, fixFor, sideOf } from "../lib/tutor";
-import { FIND_PROMPT, REWRITE_HINT, REWRITE_PROMPT, SOLVED_FIX_PROMPT, type Segment, WORDING, WRONG_TAP, fill, wordingFor } from "../lib/tutor-wording";
+import { useEffect, useRef, useState } from "react";
+import { type Fixed, type TutorPlan, effectiveLabel, fixFor, fixRight, moveRight, sideOf } from "../lib/tutor";
+import { FIND_PROMPT, KEYS_NOTE, MOVE_PLACEHOLDER, REWRITE_HINT, REWRITE_PROMPT, SOLVED_FIX_PROMPT, type Segment, WORDING, WRONG_TAP, fill, moveHint, movePrompt, wordingFor } from "../lib/tutor-wording";
 import { TypedMath } from "./TypedMath";
 
-export type TutorStep = "find" | "fix" | "rewrite";
+export type TutorStep = "find" | "fix" | "rewrite" | "move";
 
 /** Prose with the line above and the term typeset as maths. */
 function Say({ segs }: { segs: Segment[] }) {
@@ -26,7 +26,8 @@ function Say({ segs }: { segs: Segment[] }) {
 
 /**
  * The tutor on the right page (direction A, chosen 10 Dec 2026): Find it shows the crossed line as tiles and the
- * student taps the term that went wrong; Fix it offers four choices for it. No skip, no "tell me" (SPEC 2.3).
+ * student taps the term that went wrong; Fix it asks them to type what it should be (S-GUIDED rev 2: no choices to
+ * click through). A wrong-opposite row asks for the move that undoes its term (G-UNDO). No skip, no "tell me".
  * `label` is the classifier's answer: undefined while it is still coming, null when there is none.
  */
 // @spec S-GUIDED
@@ -34,6 +35,7 @@ export function Tutor({
   plan,
   label,
   onFix,
+  onMove,
   onRewrite,
   onStep,
   onEvent,
@@ -41,28 +43,93 @@ export function Tutor({
   plan: TutorPlan;
   label: string | null | undefined;
   onFix: (fixed: Fixed) => void;
+  /** The right move was typed for a wrong-opposite row (G-UNDO). */
+  onMove: () => void;
   onRewrite: () => void;
   onStep: (s: TutorStep) => void;
   /** Plain-words log of what the student does, for the teacher's live view (T-PUSH). */
   onEvent?: (say: string) => void;
 }) {
-  const [step, setStep] = useState<TutorStep>(plan.kind === "rewrite" ? "rewrite" : plan.skipFind ? "fix" : "find");
+  const [step, setStep] = useState<TutorStep>(plan.kind === "move" ? "move" : plan.kind === "rewrite" ? "rewrite" : plan.skipFind ? "fix" : "find");
   const [tried, setTried] = useState<number[]>([]);
-  // The label follows the classifier until the student's first pick, then freezes, so the choices never change
-  // under the student's finger but a late answer still shapes them.
+  // The label follows the classifier until the student's first answer, then freezes, so the expected answer and
+  // the hint never change under the student but a late answer still shapes them.
   const [frozen, setFrozen] = useState<string | null | undefined>(undefined);
   const fixLabel = frozen !== undefined ? frozen : effectiveLabel(plan, label);
-  const [picked, setPicked] = useState<number | null>(null);
-  const [wrongPicks, setWrongPicks] = useState<number[]>([]);
+  const [typed, setTyped] = useState("");
+  const [misses, setMisses] = useState(0);
   const [done, setDone] = useState(false);
+  const box = useRef<HTMLInputElement>(null);
   useEffect(() => onStep(step), [step, onStep]);
+  useEffect(() => {
+    if (step === "fix" || step === "move") box.current?.focus();
+  }, [step]);
 
   const vars = {
     term: plan.kind === "term" ? plan.terms[plan.target]!.text : "",
     prev: plan.prev,
     side: sideOf(plan),
   };
-  const choices: Choice[] = useMemo(() => (plan.kind === "term" ? choicesFor(plan, fixLabel) : []), [plan, fixLabel]);
+
+  /** The typed answer box and its Check button, shared by Fix it and the move step. */
+  const answer = (placeholder: string, label: string, onCheck: () => void) => (
+    <>
+      <div className="tut-answer">
+        <input
+          ref={box}
+          className="tut-input"
+          value={typed}
+          onChange={(e) => setTyped(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              onCheck();
+            }
+          }}
+          placeholder={placeholder}
+          maxLength={24}
+          autoComplete="off"
+          spellCheck={false}
+          aria-label={label}
+          disabled={done}
+        />
+        <button className="btn primary" onClick={onCheck} disabled={!typed.trim() || done}>
+          Check
+        </button>
+      </div>
+      <p className="tut-keys">{KEYS_NOTE}</p>
+    </>
+  );
+
+  if (plan.kind === "move") {
+    const check = () => {
+      if (!typed.trim() || done) return;
+      if (moveRight(plan, typed)) {
+        onEvent?.("Typed the right move");
+        setDone(true);
+        onMove();
+      } else {
+        onEvent?.(`Typed a wrong move: ${typed.trim()}`);
+        setMisses((n) => n + 1);
+        setTyped("");
+        box.current?.focus();
+      }
+    };
+    return (
+      <div className="tutor">
+        <p className="tut-step">[ 1 / 1 ]</p>
+        <p className="prompt">
+          <Say segs={movePrompt(plan.aimed, plan.why, plan.wrong)} />
+        </p>
+        {answer(MOVE_PLACEHOLDER, "the move that undoes it", check)}
+        {misses ? (
+          <p className="tut-hint" role="status">
+            {moveHint(plan.why)}
+          </p>
+        ) : null}
+      </div>
+    );
+  }
 
   if (plan.kind === "rewrite") {
     const hint = label && label !== "arithmetic-slip" && WORDING[label] ? WORDING[label]!.fixHint : REWRITE_HINT;
@@ -124,20 +191,21 @@ export function Tutor({
     );
   }
 
-  // Fix it
+  // Fix it: typed, checked exactly. A wrong answer gets the hint, never the answer (S-GUIDED rev 2).
   const w = wordingFor(fixLabel);
   const prompt = plan.skipFind ? SOLVED_FIX_PROMPT : w.fixPrompt;
   const check = () => {
-    if (picked === null || done) return;
-    const c = choices[picked]!;
-    if (c.right) {
-      onEvent?.("Picked the right fix");
+    if (!typed.trim() || done) return;
+    if (frozen === undefined) setFrozen(fixLabel);
+    if (fixRight(plan, fixLabel, typed)) {
+      onEvent?.("Typed the right fix");
       setDone(true);
       onFix(fixFor(plan, fixLabel));
     } else {
-      onEvent?.("Picked a wrong fix");
-      setWrongPicks((ws) => [...ws, picked]);
-      setPicked(null);
+      onEvent?.(`Typed a wrong fix: ${typed.trim()}`);
+      setMisses((n) => n + 1);
+      setTyped("");
+      box.current?.focus();
     }
   };
   return (
@@ -146,35 +214,10 @@ export function Tutor({
       <p className="prompt">
         <Say segs={fill(prompt, vars)} />
       </p>
-      <div className="tut-opts" role="radiogroup" aria-label="choices">
-        {choices.map((c, i) => {
-          const out = wrongPicks.includes(i);
-          return (
-            <button
-              key={c.text}
-              role="radio"
-              aria-checked={picked === i}
-              aria-disabled={out}
-              className={`tut-opt${picked === i ? " sel" : ""}${out ? " out" : ""}`}
-              onClick={() => {
-                if (out || done) return;
-                if (frozen === undefined) setFrozen(fixLabel);
-                setPicked(i);
-              }}
-            >
-              <TypedMath text={c.text.replace(/−/g, "-")} />
-            </button>
-          );
-        })}
-      </div>
-      <div className="btnrow">
-        <button className="btn primary" onClick={check} disabled={picked === null || done}>
-          Check
-        </button>
-      </div>
-      {wrongPicks.length ? (
+      {answer(plan.skipFind ? "type the number" : plan.sideFix && fixLabel === "combine-unlike" ? "type the whole side" : "type the term", "what it should be", check)}
+      {misses ? (
         <p className="tut-hint" role="status">
-          Not that one. <Say segs={fill(w.fixHint, vars)} />
+          Not quite. <Say segs={fill(w.fixHint, vars)} />
         </p>
       ) : null}
     </div>

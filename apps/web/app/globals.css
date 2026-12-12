@@ -175,14 +175,18 @@ svg.coil .gloss { fill: none; stroke: var(--ground); stroke-width: 1.1; stroke-l
 .tut-tiles { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font: 400 26px var(--font-math), serif; }
 .tut-tilewrap { display: inline-flex; align-items: center; gap: 10px; }
 .tut-eq { padding: 0 4px; }
-.tut-tile, .tut-opt { font: inherit; color: var(--ink); border: 2px solid var(--ink); background: #fff; cursor: pointer; }
+.tut-tile { font: inherit; color: var(--ink); border: 2px solid var(--ink); background: #fff; cursor: pointer; }
 .tut-tile { padding: 4px 12px; box-shadow: 3px 3px 0 var(--ink); }
 .tut-tile:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--ink); }
-.tut-tile.tried, .tut-opt.out { border-style: dashed; color: var(--disabled); box-shadow: none; cursor: default; transform: none; }
-.tut-tile:focus-visible, .tut-opt:focus-visible { outline: 2px dashed var(--ink); outline-offset: 3px; }
-.tut-opts { display: flex; flex-wrap: wrap; gap: 14px; font: 400 26px var(--font-math), serif; }
-.tut-opt { min-width: 72px; padding: 6px 18px; text-align: center; }
-.tut-opt.sel { background: var(--accent); color: #fff; font-weight: 700; transform: translate(-2px, -2px); box-shadow: 4px 4px 0 var(--ink); }
+.tut-tile.tried { border-style: dashed; color: var(--disabled); box-shadow: none; cursor: default; transform: none; }
+.tut-tile:focus-visible { outline: 2px dashed var(--ink); outline-offset: 3px; }
+/* Fix it and the move step: the student types the answer (S-GUIDED rev 2, G-UNDO) */
+.tut-answer { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.tut-input { width: 200px; height: 48px; box-sizing: border-box; padding: 4px 12px; border: 2px solid var(--ink); border-radius: 0; background: #fff; color: var(--ink); font: 400 26px var(--font-math), serif; box-shadow: 3px 3px 0 var(--ink); }
+.tut-input::placeholder { color: var(--muted); font-style: italic; font-size: 18px; }
+.tut-input:focus { outline: none; box-shadow: 4px 4px 0 var(--accent); }
+.tut-answer .btn { height: 48px; }
+.tut-keys { margin: -6px 0 0; font: 400 12px var(--font-mono), monospace; color: var(--muted); }
 .tut-hint { margin: 0; padding: 10px 14px; border-left: 4px solid var(--follow); background: #fffbea; font: 400 17px/1.45 var(--font-math), serif; }
 /* S-AUTOFIX: the wrong term fades out, the fix fades in */
 .fade-out, .fade-in { display: inline-block; }
