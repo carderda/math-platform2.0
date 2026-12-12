@@ -108,14 +108,22 @@ export function planTutor(problem: string, rawLines: readonly string[], firstMis
   const base = { line: firstMistake, prev, wrong };
   // G-NONE rev 2: x written under a line with no x left (x = 0 under −8 = −8): the question is true or false, not
   // which number. Rewriting asks it (Tutor's ANSWER_PROMPT); a term fix would make the student type a number.
-  if (numbersOnlyLine(prev) && /x/i.test(wrong)) return { kind: "rewrite", ...base };
+  // A wrong answer in words there (all x under 5 = 9, "-2 = -2 false") gets the same talk.
+  if (numbersOnlyLine(prev) && (/x/i.test(wrong) || conclusionOf(wrong))) return { kind: "rewrite", ...base };
+  // Any other line in words has no terms to tap: rewrite it (round 3: splitTerms threw on "33 = 33 true").
+  if (conclusionOf(wrong)) return { kind: "rewrite", ...base };
   // With both-sides rows above, judge against what those rows give (−4x − 1 = −9, +1 +1 → −4x = −8), so the
   // wrong term is the one that breaks the student's own move; fall back to the equation above.
   const ref = expectedBefore(problem, lines, firstMistake);
   const byRef = ref ? wrongTerm(ref, wrong) : null;
   const wt = byRef ?? wrongTerm(prev, wrong);
   const judgeAgainst = byRef ? ref! : prev;
-  const terms = splitTerms(wrong);
+  let terms: ReturnType<typeof splitTerms>;
+  try {
+    terms = splitTerms(wrong);
+  } catch {
+    terms = null;
+  }
   if (!wt || !terms) return { kind: "rewrite", ...base };
   const target = terms.findIndex((t) => t.start === wt.term.start);
   if (target < 0) return { kind: "rewrite", ...base };

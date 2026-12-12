@@ -6,6 +6,14 @@ import { typedTokens } from "../lib/latex";
 export function TypedMath({ text }: { text: string }) {
   // G-NONE: the answer in words ("no solution", "all x") is written as words, not as maths symbols.
   if (conclusionOf(text)) return <span className="typed words">{text.trim()}</span>;
+  // Words after the maths ("33 true", "9 false, so no solution") stay words with their space (round 3: "33true").
+  const tail = /^(.*?[\d)x])\s+([a-wyz][a-z ,']*)\.?$/i.exec(text.trim());
+  if (tail && /[a-z]{2}/i.test(tail[2]!))
+    return (
+      <>
+        <TypedMath text={tail[1]!} /> <span className="typed words">{tail[2]!.trim()}</span>
+      </>
+    );
   return (
     <span className="typed">
       {typedTokens(text).map((k, i, all) => {
