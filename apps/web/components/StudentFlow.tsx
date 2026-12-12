@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { type Attempt, lastLabel, recordAttempt, withLabel } from "../lib/attempts";
-import { type Marking, isOpLine, markWorking, previousEquation, workingLines } from "../lib/marks";
+import { type Marking, canSubmitAfter, isOpLine, markWorking, previousEquation, workingLines } from "../lib/marks";
 import { stateNote } from "../lib/step-wording";
 import { afterParam } from "../lib/problems";
 import { splitAtEquals } from "../lib/split";
@@ -268,10 +268,12 @@ export function StudentFlow({
 
   const unreadable = marking?.kind === "unreadable" ? marking.lines : [];
   const after = afterParam(lastLabel(attempts));
+  // G-UNFINISHED: the line the working would end on if Submit were pressed now (the draft counts).
+  const lastLine = (editing !== null ? lines.map((l, i) => (i === editing ? draft : l)) : [...lines, draft]).filter((l) => l.trim()).at(-1);
   const controls =
     phase === "start" ? (
       <>
-        <p className="note">Solve for <i>x</i>. Write what you do to each side on its own line (e.g. −2x −2x), then the new equation. Type / for ÷ and * for ×. If the x terms cancel, finish with <i>no solution</i> or <i>all x</i>. Nothing is marked until you submit.</p>
+        <p className="note">Solve for <i>x</i>. Write what you do to each side on its own line (e.g. −2x −2x), then the new equation. Type / for ÷ and * for ×. If the x terms cancel, finish with <i>no solution</i> or <i>all x</i>. Submit when you reach the answer; nothing is marked before that.</p>
         <div className="btnrow">
           <button className="btn primary" onClick={() => { setPhase("work"); focus(); }}>Start</button>
         </div>
@@ -282,7 +284,7 @@ export function StudentFlow({
           <button className="btn" onClick={commit} disabled={!draft.trim() && editing === null}>
             {editing !== null ? "Save line" : "Add line"}
           </button>
-          <button className="btn primary" onClick={() => submit()} disabled={editing !== null ? lines.length <= 1 && !draft.trim() : lines.length === 0 && !draft.trim()}>
+          <button className="btn primary" onClick={() => submit()} disabled={!canSubmitAfter(lastLine)}>
             Submit
           </button>
         </div>
