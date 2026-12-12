@@ -188,11 +188,18 @@ export function Working({
       })}
       {marking?.kind === "marked" && (marking.state === "unfinished" || marking.state === "simplify") ? (
         <div className="row">
-          <div className="eqn ghostline" data-ghost aria-label="the next line: x on its own">
-            <span className="l"><TypedMath text="x" /></span>
-            <span>=</span>
-            <span className="r">?</span>
-          </div>
+          {marking.needs === "words" ? (
+            // G-NONE: no x left; what's missing is the answer in words.
+            <div className="eqn ghostline words" data-ghost aria-label="the next line: what this tells you about x">
+              <span className="ghost-ask">? What does this line tell you about <i>x</i>?</span>
+            </div>
+          ) : (
+            <div className="eqn ghostline" data-ghost aria-label="the next line: x on its own">
+              <span className="l"><TypedMath text="x" /></span>
+              <span>=</span>
+              <span className="r">?</span>
+            </div>
+          )}
           <div className="mark"><span className="chip go">{marking.state === "simplify" ? "SIMPLIFY" : "NOT FINISHED"}</span></div>
         </div>
       ) : null}

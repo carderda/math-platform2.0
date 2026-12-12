@@ -1,4 +1,4 @@
-import { type Lin, Q, type TermSpan, type WrongOp, checkSolution, expectedBefore, lin, parseEquation, parseExpr, sameMove, splitTerms, wrongTerm } from "@mf/engine";
+import { type Lin, Q, type TermSpan, type WrongOp, checkSolution, expectedBefore, lin, parseEquation, parseExpr, sameMove, solveText, splitTerms, wrongTerm } from "@mf/engine";
 import type { Marking } from "./marks";
 import { previousEquation, workingLines } from "./marks";
 import { wordingFor } from "./tutor-wording";
@@ -129,8 +129,9 @@ export function planTutor(problem: string, rawLines: readonly string[], firstMis
 
   const skipFind = terms.length === 2 && terms.some((u) => u.value.b.isZero() && u.value.a.eq(Q.ONE));
   const sideFix = sideFixFor(problem, lines, firstMistake, prev, wrong, t);
-  // A line with no x left can't be repaired by one term into a useful step.
-  const noX = terms.every((u) => u.value.a.isZero());
+  // A line with no x left can't be repaired by one term into a useful step, unless the x terms were meant to
+  // cancel (no solution or every x, G-NONE): then 3 = 7 for 3 = 5 is one wrong number.
+  const noX = terms.every((u) => u.value.a.isZero()) && solveText(judgeAgainst).kind === "unique";
   if (noX || !explainable(judgeAgainst, terms, t, wt.expected)) {
     if (sideFix && !noX) return { kind: "term", ...base, terms, target, skipFind: false, fixed, expected: wt.expected, sideFix, sideMode: true };
     return { kind: "rewrite", ...base };

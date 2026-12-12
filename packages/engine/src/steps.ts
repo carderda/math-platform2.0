@@ -6,7 +6,7 @@ import { type Solution, isSolvedForm, sameSolution, solveEquation } from "./solv
 import { splitTerms } from "./term";
 
 /**
- * The step grader (SPEC section 2a, Year 7): a working is equation lines and both-sides rows. Each move on both
+ * The step grader (SPEC section 2a, Grade 8): a working is equation lines and both-sides rows. Each move on both
  * sides needs its row; the rows are marked on their own; "right" and "finished" are separate verdicts.
  * Pure and deterministic. It is the only grader: `checkSolution` (classifier, eval) reads its verdicts (G-ONE).
  */
@@ -125,7 +125,7 @@ const showTerm = (v: Lin): string => {
 export type WrongOp = "same-term" | "inverse";
 
 /**
- * What a right-on-both-sides move does for this equation (Year 7: every move should undo something).
+ * What a right-on-both-sides move does for this equation (Grade 8: every move should undo something).
  * "useful": it cancels a term or makes progress; "extra": it cancels nothing; "wrong-op": it is aimed at a term
  * but uses the wrong opposite, with the move that would undo that term.
  */
@@ -174,7 +174,7 @@ const sameUpToSwap = (p: Equation, q: Equation): boolean =>
 export function movesLeft(eq: Equation): number {
   const { a, b } = eq.lhs;
   const { a: c, b: d } = eq.rhs;
-  if (a.eq(c)) return 0; // no unique solution: nothing to count
+  if (a.eq(c)) return a.isZero() ? 0 : 1; // no unique solution: one move takes the x terms away (G-NONE)
   const one = (q: Q) => (q.eq(Q.ONE) ? 0 : 1);
   const keepLeft = (c.isZero() ? 0 : 1) + (b.isZero() ? 0 : 1) + one(a.sub(c));
   const keepRight = (a.isZero() ? 0 : 1) + (d.isZero() ? 0 : 1) + one(c.sub(a));
@@ -193,6 +193,8 @@ export type StepGrade =
       skipped: number;
       /** A check line: x put back in to test the answer. Right; not part of the solving. */
       check?: boolean;
+      /** G-NONE: the answer written in words ("no solution", "all x"). */
+      conclusion?: "none" | "all";
       /** = used as "gives" (T-CHAIN): wrong, labelled equals-chain by the checker. */
       chain?: boolean;
       /** Same solution as the line above, but a move written into it is not done to both sides (G-METHOD). */
@@ -234,6 +236,8 @@ export interface StepResult {
   finalAnswer: Solution | null;
   /** Nothing crossed or unreadable, finished, and the problem's answer. SOLVED also needs every move shown. */
   correct: boolean;
+  /** When not finished: what the missing last line is, x = number, or the answer in words (G-NONE). */
+  needs: "x" | "words";
 }
 
 /** "x = 2", "-8 = x", "x = 3/2", "x = 2.5": x alone on one side and a number in simplest form on the other. */
@@ -255,6 +259,24 @@ export function finishedText(line: string): boolean {
 }
 
 const isEqLine = (s: string): boolean => s.includes("=");
+
+/**
+ * G-NONE (8.EE.C.7a): the answer written in words once the x terms are gone: "no solution", or "all x" and the
+ * other ways a Grade 8 student says every x works. Null for anything else.
+ */
+// @spec G-NONE
+export function conclusionOf(line: string): "none" | "all" | null {
+  const t = line
+    .toLowerCase()
+    .replace(/[.!]/g, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(/^(so|therefore|answer:?) /, "");
+  if (/^(no solutions?|there is no solution|none|no x works)$/.test(t)) return "none";
+  if (/^(all x|every x|any x|all values( of x)?|all (real )?numbers|any number|infinitely many( solutions)?|infinite solutions|x can be any number|x is any number)$/.test(t)) return "all";
+  return null;
+}
+
 
 // ---------------------------------------------------------------- moves written into a line (G-INLINE, G-METHOD)
 
@@ -378,6 +400,18 @@ const negated = (p: Equation, q: Equation): boolean => {
   return sameUpToSwap({ lhs: n(p.lhs), rhs: n(p.rhs) }, q);
 };
 
+/**
+ * G-NONE: an equation with no solution keeps its mismatch (left number minus right, once the x terms match) under
+ * + and −, scales it under × and ÷, and flips its sign when the sides swap. 3 = 7 after −2x on 2x + 3 = 2x + 5 is a
+ * slip, not a skipped move.
+ */
+function sameMismatch(eq: Equation, ref: Equation): boolean {
+  const d = eq.lhs.b.sub(eq.rhs.b), r = ref.lhs.b.sub(ref.rhs.b);
+  const ks: Q[] = [Q.ONE];
+  for (const [p, q] of [[eq.lhs.a, ref.lhs.a], [eq.rhs.a, ref.rhs.a], [eq.lhs.a, ref.rhs.a], [eq.rhs.a, ref.lhs.a]] as const) if (!p.isZero() && !q.isZero()) ks.push(p.div(q));
+  return ks.some((k) => d.eq(r.mul(k)) || d.eq(r.mul(k).neg()));
+}
+
 /** Grades a working (blank lines already removed) against its problem. */
 // @spec G-MOVE
 export function gradeSteps(problem: string, lines: readonly string[]): StepResult {
@@ -397,6 +431,23 @@ export function gradeSteps(problem: string, lines: readonly string[]): StepResul
   let rowsSince = 0;
 
   for (const [i, text] of lines.entries()) {
+    const said = conclusionOf(text);
+    if (said) {
+      // G-NONE: the answer in words. It must agree with the line above; reached with x still there, moves are missing.
+      rows.push(null);
+      eqs.push(null);
+      const sol: Solution = { kind: said };
+      const ok = sameSolution(sol, prevSol);
+      if (!ok && firstMistake === null) firstMistake = i + 1;
+      // x = x (or 3x = 3x) already reads as "every x"; anything else with x in it still has a move to show.
+      const xLeft = expected !== null && !(expected.lhs.a.isZero() && expected.rhs.a.isZero()) && !(linEq(expected.lhs, expected.rhs));
+      const gap = ok && !wrongMoveBefore && xLeft;
+      wrongMoveBefore = false;
+      steps.push({ kind: "eq", verdict: ok ? "ok" : "wrong", followThrough: ok && !sameSolution(sol, problemSol), gap, skipped: gap ? Math.max(1, movesLeft(expected!)) : 0, conclusion: said });
+      prevSol = sol;
+      rowsSince = 0;
+      continue;
+    }
     if (isEqLine(text)) {
       rows.push(null);
       let eq: Equation;
@@ -418,7 +469,8 @@ export function gradeSteps(problem: string, lines: readonly string[]): StepResul
         continue;
       }
       // A check: x put back in, no x left, both sides equal ("4(2) - 1 = 8(2) - 9"). Right, and changes nothing.
-      if (eq.lhs.a.isZero() && eq.rhs.a.isZero() && eq.lhs.b.eq(eq.rhs.b)) {
+      // Not when the line above already had every x as its answer: then 6 = 6 is a step (G-NONE).
+      if (eq.lhs.a.isZero() && eq.rhs.a.isZero() && eq.lhs.b.eq(eq.rhs.b) && prevSol.kind === "unique") {
         eqs.push(null);
         steps.push({ kind: "eq", verdict: "ok", followThrough: false, gap: false, skipped: 0, check: true });
         continue;
@@ -432,7 +484,9 @@ export function gradeSteps(problem: string, lines: readonly string[]): StepResul
       const shown = expected && !followsWrongMove ? inlineMove(text, expected, eq) : "none";
       const shownPrev = rowsSince && !followsWrongMove ? inlineMove(text, lastEq, eq) : shown;
       const badMove = !followsWrongMove && sameSolution(sol, prevSol) && (shown === "inconsistent" || (shown !== "consistent" && shownPrev === "inconsistent"));
-      const ok = (sameSolution(sol, prevSol) || followsWrongMove) && !badMove;
+      // G-NONE: every false line has "no solution", so for those the numbers must also be what the moves give.
+      const numbersKept = sol.kind !== "none" || followsWrongMove || sameMismatch(eq, expected ?? lastEq);
+      const ok = (sameSolution(sol, prevSol) || followsWrongMove) && !badMove && numbersKept;
       if (!ok && firstMistake === null) firstMistake = i + 1;
       const gap = ok && expected !== null && !sameUpToSwap(eq, expected) && !negated(eq, expected) && shown !== "consistent";
       const skipped = gap && expected ? Math.max(1, movesLeft(expected) - movesLeft(eq)) : 0;
@@ -500,16 +554,20 @@ export function gradeSteps(problem: string, lines: readonly string[]): StepResul
   else if (steps.some((s) => s.kind === "op" && s.verdict !== "ok")) state = "op-problem";
   else if (steps.some((s) => s.kind === "eq" && s.gap)) state = "gaps";
   else if (!lastStep || lastStep.kind !== "eq") state = "unfinished";
-  else if (finishedText(collapseChain(lines[last]!) ?? lines[last]!)) state = "solved";
+  else if (lastStep.conclusion || finishedText(collapseChain(lines[last]!) ?? lines[last]!)) state = "solved";
   else state = isSolvedForm(eqs[last]!) || isSolvedForm({ lhs: eqs[last]!.rhs, rhs: eqs[last]!.lhs }) ? "simplify" : "unfinished";
 
   const wrongRow = steps.findIndex((s) => s.kind === "op" && s.verdict === "wrong-op");
   const firstWrong = [firstMistake, wrongRow >= 0 ? wrongRow + 1 : null].filter((n): n is number => n !== null).reduce<number | null>((a, n) => (a === null ? n : Math.min(a, n)), null);
-  const finished = lastStep?.kind === "eq" && !lastStep.check && finishedText(collapseChain(lines[last]!) ?? lines[last]!);
+  const said = lastStep?.kind === "eq" ? lastStep.conclusion : undefined;
+  const finished = lastStep?.kind === "eq" && !lastStep.check && (!!said || finishedText(collapseChain(lines[last]!) ?? lines[last]!));
   const lastRead = [...eqs].reverse().find((e): e is Equation => e !== null);
-  const finalAnswer = lastRead ? solveEquation(lastRead) : null;
+  const finalAnswer: Solution | null = said ? { kind: said } : lastRead ? solveEquation(lastRead) : null;
+  // G-NONE: stopped on a numbers-only line (3 = 5, 6 = 6): what's missing is the answer in words, not x = number.
+  const lastEqRead = lastStep?.kind === "eq" && !said ? eqs[last] : null;
+  const needs: "x" | "words" = lastEqRead && lastEqRead.lhs.a.isZero() && lastEqRead.rhs.a.isZero() ? "words" : "x";
   const correct = firstWrong === null && state !== "unclear" && finished && finalAnswer !== null && sameSolution(finalAnswer, problemSol);
-  return { steps, firstMistake, state, tip: state === "solved" ? tipFor(problemEq, lines, steps, rows, eqs) : null, firstWrong, finished, problemSolution: problemSol, finalAnswer, correct };
+  return { steps, firstMistake, state, tip: state === "solved" ? tipFor(problemEq, lines, steps, rows, eqs) : null, firstWrong, finished, problemSolution: problemSol, finalAnswer, correct, needs };
 }
 
 /** G-TIP: one note, the first rule that applies. */
@@ -574,7 +632,7 @@ const fmtTerm = (v: Lin): string | null => {
 /**
  * The both-sides row a correct single move from `prev` to `next` would need, as a student would write it
  * ("−8x −8x", "÷ (−4) ÷ (−4)"), or null when none is needed (collecting, swapping) or no single move fits.
- * Used to give simulated students full Year 7 working.
+ * Used to give simulated students full Grade 8 working.
  */
 // @spec G-OPS
 export function inferOpRow(prev: Equation, next: Equation): string | null {
@@ -599,7 +657,7 @@ export function inferOpRow(prev: Equation, next: Equation): string | null {
 
 /**
  * Like `inferOpRow`, but a line that moved an x-term and a number at once gets two rows (x-term first), as a
- * Year 7 student would write them. Null when no move or pair of moves fits.
+ * Grade 8 student would write them. Null when no move or pair of moves fits.
  */
 // @spec G-OPS
 export function inferOpRows(prev: Equation, next: Equation): string[] | null {

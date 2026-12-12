@@ -1,4 +1,4 @@
-import { type Bug, FAMILIES, MISCONCEPTION_IDS, checkSolution, makeProblem, makeRng, renderEq, simulateWrong } from "@mf/engine";
+import { type Bug, FAMILIES, MISCONCEPTION_IDS, checkSolution, makeProblem, makeRng, makeSpecialProblem, renderEq, simulateWrong } from "@mf/engine";
 
 const isMisconception = (s: string | null | undefined): s is Bug => !!s && (MISCONCEPTION_IDS as readonly string[]).includes(s);
 
@@ -17,6 +17,11 @@ export function pickProblem(seed: number, after?: string | null): { text: string
   const rng = makeRng(seed);
   // equals-chain depends on how the line is written, not on the problem, so any fresh problem will do.
   const target = isMisconception(after) && after !== "equals-chain" ? after : null;
+  // G-MIX: about 1 in 8 fresh problems has no solution or every x (8.EE.C.7a); never right after a misconception,
+  // where the next problem must have one answer that repeating the mistake would miss.
+  // Its own stream, so every other seed keeps the problem it always had (links in PRs and notes stay valid).
+  const special = makeRng(seed * 7919 + 9);
+  if (!after && special.next() < 1 / 8) return { text: makeSpecialProblem(special.chance(0.5) ? "none" : "all", special), repeated: null };
   for (let tries = 0; tries < 400; tries++) {
     const family = FAMILIES[Math.floor(rng.next() * FAMILIES.length)]!;
     const got = makeProblem(family, rng);

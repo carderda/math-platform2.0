@@ -242,3 +242,43 @@ export function generateCorrect(opts: { seed: number; count: number }): GenItem[
   }
   return out;
 }
+
+/**
+ * G-MIX / G-NONE (8.EE.C.7a): an equation whose x terms cancel, with no solution or every x as its answer.
+ * Shaped like the one-answer families (a bracket to expand, like terms to collect, a minus bracket) so the
+ * student can't tell from the look of it.
+ */
+// @spec G-MIX
+export function makeSpecialProblem(kind: "none" | "all", rng: Rng): string {
+  for (let tries = 0; tries < 50; tries++) {
+    const shape = rng.pick(["bracket", "like", "minusBracket"] as const);
+    let L: Term[], xs: number, k: number;
+    if (shape === "bracket") {
+      const m = rng.int(2, 6), p = rng.nz(-8, 8);
+      L = [{ k: "br", m, inner: [X(1), N(p)] }];
+      if (rng.chance(0.4)) {
+        const extra = rng.nz(-3, 4);
+        L.push(X(extra));
+        xs = m + extra;
+      } else xs = m;
+      k = m * p;
+    } else if (shape === "like") {
+      const a = rng.int(2, 7), c = rng.nz(-4, 5), b = rng.nz(-12, 12);
+      L = rng.chance(0.5) ? [X(a), N(b), X(c)] : [N(b), X(a), X(c)];
+      xs = a + c;
+      k = b;
+    } else {
+      const a = rng.int(2, 6), p = rng.nz(-8, 8);
+      L = [X(a), { k: "br", m: -1, inner: [X(1), N(p)] }];
+      xs = a - 1;
+      k = -p;
+    }
+    if (xs === 0) continue;
+    const q = kind === "all" ? k : k + rng.nz(-6, 6);
+    const R: Term[] = drop0(rng.chance(0.5) ? [X(xs), N(q)] : [N(q), X(xs)]);
+    const text = renderEq({ L, R });
+    const sol = checkSolution(text, []).problemSolution;
+    if (sol.kind === kind) return text;
+  }
+  return kind === "all" ? "3(x + 2) = 3x + 6" : "2(x + 1) = 2x + 5";
+}

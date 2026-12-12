@@ -21,6 +21,12 @@ export const SOLVED_FIX_PROMPT = "What should x equal?";
 export const REWRITE_PROMPT = "Something on the line marked ✕ doesn't follow from {prev}. Rewrite it.";
 /** The rewrite hint when no label fits: there is no single side to point at. */
 export const REWRITE_HINT = "Each line must balance like the one above. Check both sides against {prev}.";
+/**
+ * G-NONE: the line above has no x left (3 = 5, 6 = 6) and the answer line is wrong. The rule, not the answer: the
+ * student still has to decide whether {prev} is true or false.
+ */
+export const ANSWER_PROMPT = "{prev} has no x left in it. Is it true or false?";
+export const ANSWER_HINT = "Never true, whatever x is: write no solution. Always true, whatever x is: write all x.";
 
 export const GENERIC: Wording = {
   nudge1: "Compare this line with {prev}. What changed?",

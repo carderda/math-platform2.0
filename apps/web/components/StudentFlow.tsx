@@ -251,7 +251,7 @@ export function StudentFlow({
   const controls =
     phase === "start" ? (
       <>
-        <p className="note">Solve for <i>x</i>. Write what you do to each side on its own line (e.g. −2x −2x), then the new equation. Nothing is marked until you submit.</p>
+        <p className="note">Solve for <i>x</i>. Write what you do to each side on its own line (e.g. −2x −2x), then the new equation. If the x terms cancel, finish with <i>no solution</i> or <i>all x</i>. Nothing is marked until you submit.</p>
         <div className="btnrow">
           <button className="btn primary" onClick={() => { setPhase("work"); focus(); }}>Start</button>
         </div>
