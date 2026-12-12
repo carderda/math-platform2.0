@@ -1,4 +1,4 @@
-import { type StepState, type StepTip, gradeSteps, parseOpRow } from "@mf/engine";
+import { type StepState, type StepTip, type WrongOp, gradeSteps, parseOpRow } from "@mf/engine";
 
 /**
  * What the student sees beside one working line after Submit. Equation lines: correct / mistake / follow.
@@ -23,8 +23,8 @@ export type Marking =
       firstMistake: number | null;
       /** First line crossed on screen: that line, or a wrong-opposite row above it (G-ONE); what the classifier labels. */
       firstCrossed: number | null;
-      /** For each line: the move that would undo the term a wrong-op row aimed at ("÷ 3"), else null. */
-      undo?: (string | null)[];
+      /** For each wrong-opposite row: the term it aimed at ("3x"), why it's wrong, and the move that undoes it ("÷ 3"); else null. */
+      wrongRows?: ({ aimed: string; why: WrongOp; undo: string } | null)[];
       /** Every line right, every move shown, and the last line is x = a number in simplest form. */
       solved: boolean;
       state: StepState;
@@ -70,6 +70,6 @@ export function markWorking(problem: string, rawLines: readonly string[]): Marki
   });
   const gaps = g.steps.map((s) => s.kind === "eq" && s.gap);
   const skipped = g.steps.map((s) => (s.kind === "eq" ? s.skipped : 0));
-  const undo = g.steps.map((s) => (s.kind === "op" && s.undo ? s.undo : null));
-  return { kind: "marked", marks, gaps, skipped, undo, firstMistake: g.firstMistake, firstCrossed: g.firstWrong, solved: g.state === "solved", state: g.state, tip: g.tip };
+  const wrongRows = g.steps.map((s) => (s.kind === "op" && s.undo && s.wrongOp && s.aimed ? { aimed: s.aimed, why: s.wrongOp, undo: s.undo } : null));
+  return { kind: "marked", marks, gaps, skipped, wrongRows, firstMistake: g.firstMistake, firstCrossed: g.firstWrong, solved: g.state === "solved", state: g.state, tip: g.tip };
 }

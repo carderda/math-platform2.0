@@ -133,3 +133,38 @@ export function fill(template: string, vars: { term: string; prev: string; side:
   }
   return out;
 }
+
+// ---------------------------------------------------------------- G-UNDO: a wrong-opposite row
+
+/**
+ * What the tutor asks when a row used the wrong opposite: what the term means, then "what undoes it?".
+ * Never names the move (Carson, 12 Dec 2026). Maths pieces come back as segments so the page can typeset them.
+ */
+// @spec G-UNDO
+export function movePrompt(aimed: string, why: "same-term" | "inverse", row: string): Segment[] {
+  const m = (s: string): Segment => ({ math: s.replace(/−/g, "-") });
+  const t = (s: string): Segment => ({ text: s });
+  if (why === "same-term") {
+    const part = (row.trim().split(/\s{2,}|\s(?=[+\-−×÷*/])/)[0] ?? row).trim();
+    return [m(part), t(" adds another "), m(aimed), t(" instead of cancelling it. What do you do to both sides to cancel "), m(aimed), t("?")];
+  }
+  const num = (n: string, neg: string) => (neg ? `(−${n})` : n);
+  let r = /^(−?)(\d+)x$/.exec(aimed);
+  if (r) return [m(aimed), t(" means "), m(`${num(r[2]!, r[1]!)} × x`), t(". What do you do to both sides to undo "), m(`× ${num(r[2]!, r[1]!)}`), t("?")];
+  r = /^(−?)x\/(\d+)$/.exec(aimed);
+  if (r) return [m(aimed), t(" means "), m(`x ÷ ${num(r[2]!, r[1]!)}`), t(". What do you do to both sides to undo "), m(`÷ ${num(r[2]!, r[1]!)}`), t("?")];
+  r = /^(−?)\((\d+\/\d+)\)x$/.exec(aimed);
+  if (r) return [m(aimed), t(" means "), m(`${num(r[2]!, r[1]!)} × x`), t(". What do you do to both sides to undo "), m(`× ${num(r[2]!, r[1]!)}`), t("?")];
+  return [t("What do you do to both sides to undo "), m(aimed), t("?")];
+}
+
+/** After a wrong move: the rule, not the answer. */
+export const moveHint = (why: "same-term" | "inverse"): string =>
+  why === "same-term"
+    ? "Not quite. To cancel a term, do its opposite to both sides: the opposite of + is −, and of − is +."
+    : "Not quite. Undo × by dividing and ÷ by multiplying, by the same number.";
+
+/** Under the box where the student types. */
+export const MOVE_PLACEHOLDER = "type the move";
+/** How to type the operations (UX review, 12 Dec 2026: only / worked and nothing said so). */
+export const KEYS_NOTE = "Type / for ÷ and * for ×.";

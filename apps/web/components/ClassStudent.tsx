@@ -48,7 +48,7 @@ export function ClassStudent({ classId, problems, name: asked }: { classId: stri
   // The label comes from the classifier once the student has submitted.
   useEffect(() => {
     const m = q < problems.length && lines.length ? markWorking(problem, lines) : null;
-    const bad = m?.kind === "marked" ? m.firstMistake : null;
+    const bad = m?.kind === "marked" ? m.firstCrossed : null; // a wrong-opposite row is a slip too (G-ONE)
     const now = Date.now();
     setSlips((prev) => {
       let next = prev;

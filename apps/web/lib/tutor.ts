@@ -1,19 +1,15 @@
-import { type Lin, Q, type TermSpan, checkSolution, expectedBefore, lin, parseEquation, splitTerms, wrongTerm } from "@mf/engine";
+import { type Lin, Q, type TermSpan, type WrongOp, checkSolution, expectedBefore, lin, parseEquation, parseExpr, sameMove, splitTerms, wrongTerm } from "@mf/engine";
+import type { Marking } from "./marks";
 import { previousEquation, workingLines } from "./marks";
 import { wordingFor } from "./tutor-wording";
 
 /**
  * The tutor after a marked Submit (SPEC section 2 steps 3-4): the student finds the wrong term on the first
- * crossed line, then picks what it should be; the right pick fixes that line and erases the lines below it.
+ * crossed line, then types what it should be; the right answer fixes that line and erases the lines below it.
+ * A wrong-opposite row instead asks for the move that undoes its term (G-UNDO).
  * Pure: the page holds the state, this decides what the steps are.
  */
 // @spec S-GUIDED
-
-/** One choice in Fix it. `fixed` is the line it would make; only the right choice is applied. */
-export interface Choice {
-  text: string;
-  right: boolean;
-}
 
 /** Where the replacement sits in the fixed line (to fade it in), and what it replaces in the wrong line (to fade out). */
 export interface Fixed {
@@ -56,7 +52,49 @@ export type TutorPlan =
       line: number;
       prev: string;
       wrong: string;
+    }
+  | {
+      /** A wrong-opposite row: the student types the move that undoes the term it aimed at (G-UNDO). */
+      kind: "move";
+      /** 1-based number of the row. */
+      line: number;
+      prev: string;
+      /** The row as written. */
+      wrong: string;
+      /** The term the row aimed at, as in a line: "3x", "x/2", "−3". */
+      aimed: string;
+      why: WrongOp;
+      /** The move that undoes it ("÷ 3"): checked against, never shown before the student types it. */
+      undo: string;
     };
+
+/**
+ * The tutor's plan for what the screen crosses first: a wrong-opposite row (G-UNDO), or else the first
+ * crossed equation line.
+ */
+// @spec G-UNDO
+export function planFor(problem: string, rawLines: readonly string[], m: Extract<Marking, { kind: "marked" }>): TutorPlan | null {
+  const n = m.firstCrossed;
+  const row = n !== null ? m.wrongRows?.[n - 1] : null;
+  if (n !== null && row) {
+    const lines = workingLines(rawLines);
+    return { kind: "move", line: n, prev: previousEquation(problem, lines, n), wrong: lines[n - 1]!, ...row };
+  }
+  return planTutor(problem, rawLines, m.firstMistake);
+}
+
+/** The working after the right move is typed: the row rewritten, the line under it what that row gives, the rest erased. */
+// @spec G-UNDO
+export function applyMove(problem: string, rawLines: readonly string[], plan: Extract<TutorPlan, { kind: "move" }>): string[] {
+  const lines = workingLines(rawLines).slice(0, plan.line - 1);
+  const u = plan.undo.replace(/\s+/g, "");
+  const row = `${u} ${u}`;
+  const next = expectedBefore(problem, [...lines, row], plan.line + 1);
+  return next ? [...lines, row, next] : [...lines, row];
+}
+
+/** Whether the move typed undoes the term (÷3, / 3, ÷ 3 ÷ 3 all count). */
+export const moveRight = (plan: Extract<TutorPlan, { kind: "move" }>, typed: string): boolean => sameMove(typed, plan.undo);
 
 const norm = (s: string): string => s.replace(/\s+/g, " ").trim();
 
@@ -194,115 +232,29 @@ export function sideText(v: Lin): string {
   return s.startsWith("+ ") ? s.slice(2) : s.replace(/^− /, "−");
 }
 
-const coef = (v: Lin): Q => (v.a.isZero() ? v.b : v.a);
-const sameKind = (v: Lin, c: Q): Lin => (v.a.isZero() ? lin(0, c) : lin(c, 0));
-const otherKind = (v: Lin, c: Q): Lin => (v.a.isZero() ? lin(c, 0) : lin(0, c));
+/** What Fix it expects: a whole side for combine-unlike, otherwise the term. */
+export const answerFor = (plan: Extract<TutorPlan, { kind: "term" }>, label: string | null): Lin =>
+  plan.sideFix && (plan.sideMode || label === "combine-unlike") ? plan.sideFix.right : plan.expected;
 
-/** Distractors per misconception, from the right term c and the student's term s (teacher pass, 10 Dec 2026). */
-function distractors(label: string | null, c: Lin, s: Lin, prev: string): Lin[] {
-  const cq = coef(c);
-  const sq = coef(s);
-  const k = (p: Q, q: Q): Q | null => (q.isZero() ? null : p.div(q));
-  const out: (Lin | null)[] = [];
-  switch (label) {
-    case "transpose-sign":
-    case "minus-bracket":
-      out.push(otherKind(c, cq), otherKind(c, sq));
-      break;
-    case "distribute-first": {
-      const m = k(cq, sq);
-      out.push(m ? sameKind(c, sq.add(m)) : null, otherKind(c, cq));
-      break;
-    }
-    case "divide-some-terms": {
-      const m = k(sq, cq);
-      out.push(m ? sameKind(c, sq.mul(m)) : null, m ? sameKind(c, sq.sub(m)) : null);
-      break;
-    }
-    case "fraction-one-term": {
-      const m = k(cq, sq);
-      out.push(m ? sameKind(c, sq.add(m)) : null, m ? sameKind(c, sq.div(m)) : null);
-      break;
-    }
-    case "neg-coef-sign": {
-      try {
-        const e = parseEquation(prev);
-        const a = e.lhs.a.sub(e.rhs.a);
-        const mag = a.sign() < 0 ? a.neg() : a;
-        out.push(sameKind(c, cq.mul(mag)));
-      } catch {
-        /* fall through to the generic pool */
-      }
-      break;
-    }
-    case "miscopied":
-    case "arithmetic-slip":
-      out.push(sameKind(c, cq.add(Q.ONE)), sameKind(c, cq.sub(Q.ONE)));
-      break;
+/**
+ * Whether what the student typed in Fix it is the answer, exactly (any equal form: 7, +7, + 7; 3x, +3x).
+ * Unreadable input is simply not right. No choices: they could be guessed by clicking through (S-GUIDED rev 2).
+ */
+// @spec S-GUIDED
+export function fixRight(plan: Extract<TutorPlan, { kind: "term" }>, label: string | null, typed: string): boolean {
+  const t = typed.trim().replace(/^\+\s*/, "");
+  if (!t) return false;
+  let v: Lin;
+  try {
+    v = parseExpr(t);
+  } catch {
+    return false;
   }
-  // Generic pool, also the top-up when a rule's distractor is unusable.
-  out.push(sameKind(c, cq.neg()), sameKind(c, cq.add(cq.sub(sq))), otherKind(c, cq), sameKind(c, cq.add(Q.ONE)), sameKind(c, cq.sub(Q.ONE)));
-  return out.filter((d): d is Lin => d !== null);
+  const want = answerFor(plan, label);
+  return v.a.eq(want.a) && v.b.eq(want.b);
 }
 
-/** Small stable hash, so a line always shuffles its choices the same way. */
-const hash = (s: string): number => {
-  let h = 2166136261;
-  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
-  return h >>> 0;
-};
-
-function shuffle<T>(xs: T[], seed: string): T[] {
-  let h = hash(seed);
-  const a = [...xs];
-  for (let i = a.length - 1; i > 0; i--) {
-    h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0;
-    const j = h % (i + 1);
-    [a[i], a[j]] = [a[j]!, a[i]!];
-  }
-  return a;
-}
-
-/** Four distinct choices: the right term, the student's own term, two distractors. Shuffled, signs always shown. */
-export function choicesFor(plan: Extract<TutorPlan, { kind: "term" }>, label: string | null): Choice[] {
-  if (plan.sideFix && (plan.sideMode || label === "combine-unlike")) return sideChoices(plan, plan.sideFix);
-  const c = plan.expected;
-  const s = plan.terms[plan.target]!.value;
-  const solved = plan.skipFind;
-  const show = (v: Lin): string => (solved ? sideText(v) : signed(v));
-  const seen = new Set<string>();
-  const out: Choice[] = [];
-  const add = (v: Lin, right: boolean) => {
-    const text = show(v);
-    // a value of x is a number: no x-terms among the choices of "What should x equal?"
-    if (seen.has(text) || (!right && (coef(v).isZero() || (solved && !v.a.isZero())))) return;
-    seen.add(text);
-    out.push({ text, right });
-  };
-  add(c, true);
-  add(s, false);
-  for (const d of distractors(label, c, s, plan.prev)) if (out.length < 4) add(d, false);
-  return shuffle(out, plan.wrong);
-}
-
-/** combine-unlike: whole sides. The side as it was, the joined term, the product, the plain-number sum. */
-function sideChoices(plan: TutorPlan, f: NonNullable<Extract<TutorPlan, { kind: "term" }>["sideFix"]>): Choice[] {
-  const a = f.right.a;
-  const b = f.right.b;
-  const cands: [string, boolean][] = [
-    [sideText(f.right), true],
-    [f.wrongSide.replace(/-/g, "−"), false],
-    [sideText(lin(a.mul(b), 0)), false],
-    [sideText(lin(0, a.add(b))), false],
-    [sideText(lin(a.add(b), 0)), false],
-  ];
-  const seen = new Set<string>();
-  const out: Choice[] = [];
-  for (const [text, right] of cands) if (!seen.has(text) && out.length < 4) { seen.add(text); out.push({ text, right }); }
-  return shuffle(out, plan.wrong);
-}
-
-/** The fix the right choice applies: a whole side for combine-unlike, otherwise the term. */
+/** The fix the right answer applies: a whole side for combine-unlike, otherwise the term. */
 export const fixFor = (plan: Extract<TutorPlan, { kind: "term" }>, label: string | null): Fixed =>
   plan.sideFix && (plan.sideMode || label === "combine-unlike") ? plan.sideFix.fixed : plan.fixed;
 
