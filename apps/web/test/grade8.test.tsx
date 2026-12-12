@@ -7,7 +7,7 @@ import { Working } from "../components/Working";
 import { markWorking } from "../lib/marks";
 import { pickProblem, problemForSeed } from "../lib/problems";
 import { stateNote } from "../lib/step-wording";
-import { fixRight, planFor } from "../lib/tutor";
+import { answerLine, fixRight, planFor, truthOf, truthRight, whichRight } from "../lib/tutor";
 
 const noop = () => {};
 const text = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
@@ -32,13 +32,28 @@ describe("[G-NONE] on the student screen", () => {
     expect(renderToStaticMarkup(<TypedMath text="no solution" />)).toBe('<span class="typed words">no solution</span>');
     expect(renderToStaticMarkup(<TypedMath text="2x = 4" />)).toContain("tm-var");
   });
-  it("[G-NONE] all x after 3 = 5: the tutor asks whether 3 = 5 is true, and names the rule, not the answer", () => {
+  it("[G-NONE] rev 2: all x after 3 = 5: the tutor asks whether 3 = 5 is true, typed, and never shows the rule", () => {
     const P = "2x + 3 = 2x + 5", ls = ["-2x -2x", "3 = 5", "all x"];
     const plan = planFor(P, ls, marked(P, ls))!;
     expect(plan).toMatchObject({ kind: "rewrite", line: 3 });
-    const t = text(renderToStaticMarkup(<Tutor plan={plan} label={undefined} onFix={noop} onMove={noop} onRewrite={noop} onStep={noop} />));
+    const h = renderToStaticMarkup(<Tutor plan={plan} label={undefined} onFix={noop} onMove={noop} onRewrite={noop} onStep={noop} />);
+    const t = text(h);
     expect(t.replace(/ /g, "")).toContain("3=5hasnoxleftinit.Isittrueorfalse?");
-    expect(t).toContain("Never true, whatever x is: write no solution.");
+    expect(h).toContain('placeholder="true or false"');
+    expect(t).not.toMatch(/no solution|all x|Rewrite this line/);
+  });
+  it("[G-NONE] rev 2: the talk's answers: true or false first, then which x, in any wording", () => {
+    expect(truthOf("-8 = -8")).toBe(true);
+    expect(truthOf("5 = 9")).toBe(false);
+    expect(truthRight("-8 = -8", "True")).toBe(true);
+    expect(truthRight("-8 = -8", "false")).toBe(false);
+    expect(truthRight("5 = 9", "it's false")).toBe(true);
+    expect(whichRight("-8 = -8", "all real numbers")).toBe(true);
+    expect(whichRight("-8 = -8", "0")).toBe(false);
+    expect(whichRight("5 = 9", "none")).toBe(true);
+    expect(whichRight("5 = 9", "all x")).toBe(false);
+    expect(answerLine("-8 = -8")).toBe("all x");
+    expect(answerLine("5 = 9")).toBe("no solution");
   });
   it("[G-NONE] 3 = 7 for 3 = 5: Find it and Fix it on the one wrong number", () => {
     const P = "2x + 3 = 2x + 5", ls = ["-2x -2x", "3 = 7", "no solution"];

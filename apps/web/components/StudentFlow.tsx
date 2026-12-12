@@ -8,7 +8,7 @@ import { stateNote } from "../lib/step-wording";
 import { MAX_LINE_CHARS } from "../lib/limits";
 import { afterParam } from "../lib/problems";
 import { splitAtEquals } from "../lib/split";
-import { type Fixed, applyMove, planFor, rewriteFrom } from "../lib/tutor";
+import { type Fixed, applyMove, planFor, rewriteFrom, truthOf } from "../lib/tutor";
 import { Notebook } from "./Notebook";
 import { Tutor, type TutorStep } from "./Tutor";
 import { pieceRow } from "./MathPiece";
@@ -324,7 +324,8 @@ export function StudentFlow({
       </>
     );
 
-  const legend = plan ? (plan.kind === "rewrite" ? "REWRITE IT" : plan.kind === "move" ? "UNDO IT" : step === "fix" ? "FIX IT" : "FIND IT") : "";
+  // G-NONE rev 2: after a numbers-only line the tutor talks it through rather than asking for a rewrite.
+  const legend = plan ? (plan.kind === "rewrite" ? (truthOf(plan.prev) !== null ? "THINK IT THROUGH" : "REWRITE IT") : plan.kind === "move" ? "UNDO IT" : step === "fix" ? "FIX IT" : "FIND IT") : "";
   return (
     <Notebook
       headLeft={<Link href="/">{title ?? "[ PROBLEM ]"}</Link>}

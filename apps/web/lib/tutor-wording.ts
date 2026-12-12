@@ -26,7 +26,15 @@ export const REWRITE_HINT = "Each line must balance like the one above. Check bo
  * student still has to decide whether {prev} is true or false.
  */
 export const ANSWER_PROMPT = "{prev} has no x left in it. Is it true or false?";
-export const ANSWER_HINT = "Never true, whatever x is: write no solution. Always true, whatever x is: write all x.";
+// G-NONE rev 2 (Carson, 12 Dec 2026): a talk, not the rule up front. First true or false, then which x.
+export const TRUTH_PLACEHOLDER = "true or false";
+export const TRUTH_HINT = "Not quite. Work out each side of {prev} on its own: are they the same number?";
+export const WHICH_PROMPT = { true: "{prev} is true, and there is no x in it. So which values of x make the equation true?", false: "{prev} is false, and there is no x in it. So which values of x make the equation true?" } as const;
+export const WHICH_PLACEHOLDER = "type your answer";
+export const WHICH_HINT = {
+  true: "Not quite. Pick any x, say 1 or 10, and put it into the equation. Does it ever stop being true?",
+  false: "Not quite. Pick any x, say 1 or 10, and put it into the equation. Does it ever come out true?",
+} as const;
 
 export const GENERIC: Wording = {
   nudge1: "Compare this line with {prev}. What changed?",
