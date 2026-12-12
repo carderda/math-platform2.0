@@ -70,11 +70,22 @@ function InkSide({ line, side, part, seed, partSeed }: { line: string; side: "lh
   );
 }
 
+/** Whether a line can be split into terms; an unreadable line above must not break the page. */
+function readable(line: string): boolean {
+  if (!line.includes("=")) return false;
+  try {
+    return splitTerms(line) !== null;
+  } catch {
+    return false;
+  }
+}
+
 /** The row's three cells. `above` is the equation the row acts on (the nearest equation line, or the problem). */
 // @spec G-OPS
 export function opRow(key: string, above: string, text: string, ink?: { above?: number; part: number }): WorkRow {
   const row = parseOpRow(text);
-  if (!row || !above.includes("=")) return { key, lhs: <TypedMath text={text} />, eq: null, rhs: null, op: true };
+  // The row is drawn against the line above; when that line can't be read (a typo, "4x - 1 = 8x -") the row is plain text.
+  if (!row || !readable(above)) return { key, lhs: <TypedMath text={text} />, eq: null, rhs: null, op: true };
   // A lone part sits under the side it matches; with nothing to match it sits on the left.
   let { left, right } = row;
   if (left && !right) {

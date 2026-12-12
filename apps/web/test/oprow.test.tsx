@@ -73,3 +73,11 @@ describe("[G-ONESIDE] a right both-sides row has no mark", () => {
     expect(extra).not.toContain("both-sides step right");
   });
 });
+
+describe("[G-OPS] a row under an unreadable line", () => {
+  it("[G-OPS] is shown as plain text instead of crashing the page", () => {
+    const r = opRow("k", "4x - 1 = 8x -", "+1 +1");
+    expect(r.op).toBe(true);
+    expect(() => renderToStaticMarkup(<>{r.lhs}{r.eq}{r.rhs}</>)).not.toThrow();
+  });
+});
