@@ -8,6 +8,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { type Case, validCases, wrongRowCases } from "../../../packages/engine/test/gen-working";
 import { Tutor } from "../components/Tutor";
+import { TypedMath } from "../components/TypedMath";
 import { Working } from "../components/Working";
 import { markWorking } from "../lib/marks";
 import { planFor, whichRight } from "../lib/tutor";
@@ -97,5 +98,15 @@ describe("[G-UNFINISHED] rev 4: the note after a fix", () => {
     expect(fixedNote(["-11x -11x", "-8 = -8", "all x"])).toBe("Fixed. Submit when you're ready.");
     expect(fixedNote(["-5x -5x", "x + 3 = 8"])).toBe("Fixed. Carry on from here.");
     expect(whyUnreadable("false")).toBe("true or false is not an answer: which values of x work?");
+  });
+});
+
+describe("[S-TYPED] words after the maths keep their space", () => {
+  it("[S-TYPED] 33 true shows as 33 then the word true, never 33true", () => {
+    const h = renderToStaticMarkup(<TypedMath text="33 true" />);
+    expect(h).toContain('<span class="typed words">true</span>');
+    expect(h.replace(/<[^>]+>/g, "")).toBe("33 true");
+    expect(renderToStaticMarkup(<TypedMath text="5(5) + 8 true" />).replace(/<[^>]+>/g, "")).toMatch(/8 true$/);
+    expect(renderToStaticMarkup(<TypedMath text="3x + 5" />)).not.toContain("words");
   });
 });
