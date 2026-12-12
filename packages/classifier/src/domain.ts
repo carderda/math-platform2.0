@@ -39,7 +39,7 @@ export interface CheckFacts {
   readonly wrongTerm: { readonly text: string; readonly correctedLine: string } | null;
   /** The working reaches the right answer with no wrong line. */
   readonly correct: boolean;
-  /** A label the checker settles by rule (equals-chain), so the classifier is not asked. */
+  /** A label the checker settles by rule (equals-chain, a wrong-opposite row), so the classifier is not asked. */
   readonly ruleLabel?: string;
 }
 

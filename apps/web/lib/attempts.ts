@@ -10,6 +10,7 @@ export interface Attempt {
   n: number;
   lines: string[];
   marks: LineMark[];
+  /** The first line crossed on screen (a wrong-opposite row counts), or null. */
   firstMistake: number | null;
   solved: boolean;
   /** The classifier's label for the first mistake: undefined while asking, null when there is none. */
@@ -18,8 +19,8 @@ export interface Attempt {
 
 export function recordAttempt(list: readonly Attempt[], lines: readonly string[], marking: Marking): Attempt[] {
   if (marking.kind !== "marked") return [...list]; // unreadable work is not an attempt: nothing was marked
-  const label = marking.firstMistake === null ? null : undefined;
-  return [...list, { n: list.length + 1, lines: workingLines(lines), marks: marking.marks, firstMistake: marking.firstMistake, solved: marking.solved, label }];
+  const label = marking.firstCrossed === null ? null : undefined;
+  return [...list, { n: list.length + 1, lines: workingLines(lines), marks: marking.marks, firstMistake: marking.firstCrossed, solved: marking.solved, label }];
 }
 
 /** Fills in the label of attempt `n` when the classifier answers (late answers land on the right attempt). */

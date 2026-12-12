@@ -30,3 +30,11 @@ describe("[S-ATTEMPTS] attempts", () => {
     expect(lastLabel(list)).toBe("transpose-sign");
   });
 });
+
+describe("[G-ONE] a wrong-opposite row is an attempt's crossed line", () => {
+  it("[G-ONE] the row is recorded as the first crossed line and its label is asked for", () => {
+    const lines = ["-2 -2", "x = 2"];
+    const [a] = recordAttempt([], lines, markWorking("2x = 4", lines));
+    expect(a).toMatchObject({ firstMistake: 1, label: undefined });
+  });
+});

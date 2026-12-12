@@ -17,7 +17,7 @@ export interface ClassifyOutput {
   why?: "bad-input" | "no-mistake" | "no-key" | "rate-limited" | "capped" | "timeout" | "error";
 }
 
-const MAX_LINES = 12;
+const MAX_LINES = 24; // the whole working, both-sides rows too (G-ONE)
 const MAX_CHARS = 64;
 export const TIMEOUT_MS = 20_000;
 
@@ -49,7 +49,7 @@ export async function classifyWorking(
     return { label: null, why: "bad-input" };
   }
   if (facts.firstWrongLine === null) return { label: null, why: "no-mistake" };
-  if (facts.ruleLabel) return { label: facts.ruleLabel }; // T-CHAIN: settled by the checker, no call
+  if (facts.ruleLabel) return { label: facts.ruleLabel }; // T-CHAIN, G-WRONGOP: settled by the checker, no call
   if (!classifier) return { label: null, why: "no-key" };
   let may = false;
   try {

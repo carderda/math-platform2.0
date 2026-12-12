@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { type Attempt, lastLabel, recordAttempt, withLabel } from "../lib/attempts";
-import { type Marking, equationLines, isOpLine, markWorking, previousEquation, workingLines } from "../lib/marks";
+import { type Marking, isOpLine, markWorking, previousEquation, workingLines } from "../lib/marks";
 import { stateNote } from "../lib/step-wording";
 import { afterParam } from "../lib/problems";
 import { splitAtEquals } from "../lib/split";
@@ -122,7 +122,7 @@ export function StudentFlow({
       setAttempts((as) => withLabel(as, n, l));
       if (asking.current === id) setLabel(l);
     };
-    fetch("/api/classify", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ problem, lines: equationLines(all) }) })
+    fetch("/api/classify", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ problem, lines: workingLines(all) }) })
       .then((r) => r.json())
       .then((o: { label?: string | null }) => land(typeof o.label === "string" ? o.label : null))
       .catch(() => land(null));
@@ -148,7 +148,7 @@ export function StudentFlow({
     const same = last && last.lines.join("\n") === all.map((l) => l.trim()).filter(Boolean).join("\n");
     const next = same ? attempts : recordAttempt(attempts, all, m);
     setAttempts(next);
-    if (m.firstMistake !== null) ask(all, next.length);
+    if (m.firstCrossed !== null) ask(all, next.length); // G-ONE: whatever the screen crosses gets its label
   };
 
   // T-PUSH: Help from the teacher opens the tutor now, as if the student had pressed Submit.

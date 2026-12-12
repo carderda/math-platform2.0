@@ -1,6 +1,7 @@
 import { type Classifier, buildRequest, linearDomain } from "@mf/classifier";
 import { describe, expect, it, vi } from "vitest";
 import { classifyWorking, parseInput } from "../lib/classify-server";
+import { markWorking } from "../lib/marks";
 
 const P = "4x + 7 = 2x + 19";
 const W = ["4x - 2x = 19 + 7", "2x = 26", "x = 13"];
@@ -48,7 +49,8 @@ describe("[S-LABEL] classifyWorking", () => {
     expect(spy).not.toHaveBeenCalled();
   });
   it("[S-LABEL] rejects oversized or malformed input before any call", () => {
-    expect(parseInput({ problem: P, lines: Array(13).fill("x = 1") })).toBeNull();
+    expect(parseInput({ problem: P, lines: Array(25).fill("x = 1") })).toBeNull();
+    expect(parseInput({ problem: P, lines: Array(24).fill("x = 1") })).not.toBeNull(); // rows travel too (G-ONE)
     expect(parseInput({ problem: P, lines: ["x".repeat(65)] })).toBeNull();
     expect(parseInput({ problem: 3, lines: ["x = 1"] })).toBeNull();
     expect(parseInput(null)).toBeNull();
@@ -58,5 +60,32 @@ describe("[S-LABEL] classifyWorking", () => {
 describe("[T-CHAIN] chained lines need no classifier call", () => {
   it("[T-CHAIN] answers equals-chain from the checker, even with no key", async () => {
     expect(await classifyWorking({ problem: "2x + 3 = 11", lines: ["2x + 3 = 11 - 3 = 8", "x = 4"] }, null)).toEqual({ label: "equals-chain" });
+  });
+});
+
+describe("[G-ONE] the classifier is told about the line the student sees crossed", () => {
+  const firstCrossed = (problem: string, lines: string[]) => {
+    const m = markWorking(problem, lines);
+    if (m.kind !== "marked") return null;
+    const i = m.marks.findIndex((k) => k === "mistake" || k === "op-wrong-op");
+    return i < 0 ? null : i + 1;
+  };
+  const cases: [string, string[]][] = [
+    ["2x = 4", ["-2 -2", "x = 2"]],
+    ["2x + 4 = 8", ["-4 -4", "2x = 4", "x = 4 - 2"]],
+    ["4x - 1 = 8x - 9", ["-8x -8x", "-4x - 1 = -9", "+1 +1", "-4x = -10"]],
+    ["4x - 1 = 8x - 9", ["+8x +8x", "12x - 1 = 16x - 9"]],
+    ["2x + 3 = 11", ["-3 -3", "2x = 8", "÷2 ÷2", "4 = x"]],
+    ["x/2 + 3 = 10", ["x/2 + 3 = 10 - 3 = 7"]],
+  ];
+  it("[G-ONE] same first crossed line on screen and in the classifier's facts, rows included", () => {
+    for (const [p, ls] of cases) expect(linearDomain.check({ problem: p, steps: ls }).firstWrongLine, ls.join(" | ")).toBe(firstCrossed(p, ls));
+  });
+  it("[G-ONE] a wrong-opposite row is labelled by the checker, with no call", async () => {
+    const never: Classifier = async () => {
+      throw new Error("called");
+    };
+    expect(await classifyWorking({ problem: "2x = 4", lines: ["-2 -2", "x = 2"] }, never)).toEqual({ label: "wrong-inverse-op" });
+    expect(await classifyWorking({ problem: "4x - 1 = 8x - 9", lines: ["+8x +8x", "12x - 1 = 16x - 9"] }, never)).toEqual({ label: "transpose-sign" });
   });
 });
