@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { type Attempt, lastLabel, recordAttempt, withLabel } from "../lib/attempts";
-import { type Marking, canSubmitAfter, isOpLine, markWorking, previousEquation, workingLines } from "../lib/marks";
+import { type Marking, canSubmitAfter, fixedNote, isOpLine, markWorking, previousEquation, workingLines } from "../lib/marks";
 import { stateNote } from "../lib/step-wording";
 import { MAX_LINE_CHARS } from "../lib/limits";
 import { afterParam } from "../lib/problems";
@@ -293,7 +293,7 @@ export function StudentFlow({
           {unreadable.length
             ? `${unreadable.length === 1 ? "The dashed line needs fixing" : "The dashed lines need fixing"}. Click to change, then submit again.`
             : carryOn
-              ? "Fixed. Carry on from here."
+              ? fixedNote(lastLines)
               : "Enter adds the line. Write what you do to each side on its own line, e.g. −2x −2x."}
         </p>
       </>

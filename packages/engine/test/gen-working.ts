@@ -129,8 +129,10 @@ export function wrongRowCases(seed: number, count: number): Case[] {
 /** Valid working with a pointless detour (×m then ÷m) put in: right, but the detour is an extra move (G-EXTRA). */
 export function detourCases(seed: number, count: number): Case[] {
   return validCases(seed, count).map((c, i) => {
-    const m = 2 + (i % 4);
     const i0 = c.lines.findIndex((l) => l.includes("="));
+    // Not the x coefficient: ×4 on 4x = 20 is the wrong-inverse mistake (G-ROW), not a harmless detour.
+    const coefs = [...c.lines[i0]!.matchAll(/(\d*)x/g)].map((g) => Number(g[1] || 1));
+    const m = [2, 3, 5, 7, 11].filter((k) => !coefs.includes(k))[i % 2]!;
     const line = c.lines[i0]!;
     const [l, r] = line.split("=").map((s) => s.trim());
     const doubled = `${m}(${l}) = ${m}(${r})`;

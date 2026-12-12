@@ -107,10 +107,20 @@ const MOVE_WORDS = /\b(add|plus|subtract|minus|take|times|multiply|multiplied|di
  * the most specific reason first (a move in words also has letters other than x).
  */
 // @spec S-WHY
+/**
+ * G-UNFINISHED rev 4 (round 3): the note after the tutor fixes a line. When the fix already left an answer last, the
+ * working is complete, so it says to submit, not to carry on (no verdict: Submit marks it).
+ */
+// @spec G-UNFINISHED
+export const fixedNote = (lines: readonly (string | undefined)[]): string =>
+  canSubmitAfter(lines) ? "Fixed. Submit when you're ready." : "Fixed. Carry on from here.";
+
 export function whyUnreadable(line: string): string {
   const t = line.trim().toLowerCase();
+  // G-NONE rev 3: a bare verdict is not an answer; ask the question it leaves open, never give the answer.
+  if (/^(it'?s )?(true|false|not true)\.?$/.test(t)) return "true or false is not an answer: which values of x work?";
   if (/^check\b/.test(t)) return "leave out the word check: write just the equation";
-  if (/solu|infinit|\ball\b|\bevery\b|\bany\b|\bnone\b/.test(t)) return "write no solution or all x";
+  if (/solu|infinit|\ball\b|\bevery\b|\bany\b|\bnone\b|\bnever\b|\bnothing\b|identity/.test(t)) return "write no solution or all x";
   if (MOVE_WORDS.test(t)) return "write the move as symbols, e.g. ÷4 ÷4";
   if (NUMBER_WORDS.test(t)) return "write numbers as digits";
   if (!t.includes("=") && /(^|\s)x\s?\d/.test(t)) return "use × or * for times, e.g. ×2 ×2";

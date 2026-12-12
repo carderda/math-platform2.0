@@ -7,7 +7,8 @@ describe("[G-NONE] no solution or every x", () => {
   it("[G-NONE] reads the answer in words, the ways a Grade 8 student writes it", () => {
     for (const t of ["no solution", "No solutions.", "so no solution", "there is no solution"]) expect(conclusionOf(t), t).toBe("none");
     for (const t of ["all x", "All x.", "every x", "infinitely many solutions", "Infinitely many", "all real numbers", "x can be any number"]) expect(conclusionOf(t), t).toBe("all");
-    for (const t of ["x = 2", "no", "solution", "-2x -2x", "all"]) expect(conclusionOf(t), t).toBeNull();
+    // G-NONE rev 3: "all" is how students answer "which x?", so it is read as every x.
+    for (const t of ["x = 2", "no", "solution", "-2x -2x"]) expect(conclusionOf(t), t).toBeNull();
   });
   it("[G-NONE] 3 = 5 then no solution is solved and correct; the checker agrees (G-ONE)", () => {
     const p = "2x + 3 = 2x + 5", ls = ["-2x -2x", "3 = 5", "no solution"];

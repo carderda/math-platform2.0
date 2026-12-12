@@ -63,7 +63,8 @@ const NONE = [
   "no solution", "no solutions", "none", "nothing", "never", "no number", "no x", "none of them", "x has no solution",
   "no solutions exist", "no real solution", "empty set", "∅", "never true",
 ];
-const NEITHER = ["0", "x = 0", "x", "idk", "yes", "5", "some", "x = 5"];
+// G-NONE rev 3 (Carson, 12 Dec 2026): a bare true or false is not a solution.
+const NEITHER = ["0", "x = 0", "x", "idk", "yes", "5", "some", "x = 5", "true", "false", "True.", "not true"];
 
 describe("[G-NONE] answers in words, one reader for the last line and the tutor", () => {
   it.each(ALL)("[G-NONE] %s means every x", (w) => {
@@ -77,5 +78,24 @@ describe("[G-NONE] answers in words, one reader for the last line and the tutor"
   it.each(NEITHER)("[G-NONE] %s is neither", (w) => {
     expect(conclusionOf(w)).toBeNull();
     expect(whichRight("-8 = -8", w)).toBe(false);
+  });
+});
+
+describe("[G-NONE] rev 3: a true or false numbers line after the answer", () => {
+  it("[G-NONE] 33 = 33 true after x = 5 is a check line, and the work is solved", async () => {
+    const { gradeSteps } = await import("@mf/engine");
+    const g = gradeSteps("6x + 3 = 5x + 8", ["-5x -5x", "x + 3 = 8", "-3 -3", "x = 5", "33 = 33 true"]);
+    expect(g.steps[4]).toMatchObject({ kind: "eq", verdict: "ok", check: true });
+    expect(g.correct).toBe(true);
+  });
+});
+
+describe("[G-UNFINISHED] rev 4: the note after a fix", () => {
+  it("[G-UNFINISHED] says submit when the fix left an answer last, carry on otherwise", async () => {
+    const { fixedNote, whyUnreadable } = await import("../lib/marks");
+    expect(fixedNote(["-5x -5x", "x + 3 = 8", "-3 -3", "x = 5"])).toBe("Fixed. Submit when you're ready.");
+    expect(fixedNote(["-11x -11x", "-8 = -8", "all x"])).toBe("Fixed. Submit when you're ready.");
+    expect(fixedNote(["-5x -5x", "x + 3 = 8"])).toBe("Fixed. Carry on from here.");
+    expect(whyUnreadable("false")).toBe("true or false is not an answer: which values of x work?");
   });
 });
