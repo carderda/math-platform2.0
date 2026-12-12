@@ -99,8 +99,7 @@ export function StudentFlow({
       setEditing(null);
     } else if (t) setLines((ls) => [...ls, t]);
     setDraft(""); setCarryOn(false);
-    // G-KEEP: a new line below keeps the marks above it; changing a marked line clears them (they'd be stale).
-    if (editing !== null) setMarking(null);
+    setMarking(null);
     setGapAt(null);
     focus();
   };
@@ -316,7 +315,7 @@ export function StudentFlow({
     ) : (
       <>
         <div className="btnrow">
-          <button className="btn primary" onClick={() => { setPhase("work"); focus(); }}>Keep going</button>
+          <button className="btn primary" onClick={() => { setMarking(null); setPhase("work"); focus(); }}>Keep going</button>
         </div>
         <p className="note" role="status">{marking?.kind === "marked" ? stateNote(marking, lines) : null}</p>
       </>
@@ -336,7 +335,6 @@ export function StudentFlow({
           problem={problemRow}
           rows={rows}
           marking={marking}
-          ghost={phase === "marked"}
           onGap={insertAt}
           extra={
             <div className="controls" ref={leftControls}>

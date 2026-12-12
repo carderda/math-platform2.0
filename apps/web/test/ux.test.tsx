@@ -38,12 +38,6 @@ describe("[S-KEYS] marked lines are tab stops that read their verdict", () => {
 });
 
 describe("[G-KEEP] keep going, gaps, rows under an unreadable line", () => {
-  it("[G-KEEP] with the ghost off (writing again after Keep going) the marks stay but the dashed x = ? line goes", () => {
-    const P = "4x - 1 = 8x - 9", ls = ["-8x -8x", "-4x - 1 = -9"];
-    const h = renderToStaticMarkup(<Working problem={row(P, -1)} rows={ls.map(row)} marking={markWorking(P, ls)} ghost={false} />);
-    expect(h).toContain('data-mark="correct"');
-    expect(h).not.toContain("data-ghost");
-  });
   it("[G-KEEP] ×2×2 under a line that can't be read is still two parts", () => {
     const r = opRow("o", "x/2 = seven", "×2×2");
     const h = renderToStaticMarkup(<Working problem={row("x/2 = 7", -1)} rows={[r]} marking={null} />);

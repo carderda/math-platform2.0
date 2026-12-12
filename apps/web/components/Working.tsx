@@ -29,14 +29,11 @@ export function Working({
   marking,
   extra,
   onGap,
-  ghost = true,
 }: {
   problem: WorkRow;
   rows: WorkRow[];
   marking: Marking | null;
   extra?: ReactNode;
-  /** The dashed next line under unfinished work; off while the student is writing it (G-KEEP). */
-  ghost?: boolean;
   /** G-MOVE: the student clicked the gap above line i (0-based) to write the missing row there. */
   onGap?: (i: number) => void;
 }) {
@@ -183,7 +180,7 @@ export function Working({
           </div>
         )];
       })}
-      {ghost && marking?.kind === "marked" && (marking.state === "unfinished" || marking.state === "simplify") ? (
+      {marking?.kind === "marked" && (marking.state === "unfinished" || marking.state === "simplify") ? (
         <div className="row">
           {marking.needs === "words" ? (
             // G-NONE: no x left; what's missing is the answer in words.

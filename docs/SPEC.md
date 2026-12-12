@@ -163,7 +163,7 @@ Every row has a stable ID. Tests cite it in a `describe`/`it` title as `[ID]`; c
 | G-EXTRA | M7 | rev 3 (reviewers, 11 Dec 2026): a right both-sides row that cancels no term gets EXTRA MOVE, no tick; moving x to the other side or ÷ first is not extra |
 | G-TIP | M7 | After SOLVED only, one rule-based QUICKER WAY note (line left uncollected after a move, extra move); none for complete, short working |
 | G-ALIGN | M7 | Measured headless: every both-sides part centred on its term (within 1px) and every `=` of a page in one column |
-| G-KEEP | M7 | Keep going keeps the marks on the lines already written; they go when a marked line is changed or at the next Submit. A gap opened for the missing row keeps its question as the field's placeholder. A row under a line that can't be read is still drawn as its two parts (×2 ×2, never ×2×2) |
+| G-KEEP | M7 | Keep going clears every mark: nothing says how the work is going until it is submitted again (Carson, 12 Dec 2026). A gap opened for the missing row keeps its question as the field's placeholder. A row under a line that can't be read is still drawn as its two parts (×2 ×2, never ×2×2) |
 | T-TYPES | M8 | Taxonomy `linear-misconceptions-1` adds wrong-inverse-op, divide-wrong-way, detached-minus, equals-chain; old ids unchanged |
 | T-SIM | M8 | The simulator produces verified items for the three new types it can (equals-chain is written by the checker rule) |
 | T-CHAIN | M8 | A line with two or more = signs that reads as a chain is a mistake labelled equals-chain by the checker, never "can't read", and needs no classifier call |
