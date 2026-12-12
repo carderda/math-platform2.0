@@ -123,7 +123,9 @@ export interface GenOptions {
   maxAttemptsPerLabel?: number;
 }
 
-const ALL_BUGS: readonly Bug[] = [...MISCONCEPTION_IDS, ARITHMETIC_SLIP];
+/** equals-chain is not simulated: the checker labels a chained line itself (T-SIM, T-CHAIN). */
+export const SIMULATED_BUGS: readonly Bug[] = [...MISCONCEPTION_IDS.filter((id) => id !== "equals-chain"), ARITHMETIC_SLIP];
+const ALL_BUGS = SIMULATED_BUGS;
 
 /** Re-verifies a run independently with the checker; returns the item or a discard reason. */
 function verify(

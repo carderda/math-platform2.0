@@ -78,6 +78,38 @@ export const WORDING: Record<string, Wording> = {
     fixPrompt: SOLVED_FIX_PROMPT,
     fixHint: "A positive divided by a negative is negative. Check by multiplying back.",
   },
+  // linear-misconceptions-1 (11 Dec 2026), Year 7 wording.
+  "wrong-inverse-op": {
+    nudge1: "Put your answer back into {prev}. Does it work?",
+    nudge2: "3x means 3 times x. What undoes times?",
+    fixPrompt: SOLVED_FIX_PROMPT,
+    fixHint: "Undo times by dividing, and undo add by taking away.",
+  },
+  "divide-wrong-way": {
+    nudge1: "Put your answer back into {prev}. Does it work?",
+    nudge2: "When you divide, which number goes on top?",
+    fixPrompt: SOLVED_FIX_PROMPT,
+    fixHint: "If 3x = 12, then x = 12 ÷ 3, not 3 ÷ 12.",
+  },
+  "detached-minus": {
+    nudge1: "Look at every minus sign in {prev}. Is each one still there?",
+    nudge2: "Look on the {side} side. Check that term's sign.",
+    fixPrompt: "{term} lost its sign. What should it be?",
+    fixHint: "A minus sign belongs to the term after it. Keep it when you copy the term.",
+  },
+  miscopied: {
+    nudge1: "Your method is right. Check each number against {prev}.",
+    nudge2: "Look on the {side} side. Was it copied exactly?",
+    fixPrompt: "Copy it again from {prev}. What should {term} be?",
+    fixHint: "Copy each number from the line above exactly, then do the next step.",
+  },
+  // Always a rewrite (no single wrong term): only fixHint is shown.
+  "equals-chain": {
+    nudge1: "Count the = signs on the line marked ✕.",
+    nudge2: "Each line is one equation, with one = sign.",
+    fixPrompt: "Write this line as one equation.",
+    fixHint: "One = per line. Put the next step on a new line.",
+  },
   "arithmetic-slip": {
     nudge1: "Your method is right. Check each number against {prev}.",
     nudge2: "Look on the {side} side. Redo that sum.",

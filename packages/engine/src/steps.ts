@@ -1,4 +1,5 @@
 import { type Lin, NonLinearError, lin, linAdd, linScale } from "./linear";
+import { collapseChain, isEqualsChain } from "./check";
 import { type Equation, ParseError, parseEquation, parseExpr } from "./parse";
 import { Q } from "./rational";
 import { isSolvedForm, sameSolution, solveEquation } from "./solve";
@@ -257,11 +258,20 @@ export function gradeSteps(problem: string, lines: readonly string[]): StepResul
       rows.push(null);
       let eq: Equation;
       try {
-        eq = parseEquation(text);
+        const chained = collapseChain(text);
+        eq = parseEquation(chained ?? text);
+        // A chain that changes the answer is = used as "gives": handled as an equals-chain mistake below.
+        if (chained && !sameSolution(solveEquation(eq), prevSol)) throw new ParseError("= used as 'gives'");
       } catch (e) {
         if (!(e instanceof ParseError || e instanceof NonLinearError || e instanceof RangeError)) throw e;
-        steps.push({ kind: "unclear", reason: (e as Error).message, noEquals: false });
         eqs.push(null);
+        if (isEqualsChain(text)) {
+          // T-CHAIN: = used as "gives" is a mistake, not "can't read"; later lines are judged against the last true equation.
+          if (firstMistake === null) firstMistake = i + 1;
+          steps.push({ kind: "eq", verdict: "wrong", followThrough: false, gap: false, skipped: 0 });
+          continue;
+        }
+        steps.push({ kind: "unclear", reason: (e as Error).message, noEquals: false });
         continue;
       }
       // A check: x put back in, no x left, both sides equal ("4(2) - 1 = 8(2) - 9"). Right, and changes nothing.
@@ -332,7 +342,7 @@ export function gradeSteps(problem: string, lines: readonly string[]): StepResul
   else if (steps.some((s) => s.kind === "op" && s.verdict !== "ok")) state = "op-problem";
   else if (steps.some((s) => s.kind === "eq" && s.gap)) state = "gaps";
   else if (!lastStep || lastStep.kind !== "eq") state = "unfinished";
-  else if (finishedText(lines[last]!)) state = "solved";
+  else if (finishedText(collapseChain(lines[last]!) ?? lines[last]!)) state = "solved";
   else state = isSolvedForm(eqs[last]!) || isSolvedForm({ lhs: eqs[last]!.rhs, rhs: eqs[last]!.lhs }) ? "simplify" : "unfinished";
 
   return { steps, firstMistake, state, tip: state === "solved" ? tipFor(problemEq, lines, steps, rows, eqs) : null };

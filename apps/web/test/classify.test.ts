@@ -54,3 +54,9 @@ describe("[S-LABEL] classifyWorking", () => {
     expect(parseInput(null)).toBeNull();
   });
 });
+
+describe("[T-CHAIN] chained lines need no classifier call", () => {
+  it("[T-CHAIN] answers equals-chain from the checker, even with no key", async () => {
+    expect(await classifyWorking({ problem: "2x + 3 = 11", lines: ["2x + 3 = 11 - 3 = 8", "x = 4"] }, null)).toEqual({ label: "equals-chain" });
+  });
+});

@@ -102,6 +102,9 @@ describe("[T-STUCK] [T-ATTN] [T-MISTAKES] teacher summaries", () => {
 
   it("[T-ATTN] needs you: open slips only, longest first", () => {
     expect(needsYou(s).map((x) => x.id)).toEqual(["grace", "ava", "dev"]);
+    // [T-NOMATCH] a slip the tool couldn't explain goes to the top
+    const odd = s.map((v) => (v.id === "dev" && v.open ? { ...v, open: { ...v.open, label: "no-match" } } : v));
+    expect(needsYou(odd).map((x) => x.id)).toEqual(["dev", "grace", "ava"]);
     expect(counts(ws.problems, s)).toEqual({ working: 4, finished: 1, needYou: 3 });
   });
 

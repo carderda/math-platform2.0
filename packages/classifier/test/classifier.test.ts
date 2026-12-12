@@ -13,6 +13,8 @@ import {
   linearDomain,
   liveClassifier,
   loadBenchmark,
+  loadEvalInput,
+  loadHeldoutV1,
   loadRecording,
   replayClassifier,
   reportMarkdown,
@@ -27,10 +29,11 @@ const bench = loadBenchmark(new URL("data/benchmark/benchmark.json", root).pathn
 const byId = (id: string) => [...bench.dev, ...bench.heldout, ...bench.correct].find((i) => i.id === id)!;
 
 describe("Domain interface, linear equations [C-DOMAIN]", () => {
-  it("exposes the 8 misconceptions plus arithmetic slip as labels, with the taxonomy version", () => {
-    expect(linearDomain.labels.map((l) => l.id)).toEqual([...MISCONCEPTION_IDS, "arithmetic-slip"]);
-    expect(linearDomain.labels.filter((l) => !l.misconception).map((l) => l.id)).toEqual(["arithmetic-slip"]);
-    expect(linearDomain.taxonomyVersion).toBe(bench.taxonomyVersion);
+  it("[T-TYPES] [T-NOMATCH] exposes the 12 misconceptions plus arithmetic slip and no-match as labels, with the taxonomy version", () => {
+    expect(linearDomain.labels.map((l) => l.id)).toEqual([...MISCONCEPTION_IDS, "arithmetic-slip", "miscopied", "no-match"]);
+    expect(MISCONCEPTION_IDS).toHaveLength(12);
+    expect(linearDomain.labels.filter((l) => !l.misconception).map((l) => l.id)).toEqual(["arithmetic-slip", "miscopied", "no-match"]);
+    expect(linearDomain.taxonomyVersion).toBe("linear-misconceptions-1");
   });
 
   it("check() reports the first wrong line, the line before it and the wrong term", () => {
@@ -45,7 +48,7 @@ describe("Domain interface, linear equations [C-DOMAIN]", () => {
   it("simulate() yields labeled wrong workings whose labels the domain knows", () => {
     const items = linearDomain.simulate({ seed: 1, perLabel: 2 });
     const ids = new Set(linearDomain.labels.map((l) => l.id));
-    expect(items.length).toBe(18);
+    expect(items.length).toBe(24); // 11 simulated misconceptions + arithmetic slip, 2 each (equals-chain is a checker rule)
     for (const it of items) expect(ids.has(it.label), it.id).toBe(true);
   });
 });
@@ -179,7 +182,7 @@ describe("eval harness [C-EVAL]", () => {
     expect(existsSync(recPath) && existsSync(reportPath), "run npm run eval:record, then commit data/eval").toBe(true);
     const replayed = await runEval(
       linearDomain,
-      { wrong: { dev: bench.dev, heldout: bench.heldout }, correct: bench.correct },
+      loadEvalInput(root.pathname),
       replayClassifier(loadRecording(recPath)),
       MODEL,
     );
@@ -199,5 +202,17 @@ describe("false-alarm rates [C-FALSEALARM]", () => {
     expect(r.falseAlarm.classifierAlone).toMatchObject({ k: 10, n: 10 });
     const fair = await runEval(linearDomain, { wrong: {}, correct: bench.correct }, oracle, "x");
     expect(fair.falseAlarm.classifierAlone.k).toBe(0);
+  });
+});
+
+describe("[T-EVAL] held-out v1", () => {
+  it("[T-EVAL] [T-MISCOPY] 50 blind-written items: 44 wrong (3 no-match, 2 miscopied, 3 per other label) and 6 correct, all agreeing with the checker", () => {
+    const v1 = loadHeldoutV1(new URL("data/benchmark/heldout-v1.json", root).pathname);
+    expect(v1.taxonomyVersion).toBe("linear-misconceptions-1");
+    expect([v1.wrong.length, v1.correct.length]).toEqual([44, 6]);
+    expect(v1.wrong.filter((w) => w.label === "no-match")).toHaveLength(3);
+    expect(v1.wrong.filter((w) => w.label === "miscopied").map((w) => w.id).sort()).toEqual(["v22", "v43"]);
+    for (const w of v1.wrong) expect(linearDomain.check(w).firstWrongLine, w.id).not.toBeNull();
+    for (const w of v1.correct) expect(linearDomain.check(w).correct, w.id).toBe(true);
   });
 });

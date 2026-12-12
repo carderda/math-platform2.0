@@ -1,4 +1,4 @@
-import { NonLinearError, ParseError, parseEquation } from "./parse";
+import { NonLinearError, ParseError, parseEquation, parseExpr } from "./parse";
 import { type Solution, isSolvedForm, sameSolution, showSolution, solveEquation } from "./solve";
 
 export type Verdict = "ok" | "wrong" | "unclear";
@@ -15,6 +15,41 @@ export interface LineVerdict {
    * set differs from the problem's, because it carries an earlier mistake forward.
    */
   followThrough: boolean;
+  /** The line chains = as a running calculation (2x + 3 = 11 − 3 = 8): a mistake, labelled equals-chain. */
+  chain?: boolean;
+}
+
+/**
+ * A line with two or more = whose every piece is a readable expression: = used as "gives".
+ * @spec T-CHAIN
+ */
+export function isEqualsChain(text: string): boolean {
+  const parts = text.split("=");
+  if (parts.length < 3) return false;
+  try {
+    for (const p of parts) parseExpr(p);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * A true chain, the way Year 7s simplify an answer ("x = 8/4 = 2"): every piece after the first has the same value,
+ * so the line means "first = last". Returns that equation, or null when the pieces differ (equals as "answer").
+ */
+// @spec T-CHAIN
+export function collapseChain(text: string): string | null {
+  const parts = text.split("=");
+  if (parts.length < 3) return null;
+  try {
+    const vals = parts.slice(1).map((p) => parseExpr(p));
+    const last = vals[vals.length - 1]!;
+    if (!vals.every((v) => v.a.eq(last.a) && v.b.eq(last.b))) return null;
+    return `${parts[0]!.trim()} = ${parts[parts.length - 1]!.trim()}`;
+  } catch {
+    return null;
+  }
 }
 
 export interface CheckResult {
@@ -50,7 +85,8 @@ export function checkSolution(problem: string, lines: readonly string[]): CheckR
   for (const [i, text] of lines.entries()) {
     const line = i + 1;
     try {
-      const eq = parseEquation(text);
+      const chained = collapseChain(text);
+      const eq = parseEquation(chained ?? text);
       // A check (x put back in, both sides equal): right, and changes nothing (G-MOVE, Year 7 checks).
       if (eq.lhs.a.isZero() && eq.rhs.a.isZero() && eq.lhs.b.eq(eq.rhs.b)) {
         verdicts.push({ line, text, verdict: "ok", followThrough: false });
@@ -58,6 +94,7 @@ export function checkSolution(problem: string, lines: readonly string[]): CheckR
       }
       const sol = solveEquation(eq);
       const verdict: Verdict = sameSolution(sol, prev) ? "ok" : "wrong";
+      if (chained && verdict === "wrong") throw new ParseError("= used as 'gives'"); // handled as an equals-chain below
       if (verdict === "wrong" && firstWrongLine === null) firstWrongLine = line;
       const followThrough = verdict === "ok" && !sameSolution(sol, problemSolution); // @spec E-TERM
       verdicts.push({ line, text, verdict, followThrough });
@@ -66,6 +103,13 @@ export function checkSolution(problem: string, lines: readonly string[]): CheckR
       solved = isSolvedForm(eq);
     } catch (e) {
       if (!(e instanceof ParseError || e instanceof NonLinearError || e instanceof RangeError)) throw e;
+      if (isEqualsChain(text)) {
+        // Wrong, never "can't read"; later lines are judged against the last true equation.
+        if (firstWrongLine === null) firstWrongLine = line;
+        verdicts.push({ line, text, verdict: "wrong", followThrough: false, chain: true });
+        solved = false;
+        continue;
+      }
       if (firstUnclearLine === null) firstUnclearLine = line;
       verdicts.push({ line, text, verdict: "unclear", reason: e.message, followThrough: false });
       solved = false;

@@ -93,10 +93,13 @@ Later: LLM-written problem variety, groups, second domain, real stylus capture a
 - M5 README, CI, demo, live link with rate limit and daily spend cap.
 - M6 optional second domain.
 - M7 step grader (PR A): both-sides rows, every move shown, not-finished and simplify states, quicker-way note (section 2a).
+- M8 taxonomy v1 (PR B): four new Year 7 mistake types, an honest no-match, a new blind held-out eval.
 
 ## 8. Evaluation
 
 Top-1 label accuracy on the 10 held-out items with a Wilson 95% interval (n = 10 is wide). False-alarm rate on the 10 correct items. Confusion matrix. The 360 simulated items measure the pipeline only; the labeler of the held-out set was an LLM.
+
+Taxonomy v1 (Carson, 11 Dec 2026): a second held-out set of 50 items (39 wrong across 13 labels, 5 no-match, 6 correct) was written by a separate agent that never saw the prompt or the recordings; Carson spot-checks it. Both held-out sets are reported.
 
 ## 9. Open
 
@@ -151,6 +154,12 @@ Every row has a stable ID. Tests cite it in a `describe`/`it` title as `[ID]`; c
 | G-EXTRA | M7 | rev 3 (reviewers, 11 Dec 2026): a right both-sides row that cancels no term gets EXTRA MOVE, no tick; moving x to the other side or ÷ first is not extra |
 | G-TIP | M7 | After SOLVED only, one rule-based QUICKER WAY note (line left uncollected after a move, extra move); none for complete, short working |
 | G-ALIGN | M7 | Measured headless: every both-sides part centred on its term (within 1px) and every `=` of a page in one column |
+| T-TYPES | M8 | Taxonomy `linear-misconceptions-1` adds wrong-inverse-op, divide-wrong-way, detached-minus, equals-chain; old ids unchanged |
+| T-SIM | M8 | The simulator produces verified items for the three new types it can (equals-chain is written by the checker rule) |
+| T-CHAIN | M8 | A line with two or more = signs that reads as a chain is a mistake labelled equals-chain by the checker, never "can't read", and needs no classifier call |
+| T-NOMATCH | M8 | The classifier may answer no-match; the teacher sees "Didn't match a known mistake" and the student goes on the needs-attention list; the student gets the generic wording |
+| T-MISCOPY | M8 | A number or term copied down wrong with no calculation behind it is its own label, not a misconception; the teacher sees "Miscopied a number"; arithmetic slip now means a calculation that came out wrong (Carson, 11 Dec 2026) |
+| T-EVAL | M8 | Held-out v1 (50 items, blind agent): top-1 accuracy with Wilson 95% CI, no-match recall, false alarms; the old 10-item set still reported |
 | G-WRONGOP | M7 | A row aimed at a term but using the wrong opposite (−3 on 3x, ÷2 on x/2, ×3 on 3x, +8x where 8x is) gets ✕ WRONG OPPOSITE and names the move that undoes it; the line under it is follow-through, not the first mistake |
 | G-ROWREF | M7 | With rows above a crossed line, the tutor and the teacher panel find the wrong term against what those rows give (−4x − 1 = −9, +1 +1 → −4x = −8), so the fix never contradicts the row |
 | G-YEAR7 | M7 | Accepted as Year 7 write it: dividing in place (4x/4 = 8/4) shows the move; a check line (x put back in, both sides equal) is right and doesn't stop SOLVED; two moves in one row (−4x − 9  −4x − 9) |

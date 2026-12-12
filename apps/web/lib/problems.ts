@@ -15,7 +15,8 @@ export function problemForSeed(seed: number, after?: string | null): string {
 /** The pick, with the working a student repeating `after` would write on it (null when there is no `after`). */
 export function pickProblem(seed: number, after?: string | null): { text: string; repeated: string[] | null } {
   const rng = makeRng(seed);
-  const target = isMisconception(after) ? after : null;
+  // equals-chain depends on how the line is written, not on the problem, so any fresh problem will do.
+  const target = isMisconception(after) && after !== "equals-chain" ? after : null;
   for (let tries = 0; tries < 400; tries++) {
     const family = FAMILIES[Math.floor(rng.next() * FAMILIES.length)]!;
     const got = makeProblem(family, rng);

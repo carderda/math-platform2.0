@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   FAMILIES,
   MISCONCEPTION_IDS,
+  SIMULATED_BUGS,
   checkSolution,
   generateCorrect,
   generateWrongSolutions,
@@ -36,7 +37,7 @@ describe("problem generator [E-GEN]", () => {
 
 describe("buggy-procedure simulator [E-SIM]", () => {
   it("emits at least the target number of verified items for every label", () => {
-    for (const label of [...MISCONCEPTION_IDS, "arithmetic-slip"]) {
+    for (const label of SIMULATED_BUGS) {
       expect(gen.items.filter((i) => i.label === label).length, label).toBe(PER_LABEL);
     }
   });
@@ -76,7 +77,7 @@ describe("buggy-procedure simulator [E-SIM]", () => {
   });
 
   it("covers several problem families per label (not one template)", () => {
-    for (const label of MISCONCEPTION_IDS) {
+    for (const label of SIMULATED_BUGS.filter((l) => l !== "arithmetic-slip")) {
       const fams = new Set(gen.items.filter((i) => i.label === label).map((i) => i.family));
       // these bugs can only occur in one kind of problem, so they are judged on distinct problems instead
       const singleKind = ["distribute-first", "minus-bracket", "divide-some-terms", "fraction-one-term"].includes(label);
@@ -98,5 +99,12 @@ describe("correct generator [E-GEN]", () => {
       expect(it.steps.length).toBeGreaterThanOrEqual(3);
       expect(it.steps.length).toBeLessThanOrEqual(5);
     }
+  });
+
+  it("[T-SIM] simulates every type except equals-chain, which the checker labels itself", () => {
+    expect([...SIMULATED_BUGS].sort()).toEqual([...MISCONCEPTION_IDS.filter((l) => l !== "equals-chain"), "arithmetic-slip"].sort());
+    const one = (label: string) => gen.items.find((i) => i.label === label)!;
+    // wrong-inverse-op: ax = b answered as b − a; divide-wrong-way: as a/b
+    for (const label of ["wrong-inverse-op", "divide-wrong-way", "detached-minus"]) expect(one(label), label).toBeTruthy();
   });
 });

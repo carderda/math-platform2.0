@@ -28,7 +28,8 @@ export function systemPrompt(domain: Domain): string {
     "",
     "Judge the first mistake only. Later lines that carry that mistake forward are not new mistakes.",
     "Pick the label that explains how the student got the wrong line from the line before it. If the method",
-    "is right and only a calculation is off, the label is arithmetic-slip.",
+    "is right and only a calculation is off, the label is arithmetic-slip. If no label explains the line, answer",
+    "no-match: an honest no-match is better than a forced label.",
     'Give a one-sentence reason a teacher could read, naming the line and what went wrong.',
   ].join("\n");
 }

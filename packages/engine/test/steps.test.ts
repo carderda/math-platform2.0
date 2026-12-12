@@ -169,6 +169,15 @@ describe("quicker way [G-TIP]", () => {
   });
 });
 
+describe("[T-CHAIN] chained = in the step grader", () => {
+  it("[T-CHAIN] is the first mistake, not unclear", () => {
+    // −9 + 1 and −8 agree, but "−4x − 1 = −8" is not what the line above gives: = used as "gives".
+    const g = gradeSteps("4x - 1 = 8x - 9", ["-8x -8x", "-4x - 1 = -9 + 1 = -8", "-4x = -8", "÷-4 ÷-4", "x = 2"]);
+    expect(g.firstMistake).toBe(2);
+    expect(g.state).toBe("mistake");
+  });
+});
+
 describe("[G-WRONGOP] a row that undoes the wrong way", () => {
   it("[G-WRONGOP] −3 on 3x, ÷2 on x/2, ×3 on 3x, +8x where 8x is: crossed, with the move that undoes it", () => {
     expect(gradeSteps("3x = 24", ["-3 -3", "x = 21"]).steps[0]).toMatchObject({ kind: "op", verdict: "wrong-op", undo: "÷ 3" });
@@ -204,5 +213,11 @@ describe("[G-YEAR7] how Year 7s write", () => {
   it("[G-YEAR7] two moves in one row are read as one row per side", () => {
     expect(parseOpRow("-4x - 9  -4x - 9")).toMatchObject({ left: { kind: "+" }, right: { kind: "+" } });
     expect(gradeSteps("2x + 9 = 4x + 1", ["-4x-9  -4x-9", "-2x = -8", "÷-2 ÷-2", "x = 4"]).state).toBe("solved");
+  });
+});
+
+describe("[T-CHAIN] true chains in the step grader", () => {
+  it("[T-CHAIN] x = 8/4 = 2 after ÷4 is right and solved", () => {
+    expect(gradeSteps("4x = 8", ["÷4 ÷4", "x = 8/4 = 2"]).state).toBe("solved");
   });
 });
