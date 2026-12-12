@@ -6,6 +6,7 @@ import {
   MISCONCEPTION_IDS,
   TAXONOMY_VERSION,
   checkSolution,
+  expectedBefore,
   generateWrongSolutions,
   wrongTerm,
 } from "@mf/engine";
@@ -42,14 +43,28 @@ export const linearDomain: Domain = {
   labels,
   topic: "solving one-variable linear equations, one step per line",
 
+  // The screen's grader, on the whole working (rows too), so the label is for the line the student sees crossed (G-ONE).
   check(w: Working): CheckFacts {
     const r = checkSolution(w.problem, w.steps);
     const n = r.firstWrongLine;
     if (n === null) return { firstWrongLine: null, previousLine: null, wrongLine: null, wrongTerm: null, correct: r.correct };
-    const previousLine = n === 1 ? w.problem : (w.steps[n - 2] as string);
-    const wrongLine = w.steps[n - 1] as string;
-    if (r.verdicts[n - 1]?.chain) return { firstWrongLine: n, previousLine, wrongLine, wrongTerm: null, correct: false, ruleLabel: "equals-chain" };
-    const t = wrongTerm(previousLine, wrongLine);
+    const v = r.verdicts[n - 1]!;
+    // The equation the wrong line follows from: the nearest equation line above it (rows skipped), or the problem.
+    let previousLine = w.problem;
+    for (let i = n - 2; i >= 0; i--)
+      if (!r.verdicts[i]!.row) {
+        previousLine = w.steps[i]!;
+        break;
+      }
+    const wrongLine = w.steps[n - 1]!;
+    if (v.chain) return { firstWrongLine: n, previousLine, wrongLine, wrongTerm: null, correct: false, ruleLabel: "equals-chain" };
+    if (v.row) {
+      // G-WRONGOP: the row itself names the mistake (+8x on 8x keeps the sign; −3 on 3x is the wrong operation), no call.
+      const under = w.steps.find((_, j) => j >= n && !r.verdicts[j]!.row) ?? wrongLine;
+      return { firstWrongLine: n, previousLine, wrongLine: under, wrongTerm: null, correct: false, ruleLabel: v.wrongOp === "same-term" ? "transpose-sign" : "wrong-inverse-op" };
+    }
+    // With rows above, the term is found against what they give, as the tutor does (G-ROWREF).
+    const t = wrongTerm(expectedBefore(w.problem, w.steps, n) ?? previousLine, wrongLine);
     return {
       firstWrongLine: n,
       previousLine,

@@ -21,6 +21,8 @@ export type Marking =
       skipped: number[];
       /** First line that doesn't follow from the line before it (1-based), or null. */
       firstMistake: number | null;
+      /** First line crossed on screen: that line, or a wrong-opposite row above it (G-ONE); what the classifier labels. */
+      firstCrossed: number | null;
       /** For each line: the move that would undo the term a wrong-op row aimed at ("÷ 3"), else null. */
       undo?: (string | null)[];
       /** Every line right, every move shown, and the last line is x = a number in simplest form. */
@@ -42,8 +44,6 @@ export function previousEquation(problem: string, rawLines: readonly string[], n
   return problem;
 }
 
-/** The equation lines only: what the classifier and the misconception eval read. */
-export const equationLines = (rawLines: readonly string[]): string[] => workingLines(rawLines).filter((l) => l.includes("="));
 
 /**
  * Turns the step grader's verdicts into the marks of SPEC sections 2 and 2a:
@@ -71,5 +71,5 @@ export function markWorking(problem: string, rawLines: readonly string[]): Marki
   const gaps = g.steps.map((s) => s.kind === "eq" && s.gap);
   const skipped = g.steps.map((s) => (s.kind === "eq" ? s.skipped : 0));
   const undo = g.steps.map((s) => (s.kind === "op" && s.undo ? s.undo : null));
-  return { kind: "marked", marks, gaps, skipped, undo, firstMistake: g.firstMistake, solved: g.state === "solved", state: g.state, tip: g.tip };
+  return { kind: "marked", marks, gaps, skipped, undo, firstMistake: g.firstMistake, firstCrossed: g.firstWrong, solved: g.state === "solved", state: g.state, tip: g.tip };
 }

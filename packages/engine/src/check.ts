@@ -1,5 +1,7 @@
-import { NonLinearError, ParseError, parseEquation, parseExpr } from "./parse";
-import { type Solution, isSolvedForm, sameSolution, showSolution, solveEquation } from "./solve";
+import { type Solution, showSolution } from "./solve";
+import { gradeSteps } from "./steps";
+
+export { collapseChain, isEqualsChain } from "./chain";
 
 export type Verdict = "ok" | "wrong" | "unclear";
 
@@ -17,107 +19,52 @@ export interface LineVerdict {
   followThrough: boolean;
   /** The line chains = as a running calculation (2x + 3 = 11 − 3 = 8): a mistake, labelled equals-chain. */
   chain?: boolean;
-}
-
-/**
- * A line with two or more = whose every piece is a readable expression: = used as "gives".
- * @spec T-CHAIN
- */
-export function isEqualsChain(text: string): boolean {
-  const parts = text.split("=");
-  if (parts.length < 3) return false;
-  try {
-    for (const p of parts) parseExpr(p);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-/**
- * A true chain, the way Year 7s simplify an answer ("x = 8/4 = 2"): every piece after the first has the same value,
- * so the line means "first = last". Returns that equation, or null when the pieces differ (equals as "answer").
- */
-// @spec T-CHAIN
-export function collapseChain(text: string): string | null {
-  const parts = text.split("=");
-  if (parts.length < 3) return null;
-  try {
-    const vals = parts.slice(1).map((p) => parseExpr(p));
-    const last = vals[vals.length - 1]!;
-    if (!vals.every((v) => v.a.eq(last.a) && v.b.eq(last.b))) return null;
-    return `${parts[0]!.trim()} = ${parts[parts.length - 1]!.trim()}`;
-  } catch {
-    return null;
-  }
+  /** A both-sides row ("-8x -8x"), not an equation. "wrong" only for a wrong-opposite row. */
+  row?: boolean;
+  /** For a wrong-opposite row: the term added again the way it already is (+8x on 8x), or the wrong operation (−3 on 3x). */
+  wrongOp?: "same-term" | "inverse";
 }
 
 export interface CheckResult {
   problemSolution: Solution;
   verdicts: LineVerdict[];
-  /** First line whose solution set differs from the line before it; null if none. */
+  /** First line the screen crosses: an equation that doesn't follow, a wrong move written into a line, or a wrong-opposite row. */
   firstWrongLine: number | null;
-  /** First line that could not be parsed or is not linear; null if none. */
+  /** First line that could not be read; null if none. */
   firstUnclearLine: number | null;
-  /** Solution set of the last line that could be read; null if no line could be read. */
+  /** Solution set of the last equation that could be read; null if none could be read. */
   finalAnswer: Solution | null;
-  /** True if the last line is exactly "x = c". */
+  /** The last solving line is x alone and a number in simplest form, on either side ("x = 4", "4 = x"). */
   solved: boolean;
-  /** No wrong line, solved, and the answer matches the problem's solution. */
+  /** No crossed line, solved, and the answer matches the problem's. Missing both-sides rows don't count here. */
   correct: boolean;
 }
 
 /**
- * Deterministic step check: each line must have the same solution set as the line before it
- * (the problem for line 1). After a wrong line, later lines are judged against the student's own
- * previous line ("follow-through"), so only the FIRST error is reported as an error.
- * Unreadable lines are "unclear", never "wrong".
+ * The checker the classifier and the eval read (G-ONE). It is the step grader's verdicts, line for line, so the
+ * first mistake and "finished" can never differ from what the student is shown. Only the FIRST error is an error;
+ * later lines are judged against the student's own previous line (follow-through). Unreadable lines are
+ * "unclear", never "wrong".
  */
+// @spec G-ONE
 export function checkSolution(problem: string, lines: readonly string[]): CheckResult {
-  const problemSolution = solveEquation(parseEquation(problem));
-  const verdicts: LineVerdict[] = [];
-  let prev = problemSolution;
-  let finalAnswer: Solution | null = null;
-  let firstWrongLine: number | null = null;
-  let firstUnclearLine: number | null = null;
-  let solved = false;
-
-  for (const [i, text] of lines.entries()) {
-    const line = i + 1;
-    try {
-      const chained = collapseChain(text);
-      const eq = parseEquation(chained ?? text);
-      // A check (x put back in, both sides equal): right, and changes nothing (G-MOVE, Year 7 checks).
-      if (eq.lhs.a.isZero() && eq.rhs.a.isZero() && eq.lhs.b.eq(eq.rhs.b)) {
-        verdicts.push({ line, text, verdict: "ok", followThrough: false });
-        continue;
-      }
-      const sol = solveEquation(eq);
-      const verdict: Verdict = sameSolution(sol, prev) ? "ok" : "wrong";
-      if (chained && verdict === "wrong") throw new ParseError("= used as 'gives'"); // handled as an equals-chain below
-      if (verdict === "wrong" && firstWrongLine === null) firstWrongLine = line;
-      const followThrough = verdict === "ok" && !sameSolution(sol, problemSolution); // @spec E-TERM
-      verdicts.push({ line, text, verdict, followThrough });
-      prev = sol;
-      finalAnswer = sol;
-      solved = isSolvedForm(eq);
-    } catch (e) {
-      if (!(e instanceof ParseError || e instanceof NonLinearError || e instanceof RangeError)) throw e;
-      if (isEqualsChain(text)) {
-        // Wrong, never "can't read"; later lines are judged against the last true equation.
-        if (firstWrongLine === null) firstWrongLine = line;
-        verdicts.push({ line, text, verdict: "wrong", followThrough: false, chain: true });
-        solved = false;
-        continue;
-      }
-      if (firstUnclearLine === null) firstUnclearLine = line;
-      verdicts.push({ line, text, verdict: "unclear", reason: e.message, followThrough: false });
-      solved = false;
-    }
-  }
-
-  const correct = firstWrongLine === null && solved && finalAnswer !== null && sameSolution(finalAnswer, problemSolution);
-  return { problemSolution, verdicts, firstWrongLine, firstUnclearLine, finalAnswer, solved, correct };
+  const g = gradeSteps(problem, lines);
+  const verdicts: LineVerdict[] = g.steps.map((s, i): LineVerdict => {
+    const base = { line: i + 1, text: lines[i]!, followThrough: false };
+    if (s.kind === "unclear") return { ...base, verdict: "unclear", reason: s.reason };
+    if (s.kind === "op") return s.verdict === "wrong-op" ? { ...base, verdict: "wrong", row: true, wrongOp: s.wrongOp } : { ...base, verdict: "ok", row: true };
+    return { ...base, verdict: s.verdict, followThrough: s.followThrough, ...(s.chain ? { chain: true } : {}) };
+  });
+  const unclear = verdicts.find((v) => v.verdict === "unclear");
+  return {
+    problemSolution: g.problemSolution,
+    verdicts,
+    firstWrongLine: g.firstWrong,
+    firstUnclearLine: unclear ? unclear.line : null,
+    finalAnswer: g.finalAnswer,
+    solved: g.finished,
+    correct: g.correct,
+  };
 }
 
 export const describeAnswer = (r: CheckResult): string => (r.finalAnswer ? showSolution(r.finalAnswer) : "unreadable");

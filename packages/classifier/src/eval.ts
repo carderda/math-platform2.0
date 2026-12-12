@@ -83,7 +83,7 @@ export interface EvalReport {
 async function pipeline(domain: Domain, w: LabeledWorking, classify: Classifier): Promise<ItemResult> {
   const facts = domain.check(w);
   if (facts.firstWrongLine === null) return { id: w.id, truth: w.label, predicted: CORRECT, source: "checker", reason: "checker found no wrong line" };
-  if (facts.ruleLabel) return { id: w.id, truth: w.label, predicted: facts.ruleLabel, source: "checker", reason: `line ${facts.firstWrongLine} chains = signs` };
+  if (facts.ruleLabel) return { id: w.id, truth: w.label, predicted: facts.ruleLabel, source: "checker", reason: facts.ruleLabel === "equals-chain" ? `line ${facts.firstWrongLine} chains = signs` : `line ${facts.firstWrongLine} is a wrong-opposite row` };
   const out = await classify(buildRequest(domain, w, "pipeline", facts));
   return { id: w.id, truth: w.label, predicted: out.label, source: "classifier", reason: out.reason, thought: out.thought };
 }
