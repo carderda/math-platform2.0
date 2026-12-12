@@ -135,6 +135,7 @@ Every row has a stable ID. Tests cite it in a `describe`/`it` title as `[ID]`; c
 | S-NEXT | M3 | Re-submit leads to a generator problem where the misconception gives a different answer |
 | S-ATTEMPTS | M3 | Every attempt kept for the teacher views; the student sees only the current working (rev 1) |
 | S-TYPED | M3 | "Test as student" is typed text only, shown as typed math (rev 1: was typed display for the held-out items) |
+| S-SPREAD | M3 | Both notebook pages are the same width at every screen size, like a real spiral notebook (Carson, 12 Dec 2026). Long working shrinks to fit (never below 14px); below 1180px STEP and RESULT stack so the working keeps its room |
 | T-STUCK | M4 | 3A where students are, per question: bar, count, who is stuck (rev 1) |
 | T-MISTAKES | M4 | 3B mistakes grouped by misconception across the worksheet, wrong term highlighted, repeat flag (rev 1) |
 | T-ATTN | M4 | 3C needs attention: per student, any question, previous and wrong line, time on slip (rev 1) |

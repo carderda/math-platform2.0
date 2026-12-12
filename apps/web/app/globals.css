@@ -45,7 +45,7 @@ a { color: inherit; }
 }
 .head { display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid var(--ink); padding-bottom: 12px; }
 .head a { text-decoration: none; }
-.pages { flex: 1; display: grid; grid-template-columns: minmax(0, 1.4fr) 32px minmax(0, 1fr); min-height: 520px; position: relative; }
+.pages { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 32px minmax(0, 1fr); min-height: 520px; position: relative; }
 .gutter { position: relative; }
 .page {
   min-width: 0;
@@ -309,10 +309,13 @@ body:has(.teacher), body:has(.class-done) { padding: 0; background: var(--ground
   .t-panel { width: min(440px, 90vw); }
 }
 
-/* iPad portrait (768px and up; phones are out of scope, Carson 11 Dec 2026): give the working page the room. */
+/* Equal pages leave the working less room below laptop width: STEP and RESULT stack instead of sitting side by side. */
+@media (max-width: 1180px) { .mark:has(> .chip + .chip) { flex-direction: column; align-items: flex-start; gap: 4px; } }
+
+/* iPad portrait (768px and up; phones are out of scope, Carson 11 Dec 2026). Both pages stay the same width, like a real notebook (Carson, 12 Dec 2026). */
 @media (max-width: 900px) {
   .screen { padding: 20px 16px 28px; }
-  .pages { grid-template-columns: minmax(0, 1.75fr) 24px minmax(0, 1fr); }
+  .pages { grid-template-columns: minmax(0, 1fr) 24px minmax(0, 1fr); }
   .page { padding: 32px 14px 18px; }
   .pages > .page:first-of-type { padding-right: 30px; }
   .pages > .page:last-of-type { padding-left: 34px; }
