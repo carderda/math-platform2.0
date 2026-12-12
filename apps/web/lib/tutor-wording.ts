@@ -26,7 +26,15 @@ export const REWRITE_HINT = "Each line must balance like the one above. Check bo
  * student still has to decide whether {prev} is true or false.
  */
 export const ANSWER_PROMPT = "{prev} has no x left in it. Is it true or false?";
-export const ANSWER_HINT = "Never true, whatever x is: write no solution. Always true, whatever x is: write all x.";
+// G-NONE rev 2 (Carson, 12 Dec 2026): a talk, not the rule up front. First true or false, then which x.
+export const TRUTH_PLACEHOLDER = "true or false";
+export const TRUTH_HINT = "Not quite. Work out each side of {prev} on its own: are they the same number?";
+export const WHICH_PROMPT = { true: "{prev} is true, and there is no x in it. So which values of x make the equation true?", false: "{prev} is false, and there is no x in it. So which values of x make the equation true?" } as const;
+export const WHICH_PLACEHOLDER = "type your answer";
+export const WHICH_HINT = {
+  true: "Not quite. Pick any x, say 1 or 10, and put it into the equation. Does it ever stop being true?",
+  false: "Not quite. Pick any x, say 1 or 10, and put it into the equation. Does it ever come out true?",
+} as const;
 
 export const GENERIC: Wording = {
   nudge1: "Compare this line with {prev}. What changed?",
@@ -147,13 +155,19 @@ export function fill(template: string, vars: { term: string; prev: string; side:
  * Never names the move (Carson, 12 Dec 2026). Maths pieces come back as segments so the page can typeset them.
  */
 // @spec G-UNDO
-export function movePrompt(aimed: string, why: "same-term" | "inverse", row: string): Segment[] {
+export function movePrompt(aimed: string, why: "same-term" | "inverse" | "number", row: string): Segment[] {
   const m = (s: string): Segment => ({ math: s.replace(/−/g, "-") });
   const t = (s: string): Segment => ({ text: s });
   if (why === "same-term") {
     const part = (row.trim().split(/\s{2,}|\s(?=[+\-−×÷*/])/)[0] ?? row).trim();
     return [m(part), t(" adds another "), m(aimed), t(" instead of cancelling it. What do you do to both sides to cancel "), m(aimed), t("?")];
   }
+  // G-ROW: a number undone with × or ÷, or with the wrong number (÷3 on +3, +1 where −9 needed +9).
+  if (why === "number") {
+    const signed = /^−/.test(aimed) ? aimed : `+${aimed}`;
+    return [m(signed), t(" is on the x side. What do you do to both sides to cancel "), m(signed), t("?")];
+  }
+  if (!aimed) return [t("What one move, done to both sides, gives the line under it?")];
   const num = (n: string, neg: string) => (neg ? `(−${n})` : n);
   let r = /^(−?)(\d+)x$/.exec(aimed);
   if (r) return [m(aimed), t(" means "), m(`${num(r[2]!, r[1]!)} × x`), t(". What do you do to both sides to undo "), m(`× ${num(r[2]!, r[1]!)}`), t("?")];
@@ -165,8 +179,8 @@ export function movePrompt(aimed: string, why: "same-term" | "inverse", row: str
 }
 
 /** After a wrong move: the rule, not the answer. */
-export const moveHint = (why: "same-term" | "inverse"): string =>
-  why === "same-term"
+export const moveHint = (why: "same-term" | "inverse" | "number"): string =>
+  why !== "inverse"
     ? "Not quite. To cancel a term, do its opposite to both sides: the opposite of + is −, and of − is +."
     : "Not quite. Undo × by dividing and ÷ by multiplying, by the same number.";
 

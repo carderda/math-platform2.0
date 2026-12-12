@@ -22,7 +22,7 @@ export interface LineVerdict {
   /** A both-sides row ("-8x -8x"), not an equation. "wrong" only for a wrong-opposite row. */
   row?: boolean;
   /** For a wrong-opposite row: the term added again the way it already is (+8x on 8x), or the wrong operation (−3 on 3x). */
-  wrongOp?: "same-term" | "inverse";
+  wrongOp?: "same-term" | "inverse" | "number";
 }
 
 export interface CheckResult {

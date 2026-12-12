@@ -5,9 +5,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { type Attempt, lastLabel, recordAttempt, withLabel } from "../lib/attempts";
 import { type Marking, canSubmitAfter, isOpLine, markWorking, previousEquation, workingLines } from "../lib/marks";
 import { stateNote } from "../lib/step-wording";
+import { MAX_LINE_CHARS } from "../lib/limits";
 import { afterParam } from "../lib/problems";
 import { splitAtEquals } from "../lib/split";
-import { type Fixed, applyMove, planFor, rewriteFrom } from "../lib/tutor";
+import { type Fixed, applyMove, planFor, rewriteFrom, truthOf } from "../lib/tutor";
 import { Notebook } from "./Notebook";
 import { Tutor, type TutorStep } from "./Tutor";
 import { pieceRow } from "./MathPiece";
@@ -238,7 +239,7 @@ export function StudentFlow({
       }}
       placeholder={editing !== null ? (editing === gapAt ? "what you did to both sides, e.g. −2x −2x" : "") : lines.length ? "next line" : "first line, e.g. −2x −2x"}
       autoFocus
-      maxLength={32}
+      maxLength={MAX_LINE_CHARS}
       autoComplete="off"
       spellCheck={false}
       aria-label={editing !== null ? `change line ${editing + 1}` : `line ${lines.length + 1}`}
@@ -268,8 +269,8 @@ export function StudentFlow({
 
   const unreadable = marking?.kind === "unreadable" ? marking.lines : [];
   const after = afterParam(lastLabel(attempts));
-  // G-UNFINISHED: the line the working would end on if Submit were pressed now (the draft counts).
-  const lastLine = (editing !== null ? lines.map((l, i) => (i === editing ? draft : l)) : [...lines, draft]).filter((l) => l.trim()).at(-1);
+  // G-UNFINISHED: the working as it would be submitted now (the draft counts).
+  const lastLines = editing !== null ? lines.map((l, i) => (i === editing ? draft : l)) : [...lines, draft];
   const controls =
     phase === "start" ? (
       <>
@@ -284,7 +285,7 @@ export function StudentFlow({
           <button className="btn" onClick={commit} disabled={!draft.trim() && editing === null}>
             {editing !== null ? "Save line" : "Add line"}
           </button>
-          <button className="btn primary" onClick={() => submit()} disabled={!canSubmitAfter(lastLine)}>
+          <button className="btn primary" onClick={() => submit()} disabled={!canSubmitAfter(lastLines)}>
             Submit
           </button>
         </div>
@@ -323,7 +324,8 @@ export function StudentFlow({
       </>
     );
 
-  const legend = plan ? (plan.kind === "rewrite" ? "REWRITE IT" : plan.kind === "move" ? "UNDO IT" : step === "fix" ? "FIX IT" : "FIND IT") : "";
+  // G-NONE rev 2: after a numbers-only line the tutor talks it through rather than asking for a rewrite.
+  const legend = plan ? (plan.kind === "rewrite" ? (truthOf(plan.prev) !== null ? "THINK IT THROUGH" : "REWRITE IT") : plan.kind === "move" ? "UNDO IT" : step === "fix" ? "FIX IT" : "FIND IT") : "";
   return (
     <Notebook
       headLeft={<Link href="/">{title ?? "[ PROBLEM ]"}</Link>}

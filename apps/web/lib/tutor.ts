@@ -1,4 +1,4 @@
-import { type Lin, Q, type TermSpan, type WrongOp, checkSolution, expectedBefore, lin, parseEquation, parseExpr, sameMove, solveText, splitTerms, wrongTerm } from "@mf/engine";
+import { type Lin, Q, type TermSpan, type WrongOp, checkSolution, conclusionOf, expectedBefore, lin, parseEquation, parseExpr, sameMove, solveText, splitTerms, wrongTerm } from "@mf/engine";
 import type { Marking } from "./marks";
 import { previousEquation, workingLines } from "./marks";
 import { wordingFor } from "./tutor-wording";
@@ -106,6 +106,9 @@ export function planTutor(problem: string, rawLines: readonly string[], firstMis
   if (wrong === undefined) return null;
   const prev = previousEquation(problem, lines, firstMistake); // a both-sides row above it is skipped (SPEC 2a)
   const base = { line: firstMistake, prev, wrong };
+  // G-NONE rev 2: x written under a line with no x left (x = 0 under −8 = −8): the question is true or false, not
+  // which number. Rewriting asks it (Tutor's ANSWER_PROMPT); a term fix would make the student type a number.
+  if (numbersOnlyLine(prev) && /x/i.test(wrong)) return { kind: "rewrite", ...base };
   // With both-sides rows above, judge against what those rows give (−4x − 1 = −9, +1 +1 → −4x = −8), so the
   // wrong term is the one that breaks the student's own move; fall back to the equation above.
   const ref = expectedBefore(problem, lines, firstMistake);
@@ -303,3 +306,37 @@ export function fixFollows(problem: string, lines: readonly string[]): boolean {
 /** The side ("left"/"right") of the term to find, for the {side} placeholder. */
 export const sideOf = (plan: TutorPlan): string =>
   plan.kind === "term" && plan.terms[plan.target]!.side === "rhs" ? "right" : "left";
+
+/** A line with no x on either side (5 = 9, −8 = −8). */
+function numbersOnlyLine(line: string): boolean {
+  try {
+    const eq = parseEquation(line);
+    return eq.lhs.a.isZero() && eq.rhs.a.isZero();
+  } catch {
+    return false;
+  }
+}
+
+/** G-NONE rev 2: whether a numbers-only line (−8 = −8, 5 = 9) is true; null for a line with x or one that can't be read. */
+export function truthOf(line: string): boolean | null {
+  try {
+    const eq = parseEquation(line);
+    if (!eq.lhs.a.isZero() || !eq.rhs.a.isZero()) return null;
+    return eq.lhs.b.eq(eq.rhs.b);
+  } catch {
+    return null;
+  }
+}
+
+/** The student's true or false for that line ("true", "T", "no", "it's false"). */
+export function truthRight(line: string, typed: string): boolean {
+  const t = typed.trim().toLowerCase().replace(/[.!]/g, "").replace(/^(it'?s|it is) /, "");
+  const said = /^(true|t|yes|y)$/.test(t) ? true : /^(false|f|no|n|not true)$/.test(t) ? false : null;
+  return said !== null && said === truthOf(line);
+}
+
+/** Which x make it true, in words: every x for a true line, none for a false one (any wording conclusionOf reads). */
+export const whichRight = (line: string, typed: string): boolean => conclusionOf(typed) === (truthOf(line) ? "all" : "none");
+
+/** What the line becomes once the student has said it. */
+export const answerLine = (line: string): string => (truthOf(line) ? "all x" : "no solution");

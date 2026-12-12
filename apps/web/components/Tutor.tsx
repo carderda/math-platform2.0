@@ -2,8 +2,8 @@
 import { parseEquation } from "@mf/engine";
 
 import { useEffect, useRef, useState } from "react";
-import { type Fixed, type TutorPlan, effectiveLabel, fixFor, fixRight, moveRight, sideOf } from "../lib/tutor";
-import { ANSWER_HINT, ANSWER_PROMPT, FIND_PROMPT, KEYS_NOTE, MOVE_PLACEHOLDER, REWRITE_HINT, REWRITE_PROMPT, SOLVED_FIX_PROMPT, type Segment, WORDING, WRONG_TAP, fill, moveHint, movePrompt, wordingFor } from "../lib/tutor-wording";
+import { type Fixed, type TutorPlan, answerLine, effectiveLabel, fixFor, fixRight, moveRight, sideOf, truthOf, truthRight, whichRight } from "../lib/tutor";
+import { ANSWER_PROMPT, TRUTH_HINT, TRUTH_PLACEHOLDER, WHICH_HINT, WHICH_PLACEHOLDER, WHICH_PROMPT, FIND_PROMPT, KEYS_NOTE, MOVE_PLACEHOLDER, REWRITE_HINT, REWRITE_PROMPT, SOLVED_FIX_PROMPT, type Segment, WORDING, WRONG_TAP, fill, moveHint, movePrompt, wordingFor } from "../lib/tutor-wording";
 import { TypedMath } from "./TypedMath";
 
 export type TutorStep = "find" | "fix" | "rewrite" | "move";
@@ -60,11 +60,13 @@ export function Tutor({
   const [typed, setTyped] = useState("");
   const [misses, setMisses] = useState(0);
   const [done, setDone] = useState(false);
+  /** G-NONE rev 2: the true-or-false talk's second question is open. */
+  const [saidTruth, setSaidTruth] = useState(false);
   const box = useRef<HTMLInputElement>(null);
   useEffect(() => onStep(step), [step, onStep]);
   useEffect(() => {
-    if (step === "fix" || step === "move") box.current?.focus();
-  }, [step]);
+    if (step === "fix" || step === "move" || step === "rewrite") box.current?.focus();
+  }, [step, saidTruth]);
 
   const vars = {
     term: plan.kind === "term" ? plan.terms[plan.target]!.text : "",
@@ -73,7 +75,7 @@ export function Tutor({
   };
 
   /** The typed answer box and its Check button, shared by Fix it and the move step. */
-  const answer = (placeholder: string, label: string, onCheck: () => void) => (
+  const answer = (placeholder: string, label: string, onCheck: () => void, keys = true) => (
     <>
       <div className="tut-answer">
         <input
@@ -98,7 +100,7 @@ export function Tutor({
           Check
         </button>
       </div>
-      <p className="tut-keys">{KEYS_NOTE}</p>
+      {keys ? <p className="tut-keys">{KEYS_NOTE}</p> : null}
     </>
   );
 
@@ -132,14 +134,49 @@ export function Tutor({
     );
   }
 
+  if (plan.kind === "rewrite" && numbersOnly(plan.prev)) {
+    // G-NONE rev 2: after a numbers-only line, a typed talk: is it true or false, then which x make it true.
+    // Neither question shows the rule; the right answer is written into the line, as Fix it does.
+    const truth = truthOf(plan.prev) ? "true" : "false";
+    const check = () => {
+      if (!typed.trim() || done) return;
+      const right = saidTruth ? whichRight(plan.prev, typed) : truthRight(plan.prev, typed);
+      onEvent?.(`${right ? "Typed the right" : "Typed a wrong"} ${saidTruth ? "answer" : "true or false"}: ${typed.trim()}`);
+      setTyped("");
+      if (!right) {
+        setMisses((n) => n + 1);
+        box.current?.focus();
+      } else if (!saidTruth) {
+        setMisses(0);
+        setSaidTruth(true);
+      } else {
+        setDone(true);
+        const line = answerLine(plan.prev);
+        onFix({ line, start: 0, end: 0, from: { start: 0, end: plan.wrong.length } });
+      }
+    };
+    return (
+      <div className="tutor">
+        <p className="tut-step">{saidTruth ? "[ 2 / 2 ]" : "[ 1 / 2 ]"}</p>
+        <p className="prompt">
+          <Say segs={fill(saidTruth ? WHICH_PROMPT[truth] : ANSWER_PROMPT, vars)} />
+        </p>
+        {answer(saidTruth ? WHICH_PLACEHOLDER : TRUTH_PLACEHOLDER, saidTruth ? "which values of x" : "true or false", check, false)}
+        {misses ? (
+          <p className="tut-hint" role="status">
+            <Say segs={fill(saidTruth ? WHICH_HINT[truth] : TRUTH_HINT, vars)} />
+          </p>
+        ) : null}
+      </div>
+    );
+  }
+
   if (plan.kind === "rewrite") {
-    // G-NONE: after a numbers-only line, what's wrong is the answer drawn from it.
-    const fromNumbers = numbersOnly(plan.prev);
-    const hint = fromNumbers ? ANSWER_HINT : label && label !== "arithmetic-slip" && WORDING[label] ? WORDING[label]!.fixHint : REWRITE_HINT;
+    const hint = label && label !== "arithmetic-slip" && WORDING[label] ? WORDING[label]!.fixHint : REWRITE_HINT;
     return (
       <div className="tutor">
         <p className="prompt">
-          <Say segs={fill(fromNumbers ? ANSWER_PROMPT : REWRITE_PROMPT, vars)} />
+          <Say segs={fill(REWRITE_PROMPT, vars)} />
         </p>
         <p className="tut-hint">
           <Say segs={fill(hint, vars)} />
