@@ -24,6 +24,12 @@ export default function Home() {
           <Link className="btn push" href="/sim" style={{ alignSelf: "flex-start", textDecoration: "none" }}>
             Open the list
           </Link>
+          {/* R-NAV: the teacher view was only reachable by typing its address */}
+          <p className="prompt">The teacher&rsquo;s view of class 8B, live.</p>
+          <p className="note">A simulated class of 24, plus any student tab opened from it.</p>
+          <Link className="btn push" href="/teacher" style={{ alignSelf: "flex-start", textDecoration: "none" }}>
+            Open the teacher view
+          </Link>
         </>
       }
     />

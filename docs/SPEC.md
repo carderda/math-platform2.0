@@ -139,6 +139,8 @@ Every row has a stable ID. Tests cite it in a `describe`/`it` title as `[ID]`; c
 | S-NEXT | M3 | Re-submit leads to a generator problem where the misconception gives a different answer |
 | S-ATTEMPTS | M3 | Every attempt kept for the teacher views; the student sees only the current working (rev 1) |
 | S-TYPED | M3 | "Test as student" is typed text only, shown as typed math (rev 1: was typed display for the held-out items) |
+| S-KEYS | M3 | Keyboard and screen reader (UX review, 12 Dec 2026): the line field takes typing the moment Start is pressed; after Submit focus moves to the result (the tutor, or the next button) and a live region says the outcome in words; every marked line is in the tab order and reads its verdict |
+| S-WHY | M3 | A line that can't be read says why in plain words: a move in words (divide by 4) → write it as symbols; a number in words → digits; "check:" → just the equation; x used as times → × or *; a near-miss of no solution / all x → those words; another letter → use x; no = → needs an = sign |
 | S-SPREAD | M3 | Both notebook pages are the same width at every screen size, like a real spiral notebook (Carson, 12 Dec 2026). Long working shrinks to fit (never below 14px); below 1180px STEP and RESULT stack so the working keeps its room |
 | T-STUCK | M4 | 3A where students are, per question: bar, count, who is stuck (rev 1) |
 | T-MISTAKES | M4 | 3B mistakes grouped by misconception across the worksheet, wrong term highlighted, repeat flag (rev 1) |
@@ -147,10 +149,12 @@ Every row has a stable ID. Tests cite it in a `describe`/`it` title as `[ID]`; c
 | T-PUSH | M4 | Push question to one student or a mistake group, answer seen live |
 | T-SYNC | M4 | BroadcastChannel sync between student and teacher tabs |
 | T-CLASS | M4 | Simulated class: ~24 students, one 3-problem worksheet, timed replay; real tabs join |
+| T-ROWS | M4 | Simulated students write each move as a both-sides row, as a real student must (G-MOVE), so their working reads like a real student's; the slip and its previous equation line are unchanged |
 | R-README | M5 | README with architecture and the "simulated handwriting, no OCR" note |
 | R-CI | M5 | CI runs tests, typecheck and the spec check |
 | R-DEMO | M5 | rev 1: 60 to 90 s demo: Claude writes the shot list (`docs/demo-script.md`), Carson records it with his voice |
 | R-LIVE | M5 | rev 1: live link on Netlify with the per-client rate limit and a $1/day spend cap (440 worst-case Haiku calls, Brisbane day, shared count in Netlify Blobs (eventual consistency), fails closed); over the cap the tutor uses its generic wording |
+| R-NAV | M5 | The home page links to the teacher view as well as the student; the start note says how to type ÷ (/) and × (*) |
 | X-DOMAIN2 | M6 | Optional second domain on the same engine |
 | G-OPS | M7 | Both-sides rows: a line with no `=` in two parts (left, right), read, stored and drawn as written; each part centred on the term it acts on in the line above; one `=` column for the page |
 | G-MOVE | M7 | A line whose sides change with no both-sides row before it is right but gets the dashed "? What did you do to both sides?" gap (answer-only too); collecting, reordering and swapping sides need no row; not solved until filled |
@@ -159,6 +163,7 @@ Every row has a stable ID. Tests cite it in a `describe`/`it` title as `[ID]`; c
 | G-EXTRA | M7 | rev 3 (reviewers, 11 Dec 2026): a right both-sides row that cancels no term gets EXTRA MOVE, no tick; moving x to the other side or ÷ first is not extra |
 | G-TIP | M7 | After SOLVED only, one rule-based QUICKER WAY note (line left uncollected after a move, extra move); none for complete, short working |
 | G-ALIGN | M7 | Measured headless: every both-sides part centred on its term (within 1px) and every `=` of a page in one column |
+| G-KEEP | M7 | Keep going clears every mark: nothing says how the work is going until it is submitted again (Carson, 12 Dec 2026). A gap opened for the missing row keeps its question as the field's placeholder. A row under a line that can't be read is still drawn as its two parts (×2 ×2, never ×2×2) |
 | T-TYPES | M8 | Taxonomy `linear-misconceptions-1` adds wrong-inverse-op, divide-wrong-way, detached-minus, equals-chain; old ids unchanged |
 | T-SIM | M8 | The simulator produces verified items for the three new types it can (equals-chain is written by the checker rule) |
 | T-CHAIN | M8 | A line with two or more = signs that reads as a chain is a mistake labelled equals-chain by the checker, never "can't read", and needs no classifier call |

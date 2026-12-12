@@ -1,7 +1,7 @@
 "use client";
 
 import { type ReactNode, useEffect, useLayoutEffect, useRef } from "react";
-import type { Marking } from "../lib/marks";
+import type { LineMark, Marking } from "../lib/marks";
 import { Mark } from "./Marks";
 import { TypedMath } from "./TypedMath";
 
@@ -75,8 +75,7 @@ export function Working({
     if (next && !next.op && !next.input && !(marking?.kind === "marked" && marking.gaps[i + 1])) inGroup.set(i + 1, i);
   });
   const unreadable = new Set(marking?.kind === "unreadable" ? marking.lines : []);
-  const noEquals = new Set(marking?.kind === "unreadable" ? marking.noEquals : []);
-  const otherLetter = new Set(marking?.kind === "unreadable" ? marking.otherLetter : []);
+  const why = (n: number): string => (marking?.kind === "unreadable" ? (marking.why[n - 1] ?? "can’t read this line") : "can’t read this line");
   return (
     <div className="work" data-testid="working" ref={ref}>
       <div className="row">
@@ -107,11 +106,12 @@ export function Working({
                     data-line={j + 1}
                     data-mark={marks[j] ?? "none"}
                     onClick={m.onClick}
-                    {...(m.onClick ? { role: "button", tabIndex: 0, onKeyDown: (e: { key: string; preventDefault(): void }) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); m.onClick!(); } } } : {})}
+                    {...lineKeys(m.onClick, marks[j])}
                   >
                     <span className="l">{m.lhs}</span>
                     <span>{m.eq}</span>
                     <span className="r">{m.rhs}</span>
+                    <Verdict mark={marks[j]} />
                   </div>
                 ))}
               </div>
@@ -141,13 +141,14 @@ export function Working({
                 data-line={n}
                 data-mark={mark ?? (unreadable.has(n) ? "unreadable" : "none")}
                 onClick={r.onClick}
-                {...(r.onClick ? { role: "button", tabIndex: 0, onKeyDown: (e: { key: string; preventDefault(): void }) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); r.onClick!(); } } } : {})}
+                {...lineKeys(r.onClick, mark)}
               >
                 <span className="l">{r.lhs}</span>
                 <span>{r.eq}</span>
                 <span className="r">{r.rhs}</span>
+                <Verdict mark={mark} />
               </div>
-              {mark && mark !== "op-ok" ? <div className="mark small"><Mark mark={mark} /></div> : unreadable.has(n) ? <div className="mark"><span className="note">can’t read this line</span></div> : null}
+              {mark && mark !== "op-ok" ? <div className="mark small"><Mark mark={mark} /></div> : unreadable.has(n) ? <div className="mark"><span className="note">{why(n)}</span></div> : null}
             </div>,
           ];
         // S-COLOURS: an all-correct last line gets the tick and SOLVED, with no box around it.
@@ -160,19 +161,12 @@ export function Working({
               data-line={n}
               data-mark={mark ?? (unreadable.has(n) ? "unreadable" : "none")}
               onClick={r.onClick}
-              {...(r.onClick
-                ? {
-                    role: "button",
-                    tabIndex: 0,
-                    onKeyDown: (e: { key: string; preventDefault(): void }) => {
-                      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); r.onClick!(); }
-                    },
-                  }
-                : {})}
+              {...lineKeys(r.onClick, mark)}
             >
               <span className="l">{r.lhs}</span>
               <span>{r.eq}</span>
               <span className="r">{r.rhs}</span>
+              <Verdict mark={mark} />
             </div>
             {mark ? (
               <div className="mark">
@@ -180,7 +174,7 @@ export function Working({
               </div>
             ) : unreadable.has(n) ? (
               <div className="mark">
-                <span className="note">{otherLetter.has(n) ? "use x for the unknown" : noEquals.has(n) ? "this line needs an = sign" : "can\u2019t read this line"}</span>
+                <span className="note">{why(n)}</span>
               </div>
             ) : null}
           </div>
@@ -217,4 +211,37 @@ function GapNote({ skipped, onClick }: { skipped: number; onClick?: () => void }
   ) : (
     <div className="gapnote" data-gap>{say}</div>
   );
+}
+
+/** S-KEYS: a clickable line is a button; a marked line is still a tab stop, so its verdict can be heard. */
+function lineKeys(onClick: (() => void) | undefined, mark: LineMark | undefined) {
+  if (onClick)
+    return {
+      role: "button",
+      tabIndex: 0,
+      onKeyDown: (e: { key: string; preventDefault(): void }) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onClick();
+        }
+      },
+    };
+  return mark ? { tabIndex: 0 } : {};
+}
+
+const VERDICT: Record<LineMark, string> = {
+  correct: "right",
+  follow: "right step, from an earlier mistake",
+  mistake: "mistake",
+  "op-ok": "right",
+  "op-extra": "extra move",
+  "op-one-side": "done to one side only",
+  "op-mismatch": "not the same on both sides",
+  "op-invalid": "not a move you can do",
+  "op-wrong-op": "wrong opposite",
+};
+
+/** S-KEYS: the verdict in words, for a screen reader only (the page shows it as the mark). */
+function Verdict({ mark }: { mark: LineMark | undefined }) {
+  return mark ? <span className="sr-only">, {VERDICT[mark]}</span> : null;
 }

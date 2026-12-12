@@ -69,6 +69,12 @@ export function StudentFlow({
   const [fresh, setFresh] = useState<{ index: number; fixed: Fixed } | null>(null);
   /** After an auto-fix, "Fixed. Carry on from here." stays until the student writes or changes a line. */
   const [carryOn, setCarryOn] = useState(false);
+  /** G-KEEP: the line opened at a gap, so its field asks the gap's question. */
+  const [gapAt, setGapAt] = useState<number | null>(null);
+  /** S-KEYS: the outcome of the last Submit, in words, for the live region. */
+  const [said, setSaid] = useState("");
+  const rightPage = useRef<HTMLDivElement>(null);
+  const leftControls = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const asking = useRef(0);
   const [round, setRound] = useState(0);
@@ -94,6 +100,7 @@ export function StudentFlow({
     } else if (t) setLines((ls) => [...ls, t]);
     setDraft(""); setCarryOn(false);
     setMarking(null);
+    setGapAt(null);
     focus();
   };
   /** G-MOVE: clicking a gap opens an empty line there for the missing both-sides row. */
@@ -104,6 +111,7 @@ export function StudentFlow({
     setPhase("work");
     setEditing(i);
     setDraft("");
+    setGapAt(i);
     focus();
   };
   const edit = (i: number) => {
@@ -136,9 +144,11 @@ export function StudentFlow({
     setLines(all);
     setDraft(""); setCarryOn(false);
     setEditing(null);
+    setGapAt(null);
     setFresh(null);
     const m = markWorking(problem, all);
     setMarking(m);
+    setSaid(outcome(m, all));
     if (m.kind !== "marked") return focus();
     setPhase("marked");
     setStep("find");
@@ -206,6 +216,15 @@ export function StudentFlow({
     focus();
   };
   const onStep = useCallback((s: TutorStep) => setStep(s), []);
+  // S-KEYS: after Submit, focus goes to what comes next: the tutor if it opened, else the button under the work.
+  useEffect(() => {
+    if (phase !== "marked") return;
+    const t = setTimeout(() => {
+      const target = rightPage.current?.querySelector<HTMLElement>("button:not([disabled]), input") ?? leftControls.current?.querySelector<HTMLElement>("a, button");
+      target?.focus();
+    }, 0);
+    return () => clearTimeout(t);
+  }, [phase, round]);
 
   const field = (
     <input
@@ -217,7 +236,8 @@ export function StudentFlow({
         if (e.key === "Enter") { e.preventDefault(); commit(); }
         if (e.key === "Escape" && editing !== null) { setEditing(null); setDraft(""); }
       }}
-      placeholder={editing !== null ? "" : lines.length ? "next line" : "first line, e.g. −2x −2x"}
+      placeholder={editing !== null ? (editing === gapAt ? "what you did to both sides, e.g. −2x −2x" : "") : lines.length ? "next line" : "first line, e.g. −2x −2x"}
+      autoFocus
       maxLength={32}
       autoComplete="off"
       spellCheck={false}
@@ -251,7 +271,7 @@ export function StudentFlow({
   const controls =
     phase === "start" ? (
       <>
-        <p className="note">Solve for <i>x</i>. Write what you do to each side on its own line (e.g. −2x −2x), then the new equation. If the x terms cancel, finish with <i>no solution</i> or <i>all x</i>. Nothing is marked until you submit.</p>
+        <p className="note">Solve for <i>x</i>. Write what you do to each side on its own line (e.g. −2x −2x), then the new equation. Type / for ÷ and * for ×. If the x terms cancel, finish with <i>no solution</i> or <i>all x</i>. Nothing is marked until you submit.</p>
         <div className="btnrow">
           <button className="btn primary" onClick={() => { setPhase("work"); focus(); }}>Start</button>
         </div>
@@ -310,8 +330,30 @@ export function StudentFlow({
       }
       leftLegend="YOUR WORKING"
       rightLegend={legend}
-      left={<Working problem={problemRow} rows={rows} marking={marking} onGap={insertAt} extra={<div className="controls">{controls}</div>} />}
-      right={plan ? <Tutor key={round} plan={plan} label={label} onFix={onFix} onMove={onMove} onRewrite={onRewrite} onStep={onStep} onEvent={onTutorEvent} /> : null}
+      left={
+        <Working
+          problem={problemRow}
+          rows={rows}
+          marking={marking}
+          onGap={insertAt}
+          extra={
+            <div className="controls" ref={leftControls}>
+              {controls}
+              {/* S-KEYS: the outcome of Submit, read out once */}
+              <p className="sr-only" aria-live="polite">{said}</p>
+            </div>
+          }
+        />
+      }
+      right={plan ? <div ref={rightPage}><Tutor key={round} plan={plan} label={label} onFix={onFix} onMove={onMove} onRewrite={onRewrite} onStep={onStep} onEvent={onTutorEvent} /></div> : null}
     />
   );
+}
+
+/** S-KEYS: what Submit found, in one sentence for a screen reader. */
+function outcome(m: Marking, lines: readonly string[]): string {
+  if (m.kind === "unreadable") return m.lines.length === 1 ? `Line ${m.lines[0]} can't be read.` : `Lines ${m.lines.join(", ")} can't be read.`;
+  if (m.solved) return "Solved.";
+  if (m.firstCrossed !== null) return `Line ${m.firstCrossed} is marked wrong. The tutor is on the right page.`;
+  return stateNote(m, lines);
 }
