@@ -1,4 +1,4 @@
-import { type StepState, type StepTip, type WrongOp, gradeSteps, parseOpRow } from "@mf/engine";
+import { type StepState, type StepTip, type WrongOp, conclusionOf, gradeSteps, isSolvedForm, parseEquation, parseOpRow } from "@mf/engine";
 
 /**
  * What the student sees beside one working line after Submit. Equation lines: correct / mistake / follow.
@@ -38,6 +38,25 @@ export const workingLines = (lines: readonly string[]): string[] => lines.map((l
 
 /** A both-sides row (no "=", one or two operation parts). */
 export const isOpLine = (line: string): boolean => parseOpRow(line) !== null;
+
+/**
+ * G-UNFINISHED rev 2: can the working be submitted with this as its last line? Only an answer (x = number,
+ * number = x, no solution, all x), or a line that can't be read so the student hears what to fix. Unfinished
+ * work is never marked by the student's own Submit, and nothing says "not finished".
+ */
+// @spec G-UNFINISHED
+export function canSubmitAfter(line: string | undefined): boolean {
+  const t = line?.trim();
+  if (!t) return false;
+  if (conclusionOf(t)) return true;
+  if (isOpLine(t)) return false;
+  try {
+    const eq = parseEquation(t);
+    return isSolvedForm(eq) || isSolvedForm({ lhs: eq.rhs, rhs: eq.lhs });
+  } catch {
+    return true;
+  }
+}
 
 /** The equation a line follows from: the nearest equation line above it (rows skipped), or the problem. */
 export function previousEquation(problem: string, rawLines: readonly string[], n: number): string {

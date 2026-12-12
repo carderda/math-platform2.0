@@ -4,7 +4,7 @@ import { checkSolution } from "@mf/engine";
 import Home from "../app/page";
 import { opRow } from "../components/OpRow";
 import { Working } from "../components/Working";
-import { markWorking, whyUnreadable } from "../lib/marks";
+import { canSubmitAfter, markWorking, whyUnreadable } from "../lib/marks";
 import { makeRoster, makeWorksheet, withRows } from "../lib/sim-class";
 
 const text = (h: string) => h.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
@@ -67,5 +67,12 @@ describe("[R-NAV] getting around", () => {
   it("[R-NAV] the home page links to the student, the simulated list and the teacher view", () => {
     const h = renderToStaticMarkup(<Home />);
     for (const href of ['href="/student"', 'href="/sim"', 'href="/teacher"']) expect(h).toContain(href);
+  });
+});
+
+describe("[G-UNFINISHED] Submit waits for the answer", () => {
+  it("[G-UNFINISHED] rev 2: only an answer, or a line that can't be read, lets the student submit", () => {
+    for (const l of ["x = 2", "-8 = x", "x = 8/4", "no solution", "all x", "x = two", "divide by 4"]) expect(canSubmitAfter(l), l).toBe(true);
+    for (const l of ["-4x - 1 = -9", "2x = 4", "-x = 3", "5 = 9", "÷-4 ÷-4", "-8x -8x", "", undefined]) expect(canSubmitAfter(l), String(l)).toBe(false);
   });
 });
