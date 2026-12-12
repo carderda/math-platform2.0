@@ -11,7 +11,7 @@ export type Marking =
    * Some lines can't be read: nothing is marked; the student fixes these (1-based, blank lines removed) and submits
    * again. `noEquals` is the subset that is only missing an "=" sign, so the note can say so.
    */
-  | { kind: "unreadable"; lines: number[]; noEquals: number[]; otherLetter: number[] }
+  | { kind: "unreadable"; lines: number[]; noEquals: number[]; otherLetter: number[]; /** Per line: why it can't be read, in plain words (S-WHY); null for a readable line. */ why: (string | null)[] }
   | {
       kind: "marked";
       marks: LineMark[];
@@ -64,6 +64,7 @@ export function markWorking(problem: string, rawLines: readonly string[]): Marki
       lines: unreadable,
       noEquals: unreadable.filter((n) => !lines[n - 1]!.includes("=") && !/^[+\-−–—×·*÷/]/.test(lines[n - 1]!)),
       otherLetter: unreadable.filter((n) => /[a-wyz]/i.test(lines[n - 1]!)),
+      why: lines.map((l, i) => (unreadable.includes(i + 1) ? whyUnreadable(l) : null)),
     };
   const marks = g.steps.map((s): LineMark => {
     if (s.kind === "op") return s.verdict === "ok" ? (s.extra ? "op-extra" : "op-ok") : (`op-${s.verdict}` as LineMark);
@@ -74,4 +75,24 @@ export function markWorking(problem: string, rawLines: readonly string[]): Marki
   const skipped = g.steps.map((s) => (s.kind === "eq" ? s.skipped : 0));
   const wrongRows = g.steps.map((s) => (s.kind === "op" && s.undo && s.wrongOp && s.aimed ? { aimed: s.aimed, why: s.wrongOp, undo: s.undo } : null));
   return { kind: "marked", marks, gaps, skipped, wrongRows, firstMistake: g.firstMistake, firstCrossed: g.firstWrong, solved: g.state === "solved", state: g.state, tip: g.tip, needs: g.needs };
+}
+
+const NUMBER_WORDS = /\b(zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|half|third|quarter)\b/i;
+const MOVE_WORDS = /\b(add|plus|subtract|minus|take|times|multiply|multiplied|divide|divided|over)\b/i;
+
+/**
+ * S-WHY: why a line can't be read, in plain words, so the student knows what to change. The order matters:
+ * the most specific reason first (a move in words also has letters other than x).
+ */
+// @spec S-WHY
+export function whyUnreadable(line: string): string {
+  const t = line.trim().toLowerCase();
+  if (/^check\b/.test(t)) return "leave out the word check: write just the equation";
+  if (/solu|infinit|\ball\b|\bevery\b|\bany\b|\bnone\b/.test(t)) return "write no solution or all x";
+  if (MOVE_WORDS.test(t)) return "write the move as symbols, e.g. ÷4 ÷4";
+  if (NUMBER_WORDS.test(t)) return "write numbers as digits";
+  if (!t.includes("=") && /(^|\s)x\s?\d/.test(t)) return "use × or * for times, e.g. ×2 ×2";
+  if (/[a-wyz]/i.test(t)) return "use x for the unknown";
+  if (!t.includes("=") && !/^[+\-−–—×·*÷/]/.test(t)) return "this line needs an = sign";
+  return "can’t read this line";
 }

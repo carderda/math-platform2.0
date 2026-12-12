@@ -85,7 +85,10 @@ function readable(line: string): boolean {
 export function opRow(key: string, above: string, text: string, ink?: { above?: number; part: number }): WorkRow {
   const row = parseOpRow(text);
   // The row is drawn against the line above; when that line can't be read (a typo, "4x - 1 = 8x -") the row is plain text.
-  if (!row || !readable(above)) return { key, lhs: <TypedMath text={text} />, eq: null, rhs: null, op: true };
+  if (!row) return { key, lhs: <TypedMath text={text} />, eq: null, rhs: null, op: true };
+  // G-KEEP: still its two parts, one each side of the hidden = column, so ×2×2 never reads as one product.
+  if (!readable(above))
+    return { key, lhs: row.left ? <TypedMath text={row.left.text} /> : null, eq: <span className="op-side">=</span>, rhs: row.right ? <TypedMath text={row.right.text} /> : null, op: true };
   // A lone part sits under the side it matches; with nothing to match it sits on the left.
   let { left, right } = row;
   if (left && !right) {

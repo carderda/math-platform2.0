@@ -3,8 +3,10 @@ import {
   type Family,
   type Problem,
   checkSolution,
+  inferOpRows,
   makeProblem,
   makeRng,
+  parseEquation,
   renderEq,
   runProcedure,
   simulateWrong,
@@ -32,6 +34,30 @@ export interface SimWorksheet extends Worksheet {
 
 const FAMILIES: readonly Family[] = ["both", "bracket", "minusBracket"];
 
+/**
+ * T-ROWS: the working as a real student writes it, with the both-sides row before each line a move gives (G-MOVE).
+ * The slip gets no row (the student's move there is the mistake); `bugLine` is renumbered to match.
+ */
+// @spec T-ROWS
+export function withRows(problem: string, lines: readonly string[], bugLine: number | null): { lines: string[]; bugLine: number | null } {
+  const out: string[] = [];
+  let bug: number | null = null;
+  let above = problem;
+  for (const [i, line] of lines.entries()) {
+    if (i + 1 !== bugLine) {
+      try {
+        out.push(...(inferOpRows(parseEquation(above), parseEquation(line)) ?? []));
+      } catch {
+        // a line that can't be read gets no row
+      }
+    }
+    out.push(line);
+    if (i + 1 === bugLine) bug = out.length;
+    above = line;
+  }
+  return { lines: out, bugLine: bug };
+}
+
 /** The worksheet everyone works on: one "both sides" question, one bracket, one minus-bracket. */
 // @spec T-CLASS
 export function makeWorksheet(seed = 2026): SimWorksheet {
@@ -46,7 +72,7 @@ export function makeWorksheet(seed = 2026): SimWorksheet {
       if (!run || run.lines.length < 3 || run.lines.length > 5) continue;
       if (!checkSolution(renderEq(got.problem.eq), run.lines).correct) continue;
       parsed.push(got.problem);
-      correct.push(run.lines);
+      correct.push(withRows(renderEq(got.problem.eq), run.lines, null).lines);
       break;
     }
   }
@@ -100,8 +126,9 @@ function wrongRun(ws: SimWorksheet, q: number, bug: Bug, seed: number): QPlan | 
   for (let i = 0; i < 6; i++) {
     const run = simulateWrong(ws.parsed[q]!, bug, makeRng(seed + i * 7919));
     if (!run || run.bugLine === null || run.lines.length > 6) continue;
-    if (checkSolution(ws.problems[q]!, run.lines).firstWrongLine !== run.bugLine) continue;
-    return { lines: run.lines, bugLine: run.bugLine, label: bug };
+    const shown = withRows(ws.problems[q]!, run.lines, run.bugLine);
+    if (checkSolution(ws.problems[q]!, shown.lines).firstWrongLine !== shown.bugLine) continue;
+    return { lines: shown.lines, bugLine: shown.bugLine, label: bug };
   }
   return null;
 }
