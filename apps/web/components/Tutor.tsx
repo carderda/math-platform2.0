@@ -2,7 +2,7 @@
 import { parseEquation } from "@mf/engine";
 
 import { useEffect, useRef, useState } from "react";
-import { type Fixed, type TutorPlan, answerLine, effectiveLabel, fixFor, fixRight, moveRight, sideOf, truthOf, truthRight, whichRight } from "../lib/tutor";
+import { type Fixed, type TutorPlan, answerLine, effectiveLabel, fixFor, fixRight, hintLabel, moveRight, sideOf, truthOf, truthRight, whichRight } from "../lib/tutor";
 import { ANSWER_PROMPT, TRUTH_HINT, TRUTH_PLACEHOLDER, WHICH_HINT, WHICH_PLACEHOLDER, WHICH_PROMPT, FIND_PROMPT, KEYS_NOTE, MOVE_PLACEHOLDER, REWRITE_HINT, REWRITE_PROMPT, SOLVED_FIX_PROMPT, type Segment, WORDING, WRONG_TAP, fill, moveHint, movePrompt, wordingFor } from "../lib/tutor-wording";
 import { TypedMath } from "./TypedMath";
 
@@ -53,10 +53,12 @@ export function Tutor({
 }) {
   const [step, setStep] = useState<TutorStep>(plan.kind === "move" ? "move" : plan.kind === "rewrite" ? "rewrite" : plan.skipFind ? "fix" : "find");
   const [tried, setTried] = useState<number[]>([]);
-  // The label follows the classifier until the student's first answer, then freezes, so the expected answer and
-  // the hint never change under the student but a late answer still shapes them.
-  const [frozen, setFrozen] = useState<string | null | undefined>(undefined);
-  const fixLabel = frozen !== undefined ? frozen : effectiveLabel(plan, label);
+  // S-LABEL rev 1: each piece of wording takes the label known when it first shows and never changes on screen;
+  // a late label shapes only what shows after it lands (the next nudge, the hint after a miss).
+  const [fixLabel, setFixLabel] = useState(() => effectiveLabel(plan, label)); // Fix it's prompt and answer
+  const [nudgeLabel, setNudgeLabel] = useState<string | null>(null);
+  const [hintAt, setHintAt] = useState<string | null | undefined>(undefined);
+  const [rewriteLabel] = useState(label);
   const [typed, setTyped] = useState("");
   const [misses, setMisses] = useState(0);
   const [done, setDone] = useState(false);
@@ -172,7 +174,7 @@ export function Tutor({
   }
 
   if (plan.kind === "rewrite") {
-    const hint = label && label !== "arithmetic-slip" && WORDING[label] ? WORDING[label]!.fixHint : REWRITE_HINT;
+    const hint = rewriteLabel && rewriteLabel !== "arithmetic-slip" && WORDING[rewriteLabel] ? WORDING[rewriteLabel]!.fixHint : REWRITE_HINT;
     return (
       <div className="tutor">
         <p className="prompt">
@@ -191,14 +193,16 @@ export function Tutor({
   }
 
   if (step === "find") {
-    const w = wordingFor(effectiveLabel(plan, label));
+    const w = wordingFor(nudgeLabel);
     const nudge = tried.length === 0 ? null : tried.length === 1 ? w.nudge1 : w.nudge2;
     const tap = (i: number) => {
       if (i === plan.target) {
         onEvent?.("Found the wrong term");
+        setFixLabel(effectiveLabel(plan, label));
         setStep("fix");
       } else if (!tried.includes(i)) {
         onEvent?.("Tapped a term that was fine");
+        setNudgeLabel(effectiveLabel(plan, label));
         setTried((t) => [...t, i]);
       }
     };
@@ -236,13 +240,13 @@ export function Tutor({
   const prompt = plan.skipFind ? SOLVED_FIX_PROMPT : w.fixPrompt;
   const check = () => {
     if (!typed.trim() || done) return;
-    if (frozen === undefined) setFrozen(fixLabel);
     if (fixRight(plan, fixLabel, typed)) {
       onEvent?.("Typed the right fix");
       setDone(true);
       onFix(fixFor(plan, fixLabel));
     } else {
       onEvent?.(`Typed a wrong fix: ${typed.trim()}`);
+      if (hintAt === undefined) setHintAt(hintLabel(plan, effectiveLabel(plan, label), fixLabel));
       setMisses((n) => n + 1);
       setTyped("");
       box.current?.focus();
@@ -257,7 +261,7 @@ export function Tutor({
       {answer(plan.skipFind ? "type the number" : plan.sideFix && fixLabel === "combine-unlike" ? "type the whole side" : "type the term", "what it should be", check)}
       {misses ? (
         <p className="tut-hint" role="status">
-          Not quite. <Say segs={fill(w.fixHint, vars)} />
+          Not quite. <Say segs={fill(wordingFor(hintAt !== undefined ? hintAt : fixLabel).fixHint, vars)} />
         </p>
       ) : null}
     </div>

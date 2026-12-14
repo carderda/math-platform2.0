@@ -288,6 +288,14 @@ export function labelFits(plan: TutorPlan, label: string | null): boolean {
 export const effectiveLabel = (plan: TutorPlan, label: string | null | undefined): string | null =>
   plan.kind === "term" && plan.sideMode ? "combine-unlike" : label && labelFits(plan, label) ? label : null;
 
+/**
+ * S-LABEL rev 1: the hint after a wrong fix takes the label known when the hint first shows, unless that label would
+ * change the answer the prompt already asked for (combine-unlike asks for a whole side); then it keeps the prompt's.
+ */
+// @spec S-LABEL
+export const hintLabel = (plan: Extract<TutorPlan, { kind: "term" }>, now: string | null, asked: string | null): string | null =>
+  fixFor(plan, now) === fixFor(plan, asked) ? now : asked;
+
 /** The hint shown after a wrong pick, or for a rewrite. */
 export const hintFor = (plan: TutorPlan, label: string | null | undefined): string =>
   wordingFor(plan.kind === "rewrite" ? (label ?? null) : effectiveLabel(plan, label)).fixHint;

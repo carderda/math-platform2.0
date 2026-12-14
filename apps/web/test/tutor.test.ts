@@ -1,7 +1,7 @@
 import { generateWrongSolutions } from "@mf/engine";
 import { describe, expect, it } from "vitest";
 import { markWorking } from "../lib/marks";
-import { type TutorPlan, applyFix, applyMove, effectiveLabel, fixFollows, fixFor, fixRight, hintFor, moveRight, planFor, planTutor, rewriteFrom } from "../lib/tutor";
+import { type TutorPlan, applyFix, applyMove, effectiveLabel, fixFollows, fixFor, fixRight, hintFor, hintLabel, moveRight, planFor, planTutor, rewriteFrom } from "../lib/tutor";
 import { FIND_PROMPT, GENERIC, WORDING, fill, wordingFor } from "../lib/tutor-wording";
 
 type TermPlan = Extract<TutorPlan, { kind: "term" }>;
@@ -199,5 +199,17 @@ describe("[G-UNDO] a wrong-opposite row asks for the move", () => {
     const m = markWorking("3x + 4 = 16", ["3x = 16", "-3 -3", "x = 13"]);
     if (m.kind !== "marked") throw new Error("unreadable");
     expect(planFor("3x + 4 = 16", ["3x = 16", "-3 -3", "x = 13"], m)?.kind).not.toBe("move");
+  });
+});
+
+describe("[S-LABEL] a late label", () => {
+  it("[S-LABEL] tailors the hint after a miss when it doesn't change the answer the prompt asked for", () => {
+    const p = termPlan("12x - 20 = 4x - 44", ["12x + 4x = -44 + 20"]);
+    expect(hintLabel(p, "transpose-sign", null)).toBe("transpose-sign");
+  });
+  it("[S-LABEL] keeps the prompt's label for the hint when the late label would change the answer (combine-unlike)", () => {
+    const p = { ...termPlan("2x + 3 + 2x = 15", ["7x = 15"]), sideMode: false };
+    expect(hintLabel(p, "combine-unlike", null)).toBeNull();
+    expect(hintLabel(p, "combine-unlike", "combine-unlike")).toBe("combine-unlike");
   });
 });

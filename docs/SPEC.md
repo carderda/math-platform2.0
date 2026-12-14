@@ -134,7 +134,7 @@ Every row has a stable ID. Tests cite it in a `describe`/`it` title as `[ID]`; c
 | S-SUBMIT | M3 | Submit shows per-line colour plus mark; problem line unboxed; no line numbers (rev 2) |
 | S-COLOURS | M3 | Each working line in an equal-width K3 box, `=` aligned, shadow green (correct) / orange (mistake: any line not following from the one before) / yellow (follow-through); icon-only marks, STEP (tick) / RESULT (✕) on yellow lines, SOLVED on an all-correct last line; wrong term not marked (rev 3) |
 | S-GUIDED | M3 | rev 2 (Carson, 12 Dec 2026): two-step tutor on the right page: tap the wrong term (nudge on a wrong tap), then type its fix, checked exactly; a wrong answer gets the hint, never the answer, and there are no choices to click through; wording per misconception from templates, generic fallback; no skip |
-| S-LABEL | M3 | Live classifier call (Haiku) at Submit names the misconception for the tutor; a failed call, arithmetic slip or unclear falls back to generic wording |
+| S-LABEL | M3 | Live classifier call (Haiku) at Submit names the misconception for the tutor; a failed call, arithmetic slip or unclear falls back to generic wording. rev 1 (Carson, 14 Dec 2026): wording never changes on screen; each piece (nudge, Fix it prompt and answer, hint after a miss, rewrite hint) takes the label known when it first shows, so a late label shapes only what shows after it lands |
 | S-AUTOFIX | M3 | Wrong term fades out, corrected term fades in, later lines erased |
 | S-NEXT | M3 | Re-submit leads to a generator problem where the misconception gives a different answer |
 | S-ATTEMPTS | M3 | Every attempt kept for the teacher views; the student sees only the current working (rev 1) |
