@@ -225,6 +225,41 @@ function replacementText(wrong: string, t: TermSpan, corrected: string): string 
   return mid.trim();
 }
 
+// ---------------------------------------------------------------- Find it tiles
+
+/** One tile of Find it: a term's sign or the rest of the term. */
+export interface Tile {
+  /** Index into the plan's `terms`. */
+  term: number;
+  part: "sign" | "body";
+  /** As shown: "+" or "−" for a sign, "3" or "5x" for a body. */
+  text: string;
+}
+
+/** Find it's tiles: every term with its sign split off as its own tile; a leading term with no sign has none. */
+// @spec S-GUIDED
+export function tilesOf(terms: readonly TermSpan[]): Tile[] {
+  return terms.flatMap((t, i): Tile[] => {
+    const m = /^\s*([+−–—-])\s*(.*)$/.exec(t.text);
+    if (!m) return [{ term: i, part: "body", text: t.text }];
+    return [
+      { term: i, part: "sign", text: m[1] === "+" ? "+" : "−" },
+      { term: i, part: "body", text: m[2]! },
+    ];
+  });
+}
+
+/**
+ * The tile to tap: the wrong term's sign tile when only its sign is wrong (it should be the same term negated),
+ * otherwise the term's own tile. A sign mistake on a leading term with no sign written has no sign tile: its body.
+ */
+export function rightTile(plan: Extract<TutorPlan, { kind: "term" }>, tiles: readonly Tile[]): number {
+  const t = plan.terms[plan.target]!.value;
+  const signOnly = plan.expected.a.eq(t.a.neg()) && plan.expected.b.eq(t.b.neg());
+  const sign = tiles.findIndex((x) => x.term === plan.target && x.part === "sign");
+  return signOnly && sign >= 0 ? sign : tiles.findIndex((x) => x.term === plan.target && x.part === "body");
+}
+
 // ---------------------------------------------------------------- Fix it choices
 
 /** A term with its sign always shown, true minus: "+ 7", "− 3x", "+ 4/3". */
