@@ -1,7 +1,7 @@
 import { generateWrongSolutions } from "@mf/engine";
 import { describe, expect, it } from "vitest";
 import { markWorking } from "../lib/marks";
-import { type TutorPlan, applyFix, applyMove, effectiveLabel, fixFollows, fixFor, fixRight, hintFor, hintLabel, moveRight, planFor, planTutor, rewriteFrom } from "../lib/tutor";
+import { type TutorPlan, applyFix, applyMove, effectiveLabel, fixFollows, fixFor, fixRight, hintFor, hintLabel, moveRight, planFor, planTutor, rewriteFrom, rightTile, tilesOf } from "../lib/tutor";
 import { FIND_PROMPT, GENERIC, WORDING, fill, wordingFor } from "../lib/tutor-wording";
 
 type TermPlan = Extract<TutorPlan, { kind: "term" }>;
@@ -211,5 +211,27 @@ describe("[S-LABEL] a late label", () => {
     const p = { ...termPlan("2x + 3 + 2x = 15", ["7x = 15"]), sideMode: false };
     expect(hintLabel(p, "combine-unlike", null)).toBeNull();
     expect(hintLabel(p, "combine-unlike", "combine-unlike")).toBe("combine-unlike");
+  });
+});
+
+describe("[S-GUIDED] Find it tiles: each sign is a tile of its own", () => {
+  it("[S-GUIDED] 6x − 5x = 8 + 3 shows [6x] [−] [5x] = [8] [+] [3]; the leading term gets no sign tile", () => {
+    const p = termPlan("6x + 3 = 5x + 8", ["6x - 5x = 8 + 3", "x = 11"]);
+    expect(tilesOf(p.terms).map((t) => t.text)).toEqual(["6x", "−", "5x", "8", "+", "3"]);
+  });
+  it("[S-GUIDED] a negative leading term on either side gets its sign tile", () => {
+    const tiles = tilesOf(termPlan("12x - 20 = 4x - 44", ["12x + 4x = -44 + 20"]).terms);
+    expect(tiles.map((t) => t.text)).toEqual(["12x", "+", "4x", "−", "44", "+", "20"]);
+  });
+  it("[S-GUIDED] a sign mistake: the sign tile is the right tap, not the number (Carson, 14 Dec 2026)", () => {
+    const p = termPlan("6x + 3 = 5x + 8", ["6x - 5x = 8 + 3", "x = 11"]);
+    const tiles = tilesOf(p.terms);
+    expect(tiles[rightTile(p, tiles)]).toMatchObject({ part: "sign", text: "+" });
+  });
+  it("[S-GUIDED] a wrong number with the right sign: the number's own tile is the right tap", () => {
+    const p = termPlan("2x + 3 = 11", ["2x = 11 - 2", "x = 4.5"]);
+    const tiles = tilesOf(p.terms);
+    expect(p.terms[p.target]!.text).toBe("- 2");
+    expect(tiles[rightTile(p, tiles)]).toMatchObject({ part: "body", text: "2" });
   });
 });

@@ -2,7 +2,7 @@
 import { parseEquation } from "@mf/engine";
 
 import { useEffect, useRef, useState } from "react";
-import { type Fixed, type TutorPlan, answerLine, effectiveLabel, fixFor, fixRight, hintLabel, moveRight, sideOf, truthOf, truthRight, whichRight } from "../lib/tutor";
+import { type Fixed, type TutorPlan, answerLine, effectiveLabel, fixFor, fixRight, hintLabel, moveRight, rightTile, sideOf, tilesOf, truthOf, truthRight, whichRight } from "../lib/tutor";
 import { ANSWER_PROMPT, TRUTH_HINT, TRUTH_PLACEHOLDER, WHICH_HINT, WHICH_PLACEHOLDER, WHICH_PROMPT, FIND_PROMPT, KEYS_NOTE, MOVE_PLACEHOLDER, REWRITE_HINT, REWRITE_PROMPT, SOLVED_FIX_PROMPT, type Segment, WORDING, WRONG_TAP, fill, moveHint, movePrompt, wordingFor } from "../lib/tutor-wording";
 import { TypedMath } from "./TypedMath";
 
@@ -52,7 +52,9 @@ export function Tutor({
   onEvent?: (say: string) => void;
 }) {
   const [step, setStep] = useState<TutorStep>(plan.kind === "move" ? "move" : plan.kind === "rewrite" ? "rewrite" : plan.skipFind ? "fix" : "find");
+  /** Tiles tapped that were fine, and the one that was the mistake (it stays marked during Fix it). */
   const [tried, setTried] = useState<number[]>([]);
+  const [picked, setPicked] = useState<number | null>(null);
   // S-LABEL rev 1: each piece of wording takes the label known when it first shows and never changes on screen;
   // a late label shapes only what shows after it lands (the next nudge, the hint after a miss).
   const [fixLabel, setFixLabel] = useState(() => effectiveLabel(plan, label)); // Fix it's prompt and answer
@@ -192,40 +194,53 @@ export function Tutor({
     );
   }
 
+  // Find it's tiles: each term, its sign a tile of its own. They stay on the page, top half, during Fix it.
+  const tiles = plan.kind === "term" ? tilesOf(plan.terms) : [];
+  const firstRhs = plan.kind === "term" ? tiles.findIndex((t) => plan.terms[t.term]!.side === "rhs") : -1;
+  const speak = (x: string) => x.replace(/[-−]/g, " minus ").replace(/\+/g, " plus ").replace(/\s+/g, " ").trim();
+  const tileRow = (onTap: ((i: number) => void) | null) => (
+    <div className="tut-tiles" role="group" aria-label="the line marked ✕">
+      {tiles.map((t, i) => {
+        const state = i === picked ? " sel" : tried.includes(i) ? " tried" : "";
+        return (
+          <span key={i} className="tut-tilewrap">
+            {i === firstRhs ? <span className="tut-eq">=</span> : null}
+            <button
+              className={`tut-tile${state}`}
+              onClick={onTap ? () => onTap(i) : undefined}
+              disabled={!onTap}
+              aria-disabled={tried.includes(i)}
+              aria-label={t.part === "sign" ? `${speak(t.text)} sign before ${speak(tiles[i + 1]!.text)}` : `term ${speak(t.text)}`}
+            >
+              <TypedMath text={t.text} />
+            </button>
+          </span>
+        );
+      })}
+    </div>
+  );
+
   if (step === "find") {
     const w = wordingFor(nudgeLabel);
     const nudge = tried.length === 0 ? null : tried.length === 1 ? w.nudge1 : w.nudge2;
+    const right = rightTile(plan, tiles);
     const tap = (i: number) => {
-      if (i === plan.target) {
+      if (i === right) {
         onEvent?.("Found the wrong term");
         setFixLabel(effectiveLabel(plan, label));
+        setPicked(i);
         setStep("fix");
       } else if (!tried.includes(i)) {
-        onEvent?.("Tapped a term that was fine");
+        onEvent?.(tiles[i]!.part === "sign" ? "Tapped a sign that was fine" : "Tapped a term that was fine");
         setNudgeLabel(effectiveLabel(plan, label));
         setTried((t) => [...t, i]);
       }
     };
-    const firstRhs = plan.terms.findIndex((t) => t.side === "rhs");
     return (
       <div className="tutor">
         <p className="tut-step">[ 1 / 2 ]</p>
         <p className="prompt">{FIND_PROMPT}</p>
-        <div className="tut-tiles" role="group" aria-label="the line marked ✕">
-          {plan.terms.map((t, i) => (
-            <span key={i} className="tut-tilewrap">
-              {i === firstRhs ? <span className="tut-eq">=</span> : null}
-              <button
-                className={`tut-tile${tried.includes(i) ? " tried" : ""}`}
-                onClick={() => tap(i)}
-                aria-disabled={tried.includes(i)}
-                aria-label={`term ${t.text.replace(/-/g, " minus ").replace(/\+/g, " plus ").replace(/\s+/g, " ").trim()}`}
-              >
-                <TypedMath text={t.text} />
-              </button>
-            </span>
-          ))}
-        </div>
+        {tileRow(tap)}
         {nudge ? (
           <p className="tut-hint" role="status">
             {WRONG_TAP} <Say segs={fill(nudge, vars)} />
@@ -252,8 +267,8 @@ export function Tutor({
       box.current?.focus();
     }
   };
-  return (
-    <div className="tutor">
+  const fix = (
+    <>
       <p className="tut-step">{plan.skipFind ? "[ 1 / 1 ]" : "[ 2 / 2 ]"}</p>
       <p className="prompt">
         <Say segs={fill(prompt, vars)} />
@@ -264,6 +279,14 @@ export function Tutor({
           Not quite. <Say segs={fill(wordingFor(hintAt !== undefined ? hintAt : fixLabel).fixHint, vars)} />
         </p>
       ) : null}
+    </>
+  );
+  // After Find it the tile row stays in the top half, the tapped tile marked; Fix it takes the bottom half.
+  if (picked === null) return <div className="tutor">{fix}</div>;
+  return (
+    <div className="tutor halves">
+      <div className="tut-half">{tileRow(null)}</div>
+      <div className="tut-half">{fix}</div>
     </div>
   );
 }

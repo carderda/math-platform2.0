@@ -21,7 +21,7 @@ let root: Root;
 const render = (label: string | null | undefined) =>
   act(() => root.render(<Tutor plan={plan} label={label} onFix={noop} onMove={noop} onRewrite={noop} onStep={noop} />));
 const tile = (name: string) => {
-  const b = host.querySelector<HTMLButtonElement>(`button[aria-label="term ${name}"]`);
+  const b = host.querySelector<HTMLButtonElement>(`button[aria-label="${/ sign before /.test(name) ? name : `term ${name}`}"]`);
   if (!b) throw new Error(`no tile "${name}"`);
   return b;
 };
@@ -40,7 +40,7 @@ afterEach(() => {
 describe("[S-LABEL] wording never changes on screen when the label lands late", () => {
   it("[S-LABEL] Fix it prompt keeps its wording when the label arrives after it shows", () => {
     render(undefined);
-    act(() => tile("plus 4x").click());
+    act(() => tile("plus sign before 4x").click());
     const before = say(".prompt");
     expect(before).toContain("What should +4x be?");
     render("transpose-sign");
@@ -53,5 +53,23 @@ describe("[S-LABEL] wording never changes on screen when the label lands late", 
     expect(before).not.toBe("");
     render("transpose-sign");
     expect(say(".tut-hint")).toBe(before);
+  });
+});
+
+describe("[S-GUIDED] Fix it keeps Find it's tiles", () => {
+  it("[S-GUIDED] after the right tap the tile row stays on top, the tapped sign marked and nothing tappable; Fix it below", () => {
+    render(null);
+    act(() => tile("4x").click()); // the number is not the mistake here: the sign is
+    expect(say(".tut-step")).toBe("[ 1 / 2 ]");
+    act(() => tile("plus sign before 4x").click());
+    const halves = host.querySelectorAll(".tutor.halves > .tut-half");
+    expect(halves).toHaveLength(2);
+    const tiles = [...halves[0]!.querySelectorAll<HTMLButtonElement>(".tut-tile")];
+    expect(tiles.map((t) => t.textContent)).toEqual(["12x", "+", "4x", "−", "44", "+", "20"]);
+    expect(tiles.every((t) => t.disabled)).toBe(true);
+    expect(tiles.filter((t) => t.classList.contains("sel")).map((t) => t.getAttribute("aria-label"))).toEqual(["plus sign before 4x"]);
+    expect(tiles.filter((t) => t.classList.contains("tried")).map((t) => t.textContent)).toEqual(["4x"]);
+    expect(halves[1]!.textContent).toContain("What should +4x be?");
+    expect(halves[1]!.querySelector(".tut-input")).not.toBeNull();
   });
 });

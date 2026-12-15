@@ -349,7 +349,7 @@ export function StudentFlow({
           }
         />
       }
-      right={plan ? <div ref={rightPage}><Tutor key={round} plan={plan} label={label} onFix={onFix} onMove={onMove} onRewrite={onRewrite} onStep={onStep} onEvent={onTutorEvent} /></div> : null}
+      right={plan ? <div ref={rightPage} className="tut-page"><Tutor key={round} plan={plan} label={label} onFix={onFix} onMove={onMove} onRewrite={onRewrite} onStep={onStep} onEvent={onTutorEvent} /></div> : null}
     />
   );
 }
