@@ -266,7 +266,7 @@ A teacher sees their problem sets, and can create, rename, reopen and delete the
 
 W-TYPE  mode: AFK  blocked-by: W-SETS, V-LETTER
 Type or paste questions, one per line, up to 20.
-- Each line shows its answer and a tick, or a plain reason it can't be marked: no equals
+- Each line shows its answer, or a plain reason it can't be marked: no equals
   sign, two letters, not linear, or a symbol the app can't read.
 - Pasted numbering such as "1)" or "a." is removed.
 - No solution and every value are valid answers and are shown in words.
@@ -356,3 +356,5 @@ students to use x both change. Never read or commit .env.
 ```
 
 CHANGE 16 Dec 2026: V-SCREENS adds `letter=` to the student and teacher addresses (`/student?seed=4&letter=y`, `/teacher?letter=y`), which rewrites the built-in questions in that letter. Until W-TYPE exists there is no other way to open a question that isn't in x.
+
+CHANGE 16 Dec 2026: W-TYPE and W-MAP show no tick beside an answer (Carson: it serves no practical purpose). The answer itself says the question can be marked.
