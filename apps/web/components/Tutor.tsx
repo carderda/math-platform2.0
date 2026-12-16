@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { type Fixed, type TutorPlan, answerLine, effectiveLabel, fixFor, fixRight, hintLabel, moveRight, rightTile, sideOf, tilesOf, truthOf, truthRight, whichRight } from "../lib/tutor";
 import { ANSWER_PROMPT, TRUTH_HINT, TRUTH_PLACEHOLDER, WHICH_HINT, WHICH_PLACEHOLDER, WHICH_PROMPT, FIND_PROMPT, KEYS_NOTE, MOVE_PLACEHOLDER, REWRITE_HINT, REWRITE_PROMPT, SOLVED_FIX_PROMPT, type Segment, WORDING, WRONG_TAP, fill, moveHint, movePrompt, wordingFor } from "../lib/tutor-wording";
 import { useLetter } from "./Letter";
-import { wrongLetter } from "../lib/marks";
+import { whyUnreadable } from "../lib/marks";
 import { TypedMath } from "./TypedMath";
 
 export type TutorStep = "find" | "fix" | "rewrite" | "move";
@@ -75,8 +75,8 @@ export function Tutor({
   const [misses, setMisses] = useState(0);
   /** V-SCREENS: the last answer used another letter. Not a miss: it says which letter, and what was typed stays to fix. */
   const [otherLetter, setOtherLetter] = useState(false);
-  const inOtherLetter = (): boolean => {
-    const other = letter !== "x" && wrongLetter(typed);
+  const inOtherLetter = (isAnswer: boolean): boolean => {
+    const other = !isAnswer && letter !== "x" && whyUnreadable(typed, letter) === `This question uses ${letter}.`; // not an x meaning times
     setOtherLetter(other);
     if (other) {
       onEvent?.(`Used the wrong letter: ${swap(typed.trim())}`);
@@ -136,8 +136,10 @@ export function Tutor({
 
   if (plan.kind === "move") {
     const check = () => {
-      if (!typed.trim() || done || inOtherLetter()) return;
-      if (moveRight(plan, typed)) {
+      if (!typed.trim() || done) return;
+      const right = moveRight(plan, typed);
+      if (inOtherLetter(right)) return;
+      if (right) {
         onEvent?.("Typed the right move");
         setDone(true);
         onMove();
@@ -169,8 +171,10 @@ export function Tutor({
     // Neither question shows the rule; the right answer is written into the line, as Fix it does.
     const truth = truthOf(plan.prev) ? "true" : "false";
     const check = () => {
-      if (!typed.trim() || done || inOtherLetter()) return;
-      const right = saidTruth ? whichRight(plan.prev, typed) : truthRight(plan.prev, typed);
+      if (!typed.trim() || done) return;
+      // True or false has no variable in it: T, f, y (yes) and n (no) are answers whatever the question's letter.
+      const right = saidTruth ? whichRight(plan.prev, typed) : truthRight(plan.prev, swap(typed));
+      if (inOtherLetter(right || !saidTruth)) return;
       onEvent?.(`${right ? "Typed the right" : "Typed a wrong"} ${saidTruth ? "answer" : "true or false"}: ${swap(typed.trim())}`);
       setTyped("");
       if (!right) {
@@ -280,8 +284,10 @@ export function Tutor({
   const w = wordingFor(fixLabel);
   const prompt = plan.skipFind ? SOLVED_FIX_PROMPT : w.fixPrompt;
   const check = () => {
-    if (!typed.trim() || done || inOtherLetter()) return;
-    if (fixRight(plan, fixLabel, typed)) {
+    if (!typed.trim() || done) return;
+    const right = fixRight(plan, fixLabel, typed);
+    if (inOtherLetter(right)) return;
+    if (right) {
       onEvent?.("Typed the right fix");
       setDone(true);
       onFix(fixFor(plan, fixLabel));

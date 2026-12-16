@@ -156,6 +156,37 @@ describe("[V-SCREENS] the student's screen is in the question's letter", () => {
     await click("Check");
     expect(tutorText()).toContain("Not quite");
     expect(tutorText()).not.toContain("This question uses");
+    if (first === "true") {
+      type("all x");
+      await click("Check");
+      type("all y");
+      await click("Check");
+      expect(tutorText()).not.toContain("This question uses"); // gone once it's right
+    }
+  });
+
+  it.each(["y", "t", "f", "n", "a"].flatMap((l) => ["T", "t", "y", "yes", "true", "F", "n", "no"].map((typed) => [l, typed] as const)))(
+    "[V-SCREENS] true or false in a question about %s: %s is an answer, not a letter",
+    async (l, typed) => {
+      await start(`2${l} + 6 = 2(${l} + 3)`);
+      await write(`2${l} + 6 = 2${l} + 6`, `-2${l} -2${l}`, "6 = 6", `${l} = 0`);
+      type(typed);
+      await click("Check");
+      const hint = [...host.querySelectorAll(".tut-hint")].map((e) => e.textContent).join("|");
+      expect(hint).not.toContain("This question uses");
+      if (/^(t|y)/i.test(typed)) expect(host.textContent).toContain("[ 2 / 2 ]");
+      else expect(hint).toContain("Not quite");
+    },
+  );
+
+  it("[V-SCREENS] an x that means times in a tutor box isn't called the wrong letter", async () => {
+    await start("y/3 + 3 = 0");
+    await write("-3 -3", "y/3 = -3", "/3 /3", "y = -1");
+    type("x 3");
+    await click("Check");
+    const hint = [...host.querySelectorAll(".tut-hint")].map((e) => e.textContent).join("|");
+    expect(hint).toContain("Not quite");
+    expect(hint).not.toContain("This question uses");
   });
 
   it("[V-SCREENS] the next problem keeps the letter", async () => {
