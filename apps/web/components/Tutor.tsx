@@ -1,7 +1,7 @@
 "use client";
 import { nameLetter, parseEquation } from "@mf/engine";
 
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { type Fixed, type TutorPlan, answerLine, effectiveLabel, fixFor, fixRight, hintLabel, moveRight, rightTile, sideOf, tilesOf, truthOf, truthRight, whichRight } from "../lib/tutor";
 import { ANSWER_PROMPT, TRUTH_HINT, TRUTH_PLACEHOLDER, WHICH_HINT, WHICH_PLACEHOLDER, WHICH_PROMPT, FIND_PROMPT, KEYS_NOTE, MOVE_PLACEHOLDER, REWRITE_HINT, REWRITE_PROMPT, SOLVED_FIX_PROMPT, type Segment, WORDING, WRONG_TAP, fill, moveHint, movePrompt, wordingFor } from "../lib/tutor-wording";
 import { useLetter } from "./Letter";
@@ -41,6 +41,33 @@ function Say({ segs }: { segs: Segment[] }) {
  * `label` is the classifier's answer: undefined while it is still coming, null when there is none.
  */
 // @spec S-GUIDED
+/** The line's tiles on one line, always: sized down until they fit the page, and refitted when it changes width. */
+// @spec S-GUIDED
+function TileRow({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const fit = () => {
+    const el = ref.current;
+    if (!el) return;
+    let size = 26;
+    el.classList.remove("scrolls");
+    el.style.setProperty("--tile", `${size}px`);
+    while (el.scrollWidth > el.clientWidth && size > 13) el.style.setProperty("--tile", `${--size}px`);
+    if (el.scrollWidth > el.clientWidth) el.classList.add("scrolls"); // a line far too long: slides sideways, still one line
+  };
+  useLayoutEffect(fit);
+  useEffect(() => {
+    const ro = new ResizeObserver(fit);
+    if (ref.current) ro.observe(ref.current);
+    void document.fonts?.ready.then(fit);
+    return () => ro.disconnect();
+  }, []);
+  return (
+    <div className="tut-tiles" role="group" aria-label="the line marked ✕" ref={ref}>
+      {children}
+    </div>
+  );
+}
+
 export function Tutor({
   plan,
   label,
@@ -229,7 +256,7 @@ export function Tutor({
   const firstRhs = plan.kind === "term" ? tiles.findIndex((t) => plan.terms[t.term]!.side === "rhs") : -1;
   const speak = (x: string) => swap(x).replace(/[-−]/g, " minus ").replace(/\+/g, " plus ").replace(/\s+/g, " ").trim();
   const tileRow = (onTap: ((i: number) => void) | null) => (
-    <div className="tut-tiles" role="group" aria-label="the line marked ✕">
+    <TileRow>
       {tiles.map((t, i) => {
         const state = i === picked ? " sel" : tried.includes(i) ? " tried" : "";
         return (
@@ -247,7 +274,7 @@ export function Tutor({
           </span>
         );
       })}
-    </div>
+    </TileRow>
   );
 
   if (step === "find") {

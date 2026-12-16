@@ -113,6 +113,8 @@ svg.coil .gloss { fill: none; stroke: var(--ground); stroke-width: 1.1; stroke-l
 
 .tm-var { font-style: italic; }
 .tm-op { padding: 0 0.18em; }
+/* Maths inside a sentence moves to the next line whole rather than splitting. */
+.prompt .typed:not(.words), .tut-hint .typed:not(.words) { display: inline-block; }
 .ink { display: block; }
 
 /* ---------- right page ---------- */
@@ -172,11 +174,14 @@ svg.coil .gloss { fill: none; stroke: var(--ground); stroke-width: 1.1; stroke-l
 .tutor { display: flex; flex-direction: column; gap: 18px; }
 .tut-step { margin: 0; font: 700 12px var(--font-mono), monospace; letter-spacing: .1em; color: var(--muted); }
 .tut-math { white-space: nowrap; font-family: var(--font-math), serif; }
-.tut-tiles { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font: 400 26px var(--font-math), serif; }
-.tut-tilewrap { display: inline-flex; align-items: center; gap: 10px; }
-.tut-eq { padding: 0 4px; }
+/* The line's tiles always sit on one line, as it was written (Carson, 16 Dec 2026). TileRow steps --tile down until
+   they fit: the gaps and padding close up first, so the maths shrinks as little as it can. */
+.tut-tiles { --tile: 26px; --tile-gap: max(4px, calc(var(--tile) - 16px)); display: flex; align-items: center; gap: var(--tile-gap); font: 400 var(--tile) var(--font-math), serif; white-space: nowrap; }
+.tut-tiles.scrolls { overflow-x: auto; padding: 3px 5px 6px 3px; }
+.tut-tilewrap { display: inline-flex; flex: none; align-items: center; gap: var(--tile-gap); }
+.tut-eq { padding: 0 max(1px, calc(var(--tile) - 22px)); }
 .tut-tile { font: inherit; color: var(--ink); border: 2px solid var(--ink); background: #fff; cursor: pointer; }
-.tut-tile { padding: 4px 12px; box-shadow: 3px 3px 0 var(--ink); }
+.tut-tile { min-height: 44px; padding: 4px max(4px, calc(var(--tile) - 14px)); box-shadow: 3px 3px 0 var(--ink); }
 .tut-tile:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--ink); }
 .tut-tile.tried { border-style: dashed; color: var(--disabled); box-shadow: none; cursor: default; transform: none; }
 .tut-tile:focus-visible { outline: 2px dashed var(--ink); outline-offset: 3px; }
