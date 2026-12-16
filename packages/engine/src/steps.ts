@@ -1,3 +1,4 @@
+import { letterOf, nameLetter, swapLetter } from "./letter";
 import { type Lin, NonLinearError, lin, linAdd, linScale } from "./linear";
 import { collapseChain, isEqualsChain } from "./chain";
 import { type Equation, ParseError, parseEquation, parseExpr } from "./parse";
@@ -538,9 +539,24 @@ function sameMismatch(eq: Equation, ref: Equation): boolean {
   return ks.some((k) => d.eq(r.mul(k)) || d.eq(r.mul(k).neg()));
 }
 
-/** Grades a working (blank lines already removed) against its problem. */
-// @spec G-MOVE
+/** Grades a working (blank lines already removed) against its problem, in whichever one letter the problem uses. */
+// @spec V-LETTER
 export function gradeSteps(problem: string, lines: readonly string[]): StepResult {
+  const letter = letterOf(problem);
+  const back = (t: string) => swapLetter(t, letter);
+  const g = gradeInX(back(problem), lines.map(back));
+  if (letter === "x") return g;
+  const steps = g.steps.map((s): StepGrade => {
+    if (s.kind === "unclear") return { ...s, reason: nameLetter(s.reason.replace(/"[a-z]"/gi, back), letter) };
+    if (s.kind !== "op") return s;
+    return { ...s, ...(s.undo !== undefined ? { undo: back(s.undo) } : {}), ...(s.aimed !== undefined ? { aimed: back(s.aimed) } : {}) };
+  });
+  const tip = g.tip?.kind === "collect" ? { ...g.tip, op: back(g.tip.op), terms: back(g.tip.terms), next: back(g.tip.next) } : g.tip && { ...g.tip, op: back(g.tip.op) };
+  return { ...g, steps, tip };
+}
+
+// @spec G-MOVE
+function gradeInX(problem: string, lines: readonly string[]): StepResult {
   const problemEq = parseEquation(problem);
   const problemSol = solveEquation(problemEq);
   const steps: StepGrade[] = [];
@@ -838,6 +854,18 @@ const renderSide = (v: Lin): string => {
  */
 // @spec G-MOVE
 export function expectedBefore(problem: string, lines: readonly string[], n: number): string | null {
+  let letter: string;
+  try {
+    letter = letterOf(problem);
+  } catch {
+    return null;
+  }
+  const back = (t: string) => swapLetter(t, letter);
+  const line = expectedInX(back(problem), lines.map(back), n);
+  return line && back(line);
+}
+
+function expectedInX(problem: string, lines: readonly string[], n: number): string | null {
   let cur: Equation;
   try {
     cur = parseEquation(problem);

@@ -1,4 +1,5 @@
 import { Q } from "./rational";
+import { letterOf, swapLetter } from "./letter";
 import { type Equation, parseEquation } from "./parse";
 
 export type Solution = { kind: "unique"; x: Q } | { kind: "all" } | { kind: "none" };
@@ -11,16 +12,17 @@ export function solveEquation(eq: Equation): Solution {
   return { kind: "unique", x: b.neg().div(a) };
 }
 
-export const solveText = (src: string): Solution => solveEquation(parseEquation(src));
+/** Solves a question written in any one letter. */
+export const solveText = (src: string): Solution => solveEquation(parseEquation(swapLetter(src, letterOf(src))));
 
 export function sameSolution(p: Solution, q: Solution): boolean {
   if (p.kind !== q.kind) return false;
   return p.kind === "unique" && q.kind === "unique" ? p.x.eq(q.x) : true;
 }
 
-/** "5", "-3/4", "no solution", "all x". */
-export function showSolution(s: Solution): string {
-  return s.kind === "unique" ? s.x.toString() : s.kind === "all" ? "all x" : "no solution";
+/** "5", "-3/4", "no solution", "all x" (or the question's own letter). */
+export function showSolution(s: Solution, letter = "x"): string {
+  return s.kind === "unique" ? s.x.toString() : s.kind === "all" ? `all ${letter}` : "no solution";
 }
 
 /** True for exactly the shape "x = c" (a solved line). */
