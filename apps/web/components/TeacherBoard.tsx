@@ -8,6 +8,7 @@ import {
   type Slip,
   type StudentView,
   counts,
+  lineLetter,
   mistakeGroups,
   needsYou,
   questionRows,
@@ -31,7 +32,7 @@ const listNames = (xs: string[]) => (xs.length <= 1 ? xs.join("") : `${xs.slice(
 /** A line of a question, as the student wrote it, in that question's letter. `hl` marks a piece of it. */
 // @spec V-SCREENS
 function QLine({ problem, text, hl }: { problem: string; text: string; hl?: { start: number; end: number } | null }) {
-  const letter = letterOf(problem);
+  const letter = lineLetter(problem, text);
   return (
     <LetterProvider letter={letter}>
       <MathLine text={swapLetter(text, letter)} hl={hl} />
@@ -41,7 +42,8 @@ function QLine({ problem, text, hl }: { problem: string; text: string; hl?: { st
 
 /** Previous line (green) over the wrong line with its wrong term in red: never a wrong line on its own. */
 function SlipLines({ slip, problem }: { slip: Slip; problem: string }) {
-  const toX = (t: string) => swapLetter(t, letterOf(problem));
+  const letter = lineLetter(problem, /[a-z]/i.test(slip.prev) ? slip.prev : slip.wrong); // "6 = 6" has no letter to go by
+  const toX = (t: string) => swapLetter(t, letter);
   const hl = (slip.ref ? wrongTerm(toX(slip.ref), toX(slip.wrong)) : null)?.term ?? wrongTerm(toX(slip.prev), toX(slip.wrong))?.term ?? null;
   return (
     <div className="slip-lines">

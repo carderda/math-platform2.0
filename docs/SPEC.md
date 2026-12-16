@@ -357,4 +357,6 @@ students to use x both change. Never read or commit .env.
 
 CHANGE 16 Dec 2026: V-SCREENS adds `letter=` to the student and teacher addresses (`/student?seed=4&letter=y`, `/teacher?letter=y`), which rewrites the built-in questions in that letter. Until W-TYPE exists there is no other way to open a question that isn't in x.
 
+CHANGE 16 Dec 2026: V-SCREENS also covers the tutor's answer boxes (three reviewers): an answer in the wrong letter says "This question uses y.", keeps what was typed and is not logged as a wrong answer. Questions in x keep their old behaviour there.
+
 CHANGE 16 Dec 2026: W-TYPE and W-MAP show no tick beside an answer (Carson: it serves no practical purpose). The answer itself says the question can be marked.

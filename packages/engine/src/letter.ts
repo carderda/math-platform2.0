@@ -30,10 +30,10 @@ export function swapLetter(text: string, letter: string): string {
 
 /**
  * A sentence of ours, written about x, said about `letter`: "Pick any x" → "Pick any a". One way only, so the "a" in
- * our own words is never taken for the variable.
+ * our own words is never taken for the variable. `as` is what to write for it, when that isn't the letter itself.
  */
-export function nameLetter(sentence: string, letter: string): string {
+export function nameLetter(sentence: string, letter: string, as = letter): string {
   if (letter === "x") return sentence;
   const article = "aefhilmnorsx".includes(letter) ? "n" : "";
-  return sentence.replace(/\b([Aa])n x(?![a-z])/g, `$1${article} x`).replace(/(?<![a-z'’])x(?![a-z])/gi, letter);
+  return sentence.replace(/\b([Aa])n x(?![a-z])/g, `$1${article} x`).replace(/(?<![a-z'’])x(?![a-z])/gi, as);
 }

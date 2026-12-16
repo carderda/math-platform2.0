@@ -1,17 +1,24 @@
 "use client";
-import { parseEquation } from "@mf/engine";
+import { nameLetter, parseEquation } from "@mf/engine";
 
 import { useEffect, useRef, useState } from "react";
 import { type Fixed, type TutorPlan, answerLine, effectiveLabel, fixFor, fixRight, hintLabel, moveRight, rightTile, sideOf, tilesOf, truthOf, truthRight, whichRight } from "../lib/tutor";
 import { ANSWER_PROMPT, TRUTH_HINT, TRUTH_PLACEHOLDER, WHICH_HINT, WHICH_PLACEHOLDER, WHICH_PROMPT, FIND_PROMPT, KEYS_NOTE, MOVE_PLACEHOLDER, REWRITE_HINT, REWRITE_PROMPT, SOLVED_FIX_PROMPT, type Segment, WORDING, WRONG_TAP, fill, moveHint, movePrompt, wordingFor } from "../lib/tutor-wording";
 import { useLetter } from "./Letter";
+import { wrongLetter } from "../lib/marks";
 import { TypedMath } from "./TypedMath";
 
 export type TutorStep = "find" | "fix" | "rewrite" | "move";
 
+/** Our sentence about x, said about the question's letter, in italic so "l" and "a" read as the variable. */
+function prose(sentence: string, letter: string) {
+  if (letter === "x") return sentence;
+  return nameLetter(sentence, letter, "\u0001").split("\u0001").map((s, i) => (i ? [<i key={i}>{letter}</i>, s] : s));
+}
+
 /** Prose with the line above and the term typeset as maths. */
 function Say({ segs }: { segs: Segment[] }) {
-  const { say } = useLetter();
+  const { letter } = useLetter();
   return (
     <>
       {segs.map((s, i) =>
@@ -20,7 +27,7 @@ function Say({ segs }: { segs: Segment[] }) {
             <TypedMath text={s.math} />
           </span>
         ) : (
-          <span key={i}>{say(s.text)}</span>
+          <span key={i}>{prose(s.text, letter)}</span>
         ),
       )}
     </>
@@ -53,7 +60,7 @@ export function Tutor({
   /** Plain-words log of what the student does, for the teacher's live view (T-PUSH). */
   onEvent?: (say: string) => void;
 }) {
-  const { swap, say } = useLetter();
+  const { letter, swap, say } = useLetter();
   const [step, setStep] = useState<TutorStep>(plan.kind === "move" ? "move" : plan.kind === "rewrite" ? "rewrite" : plan.skipFind ? "fix" : "find");
   /** Tiles tapped that were fine, and the one that was the mistake (it stays marked during Fix it). */
   const [tried, setTried] = useState<number[]>([]);
@@ -66,6 +73,17 @@ export function Tutor({
   const [rewriteLabel] = useState(label);
   const [typed, setTyped] = useState("");
   const [misses, setMisses] = useState(0);
+  /** V-SCREENS: the last answer used another letter. Not a miss: it says which letter, and what was typed stays to fix. */
+  const [otherLetter, setOtherLetter] = useState(false);
+  const inOtherLetter = (): boolean => {
+    const other = letter !== "x" && wrongLetter(typed);
+    setOtherLetter(other);
+    if (other) {
+      onEvent?.(`Used the wrong letter: ${swap(typed.trim())}`);
+      box.current?.focus();
+    }
+    return other;
+  };
   const [done, setDone] = useState(false);
   /** G-NONE rev 2: the true-or-false talk's second question is open. */
   const [saidTruth, setSaidTruth] = useState(false);
@@ -108,12 +126,17 @@ export function Tutor({
         </button>
       </div>
       {keys ? <p className="tut-keys">{KEYS_NOTE}</p> : null}
+      {otherLetter ? (
+        <p className="tut-hint" role="status">
+          This question uses <i>{letter}</i>.
+        </p>
+      ) : null}
     </>
   );
 
   if (plan.kind === "move") {
     const check = () => {
-      if (!typed.trim() || done) return;
+      if (!typed.trim() || done || inOtherLetter()) return;
       if (moveRight(plan, typed)) {
         onEvent?.("Typed the right move");
         setDone(true);
@@ -132,7 +155,7 @@ export function Tutor({
           <Say segs={movePrompt(plan.aimed, plan.why, plan.wrong)} />
         </p>
         {answer(MOVE_PLACEHOLDER, "the move that undoes it", check)}
-        {misses ? (
+        {misses && !otherLetter ? (
           <p className="tut-hint" role="status">
             {moveHint(plan.why)}
           </p>
@@ -146,7 +169,7 @@ export function Tutor({
     // Neither question shows the rule; the right answer is written into the line, as Fix it does.
     const truth = truthOf(plan.prev) ? "true" : "false";
     const check = () => {
-      if (!typed.trim() || done) return;
+      if (!typed.trim() || done || inOtherLetter()) return;
       const right = saidTruth ? whichRight(plan.prev, typed) : truthRight(plan.prev, typed);
       onEvent?.(`${right ? "Typed the right" : "Typed a wrong"} ${saidTruth ? "answer" : "true or false"}: ${swap(typed.trim())}`);
       setTyped("");
@@ -169,7 +192,7 @@ export function Tutor({
           <Say segs={fill(saidTruth ? WHICH_PROMPT[truth] : ANSWER_PROMPT, vars)} />
         </p>
         {answer(saidTruth ? WHICH_PLACEHOLDER : TRUTH_PLACEHOLDER, saidTruth ? say("which values of x") : "true or false", check, false)}
-        {misses ? (
+        {misses && !otherLetter ? (
           <p className="tut-hint" role="status">
             <Say segs={fill(saidTruth ? WHICH_HINT[truth] : TRUTH_HINT, vars)} />
           </p>
@@ -257,7 +280,7 @@ export function Tutor({
   const w = wordingFor(fixLabel);
   const prompt = plan.skipFind ? SOLVED_FIX_PROMPT : w.fixPrompt;
   const check = () => {
-    if (!typed.trim() || done) return;
+    if (!typed.trim() || done || inOtherLetter()) return;
     if (fixRight(plan, fixLabel, typed)) {
       onEvent?.("Typed the right fix");
       setDone(true);
@@ -277,7 +300,7 @@ export function Tutor({
         <Say segs={fill(prompt, vars)} />
       </p>
       {answer(plan.skipFind ? "type the number" : plan.sideFix && fixLabel === "combine-unlike" ? "type the whole side" : "type the term", "what it should be", check)}
-      {misses ? (
+      {misses && !otherLetter ? (
         <p className="tut-hint" role="status">
           Not quite. <Say segs={fill(wordingFor(hintAt !== undefined ? hintAt : fixLabel).fixHint, vars)} />
         </p>

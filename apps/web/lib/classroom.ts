@@ -1,3 +1,5 @@
+import { letterOf } from "@mf/engine";
+
 /**
  * The teacher's view of a class working through one worksheet (SPEC section 4, layout 2).
  * Pure: every student, simulated or a real tab, is reduced to a `StudentView`; the summaries below are what
@@ -68,6 +70,18 @@ export interface StudentView {
   inTutor?: boolean;
   /** Simulated students' handwriting seed. */
   inkSeed?: number;
+}
+
+/** The letter a line is in: its question's, or its own when a student joined from a link in another letter. */
+// @spec V-SCREENS
+export function lineLetter(problem: string, text: string): string {
+  const own = letterOf(problem);
+  if (!/[a-z]/i.test(text) || new RegExp(`(?<![a-z'’])${own}(?![a-z])`, "i").test(text)) return own;
+  try {
+    return letterOf(text);
+  } catch {
+    return own; // an answer in words
+  }
 }
 
 /** A student is stuck once an unfixed slip is older than this. */

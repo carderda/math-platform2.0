@@ -14,6 +14,7 @@ import { StudentFlow } from "../components/StudentFlow";
 import { TeacherBoard } from "../components/TeacherBoard";
 import { classifyWorking } from "../lib/classify-server";
 import { whyUnreadable } from "../lib/marks";
+import { lineLetter } from "../lib/classroom";
 import { inLetter, letterParam, problemForSeed } from "../lib/problems";
 import { makeRoster, makeWorksheet, simAt } from "../lib/sim-class";
 import { TEACHER_WORDING } from "../lib/teacher-wording";
@@ -137,6 +138,26 @@ describe("[V-SCREENS] the student's screen is in the question's letter", () => {
     expect(sent).toEqual([]);
   });
 
+  it.each([
+    ["Fix it", "12y - 20 = 4y - 44", ["12y + 4y = -44 + 20", "y = -1.5"], "plus sign before 4y", "-4x"],
+    ["Undo it", "3y = 24", ["-3 -3", "y = 21"], null, "-3x -3x"],
+    ["Think it through", "2y + 6 = 2(y + 3)", ["2y + 6 = 2y + 6", "-2y -2y", "6 = 6", "y = 0"], "true", "all x"],
+  ] as const)("[V-SCREENS] %s: an answer in the wrong letter is not a wrong answer", async (_, problem, lines, first, typed) => {
+    await start(problem);
+    await write(...lines);
+    if (first === "true") { type("true"); await click("Check"); } else if (first) await click(first);
+    const tutorText = () => [...host.querySelectorAll(".tut-hint")].map((e) => e.textContent).join("|");
+    type(typed);
+    await click("Check");
+    expect(tutorText()).toBe("This question uses y.");
+    expect(host.querySelector<HTMLInputElement>(".tut-input")!.value).toBe(typed); // kept, to fix
+    expect(events.at(-1)).toBe(`Used the wrong letter: ${typed}`);
+    type("5");
+    await click("Check");
+    expect(tutorText()).toContain("Not quite");
+    expect(tutorText()).not.toContain("This question uses");
+  });
+
   it("[V-SCREENS] the next problem keeps the letter", async () => {
     act(() => root.render(<StudentFlow problem="y + 2 = 5" seed={4} />));
     await click("Start");
@@ -155,6 +176,10 @@ describe("[V-SCREENS] why a line can't be read", () => {
     expect(why("x2 x2")).toBe("use × or * for times, e.g. ×2 ×2");
     expect(why("2 x 3 = 6")).toBe("use × or * for times, e.g. ×2 ×2");
     expect(why("divide by 4")).toBe("write the move as symbols, e.g. ÷4 ÷4");
+    for (const t of ["2 x y = 6", "y x 2 = 6", "2x(y + 3) = 10", "3y x 2"]) expect(why(t), t).toBe("use × or * for times, e.g. ×2 ×2");
+    for (const t of ["2x 2x", "-2x 2x", "-4x -4x", "all a", "every a", "a can be any number", "3a = 9", "i = 2"]) expect(why(t), t).toBe("This question uses y.");
+    for (const t of ["so y = 3", "y is -3", "i dont know", "y = 3 cm", "y equals -3"]) expect(why(t), t).toBe("write just the equation, without words");
+    expect(whyUnreadable(swapLetter("all x", "a"), "a")).toBe("This question uses a.");
     expect(why("y - 6")).toBe("this line needs an = sign");
   });
 });
@@ -193,6 +218,11 @@ describe("[V-SCREENS] the teacher's screen", () => {
     const at = (w: typeof wx) => makeRoster(w).map((p) => simAt(p, w, 400_000));
     expect(at(wy).map((s) => s.lines)).toEqual(at(wx).map((s) => s.lines.map((l) => swapLetter(l, "y"))));
     expect(at(wy).map((s) => s.slips.map((k) => k.label))).toEqual(at(wx).map((s) => s.slips.map((k) => k.label)));
+  });
+  it("[V-SCREENS] a student who joined in another letter is shown in theirs", () => {
+    expect(lineLetter("4y - 9 = 8y - 5", "4x - 9 = 8x - 5")).toBe("x");
+    expect(lineLetter("4y - 9 = 8y - 5", "4y - 9 = 8y - 5")).toBe("y");
+    for (const t of ["no solution", "all y", "every y works", "-9 = -5"]) expect(lineLetter("4y - 9 = 8y - 5", t), t).toBe("y");
   });
   it("[V-SCREENS] no mistake is named after x", () => {
     expect(TEACHER_WORDING["combine-unlike"]!.name).toBe("Joined letter and number");

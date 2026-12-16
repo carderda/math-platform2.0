@@ -116,12 +116,26 @@ const MOVE_WORDS = /\b(add|plus|subtract|minus|take|times|multiply|multiplied|di
 export const fixedNote = (lines: readonly (string | undefined)[]): string =>
   canSubmitAfter(lines) ? "Fixed. Submit when you're ready." : "Fixed. Carry on from here.";
 
+/**
+ * Whether a line or an answer (in x) uses another letter for the variable: "4y", "y = 2", "all y". The a and i of an
+ * ordinary sentence don't count: they do only when there are no words, or when the words are an answer about them.
+ */
+// @spec V-SCREENS
+export function wrongLetter(text: string): boolean {
+  const runs = text.toLowerCase().match(/(?<![a-z'’])[a-z]+/g) ?? [];
+  const words = runs.some((r) => r.length > 1);
+  return runs.some((r) => r.length === 1 && r !== "x" && (!/[ai]/.test(r) || !words || conclusionOf(swapLetter(text, r)) !== null));
+}
+
 export function whyUnreadable(line: string, letter = "x"): string {
   const t = line.trim().toLowerCase();
   const typed = swapLetter(t, letter);
-  // V-SCREENS: an x between or before numbers means times in a question about another letter.
-  if (letter !== "x" && (/\d\s*x\s*\d/.test(typed) || (!t.includes("=") && /(^|\s)x\s?\d/.test(typed)))) return TIMES;
-  if (letter !== "x" && /(?<![a-z'’])[b-wyz](?![a-z])/.test(t)) return `This question uses ${letter}.`;
+  if (letter !== "x") {
+    // V-SCREENS: an x between two amounts, or in front of one, means times in a question about another letter.
+    const amount = `(?:${letter}(?![a-z])|\\(|\\d+(?![\\d.x]))`;
+    if (new RegExp(`(?:\\d|\\)|(?<![a-z])${letter})\\s*x\\s*${amount}`).test(typed) || (!t.includes("=") && /(^|\s)x\s?\d+(?![\d.x])/.test(typed))) return TIMES;
+    if (wrongLetter(line)) return `This question uses ${letter}.`;
+  }
   // G-NONE rev 3: a bare verdict is not an answer; ask the question it leaves open, never give the answer.
   if (/^(it'?s )?(true|false|not true)\.?$/.test(t)) return nameLetter("true or false is not an answer: which values of x work?", letter);
   if (/^check\b/.test(t)) return "leave out the word check: write just the equation";
@@ -129,7 +143,7 @@ export function whyUnreadable(line: string, letter = "x"): string {
   if (MOVE_WORDS.test(t)) return "write the move as symbols, e.g. ÷4 ÷4";
   if (NUMBER_WORDS.test(t)) return "write numbers as digits";
   if (!t.includes("=") && /(^|\s)x\s?\d/.test(t)) return TIMES;
-  if (/[a-wyz]/i.test(t)) return letter === "x" ? "use x for the unknown" : `This question uses ${letter}.`;
+  if (/[a-wyz]/i.test(t)) return letter === "x" ? "use x for the unknown" : "write just the equation, without words";
   if (!t.includes("=") && !/^[+\-−–—×·*÷/]/.test(t)) return "this line needs an = sign";
   return "can’t read this line";
 }
