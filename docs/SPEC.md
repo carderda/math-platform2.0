@@ -360,3 +360,5 @@ CHANGE 16 Dec 2026: V-SCREENS adds `letter=` to the student and teacher addresse
 CHANGE 16 Dec 2026: V-SCREENS also covers the tutor's answer boxes (three reviewers): an answer in the wrong letter says "This question uses y.", keeps what was typed and is not logged as a wrong answer. Questions in x keep their old behaviour there.
 
 CHANGE 16 Dec 2026: W-TYPE and W-MAP show no tick beside an answer (Carson: it serves no practical purpose). The answer itself says the question can be marked.
+
+CHANGE 16 Dec 2026: V-SCREENS has a gate (Carson): a test walks the student, tutor and teacher screens in y and in x, and fails if anything but the letter differs. It runs on every PR.
