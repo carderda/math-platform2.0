@@ -1,4 +1,4 @@
-import { type Bug, FAMILIES, MISCONCEPTION_IDS, checkSolution, makeProblem, makeRng, makeSpecialProblem, renderEq, simulateWrong } from "@mf/engine";
+import { type Bug, FAMILIES, MISCONCEPTION_IDS, checkSolution, makeProblem, makeRng, makeSpecialProblem, renderEq, simulateWrong, swapLetter } from "@mf/engine";
 
 const isMisconception = (s: string | null | undefined): s is Bug => !!s && (MISCONCEPTION_IDS as readonly string[]).includes(s);
 
@@ -33,6 +33,13 @@ export function pickProblem(seed: number, after?: string | null): { text: string
   }
   return { text: "4x + 7 = 2x + 19", repeated: null };
 }
+
+/** `?letter=y`: one letter a-z; anything else is x. */
+// @spec V-SCREENS
+export const letterParam = (v: string | undefined): string => (v && /^[a-z]$/i.test(v) ? v.toLowerCase() : "x");
+
+/** A built-in question (written in x), in another letter. */
+export const inLetter = (problem: string, letter: string): string => swapLetter(problem, letter);
 
 /** The query value for `after`: only a misconception id survives the round trip. */
 export const afterParam = (label: string | null | undefined): string | null => (isMisconception(label) ? label : null);

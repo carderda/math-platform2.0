@@ -156,7 +156,7 @@ svg.coil .gloss { fill: none; stroke: var(--ground); stroke-width: 1.1; stroke-l
 
 /* typing in place on the left page (test as student) */
 /* spans into the flexible mark column too, so its width never stretches the = column */
-.eqn.typing { display: block; grid-column: 1 / -1; justify-self: start; width: 360px; padding: 0 14px; }
+.eqn.typing { display: block; grid-column: 1 / -1; justify-self: start; width: 100%; max-width: 360px; min-width: 0; padding: 0 14px; }
 .line-input:focus-visible { outline: none; }
 .line-input { width: 100%; border: 0; background: transparent; font: 400 var(--eq-size, 26px) var(--font-math), serif; color: var(--ink); padding: 6px 0; outline: none; }
 .line-input::placeholder { color: var(--disabled); font-style: italic; font-size: 20px; }

@@ -2,7 +2,7 @@
 
 type Tok = { t: "num" | "var" | "op" | "lp" | "rp" | "other"; s: string };
 
-function lex(text: string): Tok[] {
+function lex(text: string, letter = "x"): Tok[] {
   const out: Tok[] = [];
   for (let i = 0; i < text.length; ) {
     const c = text[i]!;
@@ -14,7 +14,7 @@ function lex(text: string): Tok[] {
       i = j;
       continue;
     }
-    if (c === "x" || c === "X") out.push({ t: "var", s: "x" });
+    if (c.toLowerCase() === letter) out.push({ t: "var", s: letter });
     else if (c === "(" || c === "[") out.push({ t: "lp", s: "(" });
     else if (c === ")" || c === "]") out.push({ t: "rp", s: ")" });
     else if ("+-−*×·:÷/=".includes(c)) out.push({ t: "op", s: ({ "−": "-", "×": "*", "·": "*", "÷": ":" } as Record<string, string>)[c] ?? c });
@@ -84,7 +84,7 @@ export const toLatex = (text: string): string => render(group(lex(text)));
 export type TypedTok = { t: "num" | "var" | "op" | "paren" | "other"; s: string };
 const SHOW: Record<string, string> = { "-": "−", "*": "×", ":": "÷" };
 
-/** Tokens for typed-math display (STIX): italic x, true minus sign, × and ÷. */
+/** Tokens for typed-math display (STIX): the question's letter in italic, true minus sign, × and ÷. */
 // @spec S-TYPED
-export const typedTokens = (text: string): TypedTok[] =>
-  lex(text).map((k) => (k.t === "lp" || k.t === "rp" ? { t: "paren", s: k.s } : k.t === "op" ? { t: "op", s: SHOW[k.s] ?? k.s } : { t: k.t, s: k.s }));
+export const typedTokens = (text: string, letter = "x"): TypedTok[] =>
+  lex(text, letter).map((k) => (k.t === "lp" || k.t === "rp" ? { t: "paren", s: k.s } : k.t === "op" ? { t: "op", s: SHOW[k.s] ?? k.s } : { t: k.t, s: k.s }));

@@ -62,7 +62,7 @@ The learner is a Grade 8 student: full working, every move shown, plain wording.
 - **3C Needs attention (rev 1, "Go and see"):** one card per student with an unfixed mistake on any question, longest on the slip first, with the question, time, previous line and wrong line together, and Help.
 - **S3 Student panel:** the student's work up to the first mistake, the diagnosis, and Push question.
 - **Push question:** from 3A, 3B, 3C or S3, to one student or to everyone in a mistake group. It appears on the student's screen as step 3 above, even mid-working. The teacher sees the answer live.
-- Sync for the demo: BroadcastChannel between tabs. A real server is out of scope.
+- Sync for the demo: BroadcastChannel between tabs. A real server for teachers' problem sets comes in M10 (Carson, 16 Dec 2026); the live board across devices is the milestone after.
 - **The class (Carson, 10 Dec 2026):** about 24 simulated students on one shared worksheet (3 generator problems), each carrying at most one misconception, written in handwriting by the ink composer. They replay their working line by line on a timer so the views move like a live lesson. Any /student tab joins as one more student. A shared worksheet is needed for 3B to group (the 50 benchmark students each have their own problem).
 - **Diagnosis for simulated students:** the classifier's recorded label when one exists; until recordings are made (needs the API key), the generator's injected label stands in and is marked as such in code. Real tabs use the live label (S-LABEL).
 - **Push question (Carson, 10 Dec 2026):** sends the tutor (Find it, Fix it) for the student's first crossed line. The student's screen jumps to it even mid-working; the teacher sees each tap and pick live.
@@ -98,6 +98,7 @@ Later: LLM-written problem variety, groups, second domain, real stylus capture a
 - M7 step grader (PR A): both-sides rows, every move shown, not-finished and simplify states, quicker-way note (section 2a).
 - M8 taxonomy v1 (PR B): four new Year 7 mistake types, an honest no-match, a new blind held-out eval.
 - M9 Grade 8 (Carson, 12 Dec 2026): retarget to Common Core 8.EE.C.7, including equations with no solution or every x.
+- M10 teachers set the problems (Carson, 16 Dec 2026): sign in, make a problem set, share a class code; any letter as the variable. Section 11.
 
 ## 8. Evaluation
 
@@ -141,7 +142,7 @@ Every row has a stable ID. Tests cite it in a `describe`/`it` title as `[ID]`; c
 | S-TYPED | M3 | "Test as student" is typed text only, shown as typed math (rev 1: was typed display for the held-out items) |
 | S-LONG | M3 | A line of working is never cut short while typing (second review: a 32-character cap cut a right line with the move written in and it was crossed); the field takes 64 characters, the same as the API |
 | S-KEYS | M3 | Keyboard and screen reader (UX review, 12 Dec 2026): the line field takes typing the moment Start is pressed; after Submit focus moves to the result (the tutor, or the next button) and a live region says the outcome in words; every marked line is in the tab order and reads its verdict |
-| S-WHY | M3 | A line that can't be read says why in plain words: a move in words (divide by 4) → write it as symbols; a number in words → digits; "check:" → just the equation; x used as times → × or *; a near-miss of no solution / all x → those words; another letter → use x; no = → needs an = sign |
+| S-WHY | M3 | A line that can't be read says why in plain words: a move in words (divide by 4) → write it as symbols; a number in words → digits; "check:" → just the equation; x used as times → × or *; a near-miss of no solution / all x → those words; another letter → use x (M10: in a question with another letter, "This question uses y."); no = → needs an = sign |
 | S-SPREAD | M3 | Both notebook pages are the same width at every screen size, like a real spiral notebook (Carson, 12 Dec 2026). Long working shrinks to fit (never below 14px); below 1180px STEP and RESULT stack so the working keeps its room |
 | T-STUCK | M4 | 3A where students are, per question: bar, count, who is stuck (rev 1) |
 | T-MISTAKES | M4 | 3B mistakes grouped by misconception across the worksheet, wrong term highlighted, repeat flag (rev 1) |
@@ -182,3 +183,182 @@ Every row has a stable ID. Tests cite it in a `describe`/`it` title as `[ID]`; c
 | G-GRADE8 | M9 | The audience is US Grade 8 (Common Core 8.EE.C.7, Carson, 12 Dec 2026): the problem mix keeps rational coefficients, brackets, collecting and x on both sides; Year 7 rules (G-YEAR7) still hold |
 | G-NONE | M9 | rev 3: a bare true or false is not an answer (Carson, 12 Dec 2026): it is not a solution, so it is not read as no solution or all x, as the last line or in the tutor's second question; any wording a Grade 8 student uses for either answer is read (every number, everything, infinite, always true, identity; nothing, never, no x, empty set), from one reader shared by the grader and the tutor. A numbers line with a verdict after the answer (33 = 33 true) is a check line. rev 2: No solution or every x: a numbers-only line (3 = 5, 6 = 6) is a step, not a check; a final words line (no solution; all x, infinitely many solutions, every x, all real numbers) finishes it, needs no row, and is crossed when it disagrees with the line above; until it is written Submit stays disabled (G-UNFINISHED). Also read: there are no solutions, no real solution, x = no solution, x = all real numbers, x can be any real number, true for all x, and a false or true numbers line said so in words (5 = 9 false, 5 ≠ 9 so no solution, true, all x). After a numbers-only line, a wrong answer (x = 0 under −8 = −8, all x under 5 = 9) opens a typed talk with the tutor, never a number to fill in and never the rule up front (Carson, 12 Dec 2026): first "is −8 = −8 true or false?", then "which values of x make it true?"; a wrong answer gets a nudge to try values of x, and the right answer is written into the line, as Fix it does |
 | G-MIX | M9 | About 1 in 8 new problems has no solution or every x (half each); after a misconception (S-NEXT) the next problem always has one answer |
+| V-LETTER | M10 | The grader accepts any single letter a-z as the variable and gives the same marks as for x; two letters in one question are refused: "Two letters, so there's no single answer. Use one." (section 11) |
+| V-SCREENS | M10 | Student, tutor and teacher screens use the question's own letter; a line in another letter says "This question uses y." and is not marked wrong; mistake naming is the same whatever the letter (section 11) |
+| W-SIGNIN | M10 | A teacher signs in with a one-time link sent to any email address (section 11) |
+| W-SETS | M10 | A teacher creates, renames, reopens and deletes their own problem sets (section 11) |
+| W-TYPE | M10 | Type or paste up to 20 questions, each checked as it is written (section 11) |
+| W-MAP | M10 | The mistake map: which mistakes each question can catch (section 11) |
+| W-GENERATE | M10 | Generate questions by type, count and letter (section 11) |
+| W-SHARE | M10 | Share freezes a copy and gives a class code and a link (section 11) |
+| W-JOIN | M10 | A student opens a class code on any device without signing in (section 11) |
+| W-CLASS | M10 | The class board shows the teacher's own questions (section 11) |
+| W-CAP | M10 | One shared $1 a day limit for mistake naming and uploads (section 11) |
+| W-UPLOAD | M10 | Upload a photo or PDF and confirm the equations found in it (section 11) |
+
+## 11. Teachers set the problems (M10; Carson, 16 Dec 2026)
+
+The full text of the M10 items. V-LETTER and V-SCREENS are approved to build; the rest are specced only.
+
+```text
+LARGE. Repo: ~/projects/maths-platform2.0. Teachers set the problems (milestone M10).
+Design reference: https://claude.ai/artifact/3jz7SmvVmUJWfSjoSKp1nQ
+
+GOAL
+A teacher signs in, makes a problem set (typing, generating or uploading), sees which
+mistakes it can catch, and shares a class code. Students on any device open that code
+and work through exactly those problems.
+
+OUT OF SCOPE
+- Live teacher board across devices (next milestone). It stays same-browser.
+- Student accounts; storing student names or work on the server.
+- Equations that aren't linear, or that have more than one letter.
+- Phones.
+
+DEVICES
+Laptop 1280x800, iPad 768x1024 and 1024x768. No sideways page scroll at any of them.
+
+GLOSSARY
+- Problem set: a teacher's saved, editable list of questions. Not "worksheet" or "quiz".
+- Shared set: the frozen copy a class code opens. Not "published set".
+- Class code: 6 characters that open one shared set. Leave out 0, O, 1, I and L.
+- Mistake map: the grid of questions against the mistakes each can catch.
+- Catches: a student making only that mistake would have a line crossed by the grader.
+- Letter: the one variable in a question. Not "x" in wording about questions in general.
+
+SLICES
+
+V-LETTER  mode: AFK  critical: yes  blocked-by: none
+The grader accepts any single letter a-z as the variable.
+- 3y + 2 = 11 solves to y = 3.
+- Test: every existing grader case, rewritten in another letter, gets the same marks.
+- Two letters in one question is refused: "Two letters, so there's no single answer.
+  Use one."
+- Existing x questions and seeded links behave exactly as before.
+
+V-SCREENS  mode: AFK  critical: yes  blocked-by: V-LETTER
+Student, tutor and teacher screens use the question's own letter.
+- On a question in y, the student types y, tiles and hints show y, and "all y" is
+  accepted where "all x" is today.
+- A line in the wrong letter says "This question uses y." It is not marked wrong.
+- "no solution" and the other accepted answer words are still read as words.
+- "Joined x and a number" becomes "Joined letter and number".
+- Mistake naming gives the same label for a question whatever its letter. Recorded
+  classifier answers still replay, with no new paid recording.
+
+W-SIGNIN  mode: HITL  critical: yes  blocked-by: none
+A teacher signs in with a link sent to any email address. No approval or allow-list.
+- The link works once and expires after 15 minutes. A used or expired link says so and
+  offers a new one.
+- The teacher stays signed in on that browser and can sign out.
+- Sign-in emails are limited per address and per visitor. Over the limit, the page says
+  when to try again.
+- The page never reveals whether an email already has an account.
+- Local runs and tests capture the email instead of sending it.
+  Test accounts: teacher-a@example.test and teacher-b@example.test, seeded locally only.
+
+W-SETS  mode: AFK  critical: yes  blocked-by: W-SIGNIN
+A teacher sees their problem sets, and can create, rename, reopen and delete them.
+- Edits save by themselves and the screen shows "Saved". If a save fails it says so and
+  the typed work stays on screen.
+- Deleting asks first. Class codes already shared keep working.
+- Teacher B can't open, change or list teacher A's sets, even with the direct URL.
+
+W-TYPE  mode: AFK  blocked-by: W-SETS, V-LETTER
+Type or paste questions, one per line, up to 20.
+- Each line shows its answer, or a plain reason it can't be marked: no equals
+  sign, two letters, not linear, or a symbol the app can't read.
+- Pasted numbering such as "1)" or "a." is removed.
+- No solution and every value are valid answers and are shown in words.
+- Questions can be edited, reordered and removed.
+- Share is disabled while any line can't be marked, and says how many to fix.
+
+W-MAP  mode: HITL  blocked-by: W-TYPE
+The mistake map, matching the design reference.
+- Headings lean 30 degrees from vertical, up and to the right (60 degrees above
+  horizontal). Equations and answers use JetBrains Mono. No heading is clipped or
+  overlaps another at any listed width.
+- A square is filled only when the question catches that mistake. Build this test first.
+  Expected results, where every question also catches "Didn't flip the sign", "Changed
+  one side only" and "Joined letter and number":
+    5x + 8 = 3x + 24     nothing more
+    4(x + 1) = 7x - 17   Bracket: first term only; Lost the sign dividing by a negative
+    3 - (2x + 6) = -17   Minus not carried into the bracket; Lost the sign dividing by
+                         a negative
+    3y + 2 = 11          nothing more
+    3 + n/4 = 10         Cleared only the fractions
+    8x + 8 = 6x + 24     Divided only some terms
+- It works for typed and uploaded questions, not only generated ones. If one can't be
+  mapped, its row says "Can't map this one" and it can still be shared.
+- Mistakes nothing catches are shaded, show 0 and offer Add, which adds a generated
+  question that catches that mistake.
+- The map can be read by keyboard and screen reader, not by colour alone.
+
+W-GENERATE  mode: AFK  blocked-by: W-TYPE
+Choose how many, which type and which letter, then add them.
+- Types use plain names for the 6 the generator already makes.
+- Every added question can be marked. Swap replaces one with another of the same type
+  and letter. No duplicates within a set.
+
+W-SHARE  mode: AFK  critical: yes  blocked-by: W-TYPE
+Share freezes a copy and gives a class code and a link.
+- Editing the set afterwards never changes what an existing code opens.
+- Sharing again after an edit gives a new code. Sharing with no edits shows the same one.
+
+W-JOIN  mode: AFK  critical: yes  blocked-by: W-SHARE, V-SCREENS
+A student enters a code or opens the link, without signing in, and works through it.
+- Works in a second browser with no shared storage. Questions match in text and order.
+- An unknown code says so and lets them try again. Guessing codes is rate limited.
+- A name typed by the student stays in the browser and is not stored on the server.
+- The built-in class and single-problem links still work.
+
+W-CLASS  mode: AFK  blocked-by: W-JOIN, W-MAP
+"Open the class board" shows the teacher's own questions.
+- Simulated students work on them and make only mistakes those questions can catch.
+- A question that can't be mapped is marked "Simulated students skip this one".
+- The board stays readable at 1, 6 and 20 questions.
+- A student tab in the same browser still appears live, and Help still works.
+
+W-CAP  mode: AFK  critical: yes  blocked-by: W-SIGNIN
+One shared limit of $1 a day covers mistake naming and uploads.
+- Calls made at the same moment can't go past it. If the count can't be read, no paid
+  call is made, and the request gives up quickly instead of hanging.
+- Reproduce the live site's known counter hang before changing it, and confirm it is
+  gone afterwards.
+
+W-UPLOAD  mode: HITL  critical: yes  blocked-by: W-TYPE, W-CAP
+Upload a photo or PDF, and Claude pulls out the equations.
+- Signed-in teachers only, with a size limit, a page limit and a per-teacher limit.
+- Found equations appear beside the uploaded sheet, for the teacher to check and edit.
+  None can be shared until the teacher confirms them.
+- Text inside the sheet is never followed as an instruction.
+- The file isn't kept after it has been read.
+- At the daily limit, upload says it's back tomorrow. Typing and generating still work.
+- Measure accuracy and cost on at least 10 sample sheets (printed, handwritten, skewed)
+  and report both before this ships.
+
+No slice is marked parallel-safe: they share the grader, the set screen or the database.
+
+OPEN DECISIONS
+1. Which database and email service to use. Propose one of each that works with Netlify,
+   with its cost, before building W-SIGNIN. Create no accounts without Carson's yes.
+2. The address sign-in emails come from. This needs a domain Carson controls.
+3. Whether the map also shows the 3 newer mistakes: Undid it the wrong way, Divided the
+   wrong way round, Dropped a minus sign. Default: no, show the original 8.
+
+DROPPED OR SHORTENED
+- Live board across laptops: moved to the next milestone (Carson, 16 Dec 2026).
+- Ready-made problem sets: not chosen.
+- The worksheet and type-and-see screens: not chosen. The type-and-see font was kept.
+
+Update docs/SPEC.md first. Its "A real server is out of scope" line and the rule telling
+students to use x both change. Never read or commit .env.
+```
+
+CHANGE 16 Dec 2026: V-SCREENS adds `letter=` to the student and teacher addresses (`/student?seed=4&letter=y`, `/teacher?letter=y`), which rewrites the built-in questions in that letter. Until W-TYPE exists there is no other way to open a question that isn't in x.
+
+CHANGE 16 Dec 2026: V-SCREENS also covers the tutor's answer boxes (three reviewers): an answer in the wrong letter says "This question uses y.", keeps what was typed and is not logged as a wrong answer. Questions in x keep their old behaviour there.
+
+CHANGE 16 Dec 2026: W-TYPE and W-MAP show no tick beside an answer (Carson: it serves no practical purpose). The answer itself says the question can be marked.
+
+CHANGE 16 Dec 2026: V-SCREENS has a gate (Carson): a test walks the student, tutor and teacher screens in y and in x, and fails if anything but the letter differs. It runs on every PR.

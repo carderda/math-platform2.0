@@ -2,6 +2,7 @@
 
 import { type ReactNode, useEffect, useLayoutEffect, useRef } from "react";
 import type { LineMark, Marking } from "../lib/marks";
+import { useLetter } from "./Letter";
 import { Mark } from "./Marks";
 import { TypedMath } from "./TypedMath";
 
@@ -37,6 +38,7 @@ export function Working({
   /** G-MOVE: the student clicked the gap above line i (0-based) to write the missing row there. */
   onGap?: (i: number) => void;
 }) {
+  const { letter, say } = useLetter();
   const ref = useRef<HTMLDivElement>(null);
   // Fit: start at full size and step the maths down until every box, the = column and the marks fit on the page
   // (never below 14px; past that the working scrolls inside the page rather than spilling into the spiral).
@@ -184,11 +186,11 @@ export function Working({
         <div className="row">
           {marking.needs === "words" ? (
             // G-NONE: no x left; what's missing is the answer in words.
-            <div className="eqn ghostline words" data-ghost aria-label="the next line: what this tells you about x">
-              <span className="ghost-ask">? What does this line tell you about <i>x</i>?</span>
+            <div className="eqn ghostline words" data-ghost aria-label={say("the next line: what this tells you about x")}>
+              <span className="ghost-ask">? What does this line tell you about <i>{letter}</i>?</span>
             </div>
           ) : (
-            <div className="eqn ghostline" data-ghost aria-label="the next line: x on its own">
+            <div className="eqn ghostline" data-ghost aria-label={say("the next line: x on its own")}>
               <span className="l"><TypedMath text="x" /></span>
               <span>=</span>
               <span className="r">?</span>

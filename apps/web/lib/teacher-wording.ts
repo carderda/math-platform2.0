@@ -7,7 +7,7 @@ export const TEACHER_WORDING: Record<string, { name: string; did: string }> = {
   "one-side-only": { name: "Changed one side only", did: "Did something to one side of the = and not the other." },
   "distribute-first": { name: "Bracket: first term only", did: "Multiplied the first term in the bracket but not the rest." },
   "minus-bracket": { name: "Minus not carried into the bracket", did: "Took the minus to the first term in the bracket only." },
-  "combine-unlike": { name: "Joined x and a number", did: "Added an x-term and a number as if they were the same kind." },
+  "combine-unlike": { name: "Joined letter and number", did: "Added a letter term and a number as if they were the same kind." },
   "divide-some-terms": { name: "Divided only some terms", did: "Divided some terms by the common factor but not all of them." },
   "fraction-one-term": { name: "Cleared only the fractions", did: "Multiplied the fraction terms to clear them but not the other terms." },
   "neg-coef-sign": { name: "Lost the sign dividing by a negative", did: "Divided by a negative number and kept the answer positive." },

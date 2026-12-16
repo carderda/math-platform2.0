@@ -1,4 +1,5 @@
 import { type Classifier, buildRequest, linearDomain, liveClassifier } from "@mf/classifier";
+import { letterOf, swapLetter } from "@mf/engine";
 import { MAX_LINE_CHARS } from "./limits";
 
 /**
@@ -28,7 +29,13 @@ export function parseInput(body: unknown): ClassifyInput | null {
   if (typeof problem !== "string" || problem.length === 0 || problem.length > MAX_CHARS) return null;
   if (!Array.isArray(lines) || lines.length === 0 || lines.length > MAX_LINES) return null;
   if (!lines.every((l) => typeof l === "string" && l.length <= MAX_CHARS)) return null;
-  return { problem, lines: lines as string[] };
+  // V-SCREENS: asked in x whatever the question's letter, so the label (and every recorded answer) is the same.
+  try {
+    const letter = letterOf(problem);
+    return { problem: swapLetter(problem, letter), lines: (lines as string[]).map((l) => swapLetter(l, letter)) };
+  } catch {
+    return null; // two letters
+  }
 }
 
 /** The live classifier when ANTHROPIC_API_KEY is set, else null. */
