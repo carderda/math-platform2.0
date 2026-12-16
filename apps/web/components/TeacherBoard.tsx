@@ -1,6 +1,6 @@
 "use client";
 
-import { wrongTerm } from "@mf/engine";
+import { letterOf, nameLetter, swapLetter, wrongTerm } from "@mf/engine";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { type ClassMsg, openClass } from "../lib/class-channel";
 import {
@@ -14,6 +14,7 @@ import {
 } from "../lib/classroom";
 import { makeRoster, makeWorksheet, simAt } from "../lib/sim-class";
 import { teacherWording } from "../lib/teacher-wording";
+import { LetterProvider } from "./Letter";
 import { MathLine } from "./MathPiece";
 
 /** The simulated lesson starts this far in, so the board opens mid-lesson. */
@@ -27,16 +28,28 @@ const qName = (q: number) => `Q${q + 1}`;
 const helping = (s: StudentView): boolean => !!(s.open && s.help && s.help.step !== "fixed");
 const listNames = (xs: string[]) => (xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
 
+/** A line of a question, as the student wrote it, in that question's letter. `hl` marks a piece of it. */
+// @spec V-SCREENS
+function QLine({ problem, text, hl }: { problem: string; text: string; hl?: { start: number; end: number } | null }) {
+  const letter = letterOf(problem);
+  return (
+    <LetterProvider letter={letter}>
+      <MathLine text={swapLetter(text, letter)} hl={hl} />
+    </LetterProvider>
+  );
+}
+
 /** Previous line (green) over the wrong line with its wrong term in red: never a wrong line on its own. */
-function SlipLines({ slip }: { slip: Slip }) {
-  const hl = (slip.ref ? wrongTerm(slip.ref, slip.wrong) : null)?.term ?? wrongTerm(slip.prev, slip.wrong)?.term ?? null;
+function SlipLines({ slip, problem }: { slip: Slip; problem: string }) {
+  const toX = (t: string) => swapLetter(t, letterOf(problem));
+  const hl = (slip.ref ? wrongTerm(toX(slip.ref), toX(slip.wrong)) : null)?.term ?? wrongTerm(toX(slip.prev), toX(slip.wrong))?.term ?? null;
   return (
     <div className="slip-lines">
       <span className="ln g">
-        <MathLine text={slip.prev} />
+        <QLine problem={problem} text={slip.prev} />
       </span>
       <span className="ln w">
-        <MathLine text={slip.wrong} hl={hl} />
+        <QLine problem={problem} text={slip.wrong} hl={hl} />
       </span>
     </div>
   );
@@ -56,8 +69,8 @@ function shift(v: StudentView, by: number): StudentView {
  * and Help, which sends the tutor (T-PUSH). The class is the simulated students plus any /student?class= tabs (T-SYNC).
  */
 // @spec T-PANEL
-export function TeacherBoard({ classId }: { classId: string }) {
-  const ws = useMemo(() => makeWorksheet(), []);
+export function TeacherBoard({ classId, letter = "x" }: { classId: string; letter?: string }) {
+  const ws = useMemo(() => makeWorksheet(undefined, letter), [letter]);
   const roster = useMemo(() => makeRoster(ws), [ws]);
   const [t0] = useState(() => Date.now());
   const [now, setNow] = useState(t0);
@@ -142,7 +155,7 @@ export function TeacherBoard({ classId }: { classId: string }) {
           return (
             <div key={r.q} className="t-qrow">
               <button className="t-qhead" onClick={() => setOpenRow(openRow === r.q ? null : r.q)} aria-expanded={openRow === r.q}>
-                <b>{qName(r.q)}</b> <MathLine text={r.problem} />
+                <b>{qName(r.q)}</b> <QLine problem={r.problem} text={r.problem} />
               </button>
               <div className="t-bar" role="img" aria-label={`${fin}% finished, ${slip}% with a mistake on it`}>
                 <i className="fin" style={{ width: `${fin}%` }} />
@@ -201,7 +214,7 @@ export function TeacherBoard({ classId }: { classId: string }) {
                   {helpButton(s, !stuck)}
                 </div>
                 {s.open!.label === "no-match" ? <p className="t-sub t-nomatch">Didn’t match a known mistake: worth a look.</p> : null}
-                <SlipLines slip={s.open!} />
+                <SlipLines slip={s.open!} problem={ws.problems[s.open!.q]!} />
               </article>
             );
           })}
@@ -230,7 +243,7 @@ export function TeacherBoard({ classId }: { classId: string }) {
                   </div>
                 </div>
                 <div className="t-mex">
-                  <SlipLines slip={g.example} />
+                  <SlipLines slip={g.example} problem={ws.problems[g.example.q]!} />
                 </div>
                 <div className="t-mact">
                   {(() => {
@@ -308,15 +321,15 @@ function StudentPanel({ s, problems, now, onClose, onHelp }: { s: StudentView; p
         <div className="t-work">
           {s.open?.line === 1 ? null : (
             <span className="ln p">
-              <MathLine text={problems[s.q]!} />
+              <QLine problem={problems[s.q]!} text={problems[s.q]!} />
             </span>
           )}
           {(s.open ? upTo.slice(0, -1) : upTo).map((l, i) => (
             <span key={i} className="ln">
-              <MathLine text={l} />
+              <QLine problem={problems[s.q]!} text={l} />
             </span>
           ))}
-          {s.open ? <SlipLines slip={s.open} /> : null}
+          {s.open ? <SlipLines slip={s.open} problem={problems[s.open.q]!} /> : null}
           {!s.lines.length ? <span className="t-sub">No lines yet.</span> : null}
         </div>
       ) : null}
@@ -324,7 +337,7 @@ function StudentPanel({ s, problems, now, onClose, onHelp }: { s: StudentView; p
         <>
           <h3>What went wrong</h3>
           <p>
-            <b>{w.name}.</b> {w.did}
+            <b>{w.name}.</b> {nameLetter(w.did, letterOf(problems[s.open.q]!))}
           </p>
           <p className="t-sub">Stuck on this line {mins(now - s.open.at)}.</p>
           {helping(s) ? null : (
@@ -342,7 +355,7 @@ function StudentPanel({ s, problems, now, onClose, onHelp }: { s: StudentView; p
               <p className="t-sub">
                 {qName(x.q)} · {teacherWording(x.label).name.toLowerCase()} · fixed
               </p>
-              <SlipLines slip={x} />
+              <SlipLines slip={x} problem={problems[x.q]!} />
             </div>
           ))}
         </>
@@ -359,7 +372,7 @@ function StudentPanel({ s, problems, now, onClose, onHelp }: { s: StudentView; p
               </p>
               {a.lines.map((l, i) => (
                 <span key={i} className={`ln${a.firstMistake === i + 1 ? " w" : a.firstMistake !== null && i + 1 > a.firstMistake ? " after" : ""}`}>
-                  <MathLine text={l} />
+                  <QLine problem={problems[a.q]!} text={l} />
                 </span>
               ))}
             </div>

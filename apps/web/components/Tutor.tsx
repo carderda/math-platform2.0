@@ -4,12 +4,14 @@ import { parseEquation } from "@mf/engine";
 import { useEffect, useRef, useState } from "react";
 import { type Fixed, type TutorPlan, answerLine, effectiveLabel, fixFor, fixRight, hintLabel, moveRight, rightTile, sideOf, tilesOf, truthOf, truthRight, whichRight } from "../lib/tutor";
 import { ANSWER_PROMPT, TRUTH_HINT, TRUTH_PLACEHOLDER, WHICH_HINT, WHICH_PLACEHOLDER, WHICH_PROMPT, FIND_PROMPT, KEYS_NOTE, MOVE_PLACEHOLDER, REWRITE_HINT, REWRITE_PROMPT, SOLVED_FIX_PROMPT, type Segment, WORDING, WRONG_TAP, fill, moveHint, movePrompt, wordingFor } from "../lib/tutor-wording";
+import { useLetter } from "./Letter";
 import { TypedMath } from "./TypedMath";
 
 export type TutorStep = "find" | "fix" | "rewrite" | "move";
 
 /** Prose with the line above and the term typeset as maths. */
 function Say({ segs }: { segs: Segment[] }) {
+  const { say } = useLetter();
   return (
     <>
       {segs.map((s, i) =>
@@ -18,7 +20,7 @@ function Say({ segs }: { segs: Segment[] }) {
             <TypedMath text={s.math} />
           </span>
         ) : (
-          <span key={i}>{s.text}</span>
+          <span key={i}>{say(s.text)}</span>
         ),
       )}
     </>
@@ -51,6 +53,7 @@ export function Tutor({
   /** Plain-words log of what the student does, for the teacher's live view (T-PUSH). */
   onEvent?: (say: string) => void;
 }) {
+  const { swap, say } = useLetter();
   const [step, setStep] = useState<TutorStep>(plan.kind === "move" ? "move" : plan.kind === "rewrite" ? "rewrite" : plan.skipFind ? "fix" : "find");
   /** Tiles tapped that were fine, and the one that was the mistake (it stays marked during Fix it). */
   const [tried, setTried] = useState<number[]>([]);
@@ -85,8 +88,8 @@ export function Tutor({
         <input
           ref={box}
           className="tut-input"
-          value={typed}
-          onChange={(e) => setTyped(e.target.value)}
+          value={swap(typed)}
+          onChange={(e) => setTyped(swap(e.target.value))}
           onKeyDown={(e) => {
             if (e.key === "Enter") {
               e.preventDefault();
@@ -116,7 +119,7 @@ export function Tutor({
         setDone(true);
         onMove();
       } else {
-        onEvent?.(`Typed a wrong move: ${typed.trim()}`);
+        onEvent?.(`Typed a wrong move: ${swap(typed.trim())}`);
         setMisses((n) => n + 1);
         setTyped("");
         box.current?.focus();
@@ -145,7 +148,7 @@ export function Tutor({
     const check = () => {
       if (!typed.trim() || done) return;
       const right = saidTruth ? whichRight(plan.prev, typed) : truthRight(plan.prev, typed);
-      onEvent?.(`${right ? "Typed the right" : "Typed a wrong"} ${saidTruth ? "answer" : "true or false"}: ${typed.trim()}`);
+      onEvent?.(`${right ? "Typed the right" : "Typed a wrong"} ${saidTruth ? "answer" : "true or false"}: ${swap(typed.trim())}`);
       setTyped("");
       if (!right) {
         setMisses((n) => n + 1);
@@ -165,7 +168,7 @@ export function Tutor({
         <p className="prompt">
           <Say segs={fill(saidTruth ? WHICH_PROMPT[truth] : ANSWER_PROMPT, vars)} />
         </p>
-        {answer(saidTruth ? WHICH_PLACEHOLDER : TRUTH_PLACEHOLDER, saidTruth ? "which values of x" : "true or false", check, false)}
+        {answer(saidTruth ? WHICH_PLACEHOLDER : TRUTH_PLACEHOLDER, saidTruth ? say("which values of x") : "true or false", check, false)}
         {misses ? (
           <p className="tut-hint" role="status">
             <Say segs={fill(saidTruth ? WHICH_HINT[truth] : TRUTH_HINT, vars)} />
@@ -197,7 +200,7 @@ export function Tutor({
   // Find it's tiles: each term, its sign a tile of its own. They stay on the page, top half, during Fix it.
   const tiles = plan.kind === "term" ? tilesOf(plan.terms) : [];
   const firstRhs = plan.kind === "term" ? tiles.findIndex((t) => plan.terms[t.term]!.side === "rhs") : -1;
-  const speak = (x: string) => x.replace(/[-−]/g, " minus ").replace(/\+/g, " plus ").replace(/\s+/g, " ").trim();
+  const speak = (x: string) => swap(x).replace(/[-−]/g, " minus ").replace(/\+/g, " plus ").replace(/\s+/g, " ").trim();
   const tileRow = (onTap: ((i: number) => void) | null) => (
     <div className="tut-tiles" role="group" aria-label="the line marked ✕">
       {tiles.map((t, i) => {
@@ -260,7 +263,7 @@ export function Tutor({
       setDone(true);
       onFix(fixFor(plan, fixLabel));
     } else {
-      onEvent?.(`Typed a wrong fix: ${typed.trim()}`);
+      onEvent?.(`Typed a wrong fix: ${swap(typed.trim())}`);
       if (hintAt === undefined) setHintAt(hintLabel(plan, effectiveLabel(plan, label), fixLabel));
       setMisses((n) => n + 1);
       setTyped("");

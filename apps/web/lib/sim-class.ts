@@ -10,6 +10,7 @@ import {
   renderEq,
   runProcedure,
   simulateWrong,
+  swapLetter,
 } from "@mf/engine";
 import type { Help, HelpStep, Slip, StudentView } from "./classroom";
 
@@ -28,6 +29,8 @@ export interface Worksheet {
   problems: string[];
 }
 export interface SimWorksheet extends Worksheet {
+  /** The letter its questions are in. */
+  letter: string;
   parsed: Problem[];
   correct: string[][];
 }
@@ -60,7 +63,7 @@ export function withRows(problem: string, lines: readonly string[], bugLine: num
 
 /** The worksheet everyone works on: one "both sides" question, one bracket, one minus-bracket. */
 // @spec T-CLASS
-export function makeWorksheet(seed = 2026): SimWorksheet {
+export function makeWorksheet(seed = 2026, letter = "x"): SimWorksheet {
   const rng = makeRng(seed);
   const parsed: Problem[] = [];
   const correct: string[][] = [];
@@ -77,7 +80,7 @@ export function makeWorksheet(seed = 2026): SimWorksheet {
     }
   }
   if (parsed.length !== FAMILIES.length) throw new Error("worksheet: generator found no problem");
-  return { id: `ws-${seed}`, title: "Linear equations worksheet", problems: parsed.map((p) => renderEq(p.eq)), parsed, correct };
+  return { id: `ws-${seed}`, title: "Linear equations worksheet", letter, problems: parsed.map((p) => swapLetter(renderEq(p.eq), letter)), parsed, correct: correct.map((ls) => ls.map((l) => swapLetter(l, letter))) };
 }
 
 export const NAMES = [
@@ -126,9 +129,10 @@ function wrongRun(ws: SimWorksheet, q: number, bug: Bug, seed: number): QPlan | 
   for (let i = 0; i < 6; i++) {
     const run = simulateWrong(ws.parsed[q]!, bug, makeRng(seed + i * 7919));
     if (!run || run.bugLine === null || run.lines.length > 6) continue;
-    const shown = withRows(ws.problems[q]!, run.lines, run.bugLine);
-    if (checkSolution(ws.problems[q]!, shown.lines).firstWrongLine !== shown.bugLine) continue;
-    return { lines: shown.lines, bugLine: shown.bugLine, label: bug };
+    const problem = renderEq(ws.parsed[q]!.eq);
+    const shown = withRows(problem, run.lines, run.bugLine);
+    if (checkSolution(problem, shown.lines).firstWrongLine !== shown.bugLine) continue;
+    return { lines: shown.lines.map((l) => swapLetter(l, ws.letter)), bugLine: shown.bugLine, label: bug };
   }
   return null;
 }

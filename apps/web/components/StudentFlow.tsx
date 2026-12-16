@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { letterOf, nameLetter, swapLetter } from "@mf/engine";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { type Attempt, lastLabel, recordAttempt, withLabel } from "../lib/attempts";
 import { type Marking, canSubmitAfter, fixedNote, isOpLine, markWorking, previousEquation, workingLines } from "../lib/marks";
@@ -9,6 +10,7 @@ import { MAX_LINE_CHARS } from "../lib/limits";
 import { afterParam } from "../lib/problems";
 import { splitAtEquals } from "../lib/split";
 import { type Fixed, applyMove, planFor, rewriteFrom, truthOf } from "../lib/tutor";
+import { LetterProvider } from "./Letter";
 import { Notebook } from "./Notebook";
 import { Tutor, type TutorStep } from "./Tutor";
 import { pieceRow } from "./MathPiece";
@@ -39,7 +41,7 @@ export interface FlowReport {
 }
 
 export function StudentFlow({
-  problem,
+  problem: asked,
   seed,
   helpAt,
   onReport,
@@ -58,6 +60,12 @@ export function StudentFlow({
   next?: { label: string; onClick: () => void };
   title?: string;
 }) {
+  // V-SCREENS: everything below works in x, as the grader does. The question's letter is swapped in where the student
+  // types and reads (LetterProvider), and back again for whatever leaves this component.
+  const letter = useMemo(() => letterOf(asked), [asked]);
+  const swap = useCallback((t: string) => swapLetter(t, letter), [letter]);
+  const say = (t: string) => nameLetter(t, letter);
+  const problem = swap(asked);
   const [phase, setPhase] = useState<Phase>("start");
   const [lines, setLines] = useState<string[]>([]);
   const [draft, setDraft] = useState("");
@@ -90,8 +98,8 @@ export function StudentFlow({
   );
 
   useEffect(() => {
-    onReport?.({ lines, attempts, tutorOpen: !!plan, solved: !!solved });
-  }, [lines, attempts, plan, solved, onReport]);
+    onReport?.({ lines: lines.map(swap), attempts: attempts.map((a) => ({ ...a, lines: a.lines.map(swap) })), tutorOpen: !!plan, solved: !!solved });
+  }, [lines, attempts, plan, solved, onReport, swap]);
 
   const commit = () => {
     const t = draft.trim();
@@ -131,7 +139,7 @@ export function StudentFlow({
       setAttempts((as) => withLabel(as, n, l));
       if (asking.current === id) setLabel(l);
     };
-    fetch("/api/classify", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ problem, lines: workingLines(all) }) })
+    fetch("/api/classify", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ problem: asked, lines: workingLines(all).map(swap) }) })
       .then((r) => r.json())
       .then((o: { label?: string | null }) => land(typeof o.label === "string" ? o.label : null))
       .catch(() => land(null));
@@ -147,9 +155,9 @@ export function StudentFlow({
     setEditing(null);
     setGapAt(null);
     setFresh(null);
-    const m = markWorking(problem, all);
+    const m = markWorking(problem, all, letter);
     setMarking(m);
-    setSaid(outcome(m, all));
+    setSaid(say(outcome(m, all)));
     if (m.kind !== "marked") return focus();
     setPhase("marked");
     setStep("find");
@@ -231,13 +239,13 @@ export function StudentFlow({
     <input
       ref={input}
       className="line-input"
-      value={draft}
-      onChange={(e) => setDraft(e.target.value)}
+      value={swap(draft)}
+      onChange={(e) => setDraft(swap(e.target.value))}
       onKeyDown={(e) => {
         if (e.key === "Enter") { e.preventDefault(); commit(); }
         if (e.key === "Escape" && editing !== null) { setEditing(null); setDraft(""); }
       }}
-      placeholder={editing !== null ? (editing === gapAt ? "what you did to both sides, e.g. −2x −2x" : "") : lines.length ? "next line" : "first line, e.g. −2x −2x"}
+      placeholder={editing !== null ? (editing === gapAt ? say("what you did to both sides, e.g. −2x −2x") : "") : lines.length ? "next line" : say("first line, e.g. −2x −2x")}
       autoFocus
       maxLength={MAX_LINE_CHARS}
       autoComplete="off"
@@ -274,7 +282,7 @@ export function StudentFlow({
   const controls =
     phase === "start" ? (
       <>
-        <p className="note">Solve for <i>x</i>. Write what you do to each side on its own line (e.g. −2x −2x), then the new equation. Type / for ÷ and * for ×. If the x terms cancel, finish with <i>no solution</i> or <i>all x</i>. Submit when you reach the answer; nothing is marked before that.</p>
+        <p className="note">Solve for <i>{letter}</i>. Write what you do to each side on its own line (e.g. −2{letter} −2{letter}), then the new equation. Type / for ÷ and * for ×. If the {letter} terms cancel, finish with <i>no solution</i> or <i>all {letter}</i>. Submit when you reach the answer; nothing is marked before that.</p>
         <div className="btnrow">
           <button className="btn primary" onClick={() => { setPhase("work"); focus(); }}>Start</button>
         </div>
@@ -294,7 +302,7 @@ export function StudentFlow({
             ? `${unreadable.length === 1 ? "The dashed line needs fixing" : "The dashed lines need fixing"}. Click to change, then submit again.`
             : carryOn
               ? fixedNote(lastLines)
-              : "Enter adds the line. Write what you do to each side on its own line, e.g. −2x −2x."}
+              : say("Enter adds the line. Write what you do to each side on its own line, e.g. −2x −2x.")}
         </p>
       </>
     ) : solved && next ? (
@@ -308,7 +316,7 @@ export function StudentFlow({
       <>
       {marking?.kind === "marked" && marking.tip ? <QuickerWay tip={marking.tip} /> : null}
       <div className="btnrow">
-        <Link className="btn primary" href={`/student?seed=${seed + 1}${after ? `&after=${after}` : ""}`} style={{ textDecoration: "none" }}>
+        <Link className="btn primary" href={`/student?seed=${seed + 1}${after ? `&after=${after}` : ""}${letter === "x" ? "" : `&letter=${letter}`}`} style={{ textDecoration: "none" }}>
           New problem
         </Link>
       </div>
@@ -320,13 +328,14 @@ export function StudentFlow({
         <div className="btnrow">
           <button className="btn primary" onClick={() => { setMarking(null); setPhase("work"); focus(); }}>Keep going</button>
         </div>
-        <p className="note" role="status">{marking?.kind === "marked" ? stateNote(marking, lines) : null}</p>
+        <p className="note" role="status">{marking?.kind === "marked" ? say(stateNote(marking, lines)) : null}</p>
       </>
     );
 
   // G-NONE rev 2: after a numbers-only line the tutor talks it through rather than asking for a rewrite.
   const legend = plan ? (plan.kind === "rewrite" ? (truthOf(plan.prev) !== null ? "THINK IT THROUGH" : "REWRITE IT") : plan.kind === "move" ? "UNDO IT" : step === "fix" ? "FIX IT" : "FIND IT") : "";
   return (
+    <LetterProvider letter={letter}>
     <Notebook
       headLeft={<Link href="/">{title ?? "[ PROBLEM ]"}</Link>}
       headRight={
@@ -351,6 +360,7 @@ export function StudentFlow({
       }
       right={plan ? <div ref={rightPage} className="tut-page"><Tutor key={round} plan={plan} label={label} onFix={onFix} onMove={onMove} onRewrite={onRewrite} onStep={onStep} onEvent={onTutorEvent} /></div> : null}
     />
+    </LetterProvider>
   );
 }
 

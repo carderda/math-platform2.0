@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { type ClassMsg, openClass } from "../lib/class-channel";
 import type { AttemptView, Help, Slip, StudentView } from "../lib/classroom";
-import { expectedBefore } from "@mf/engine";
+import { expectedBefore, letterOf, swapLetter } from "@mf/engine";
 import { markWorking, previousEquation } from "../lib/marks";
 import { type FlowReport, StudentFlow } from "./StudentFlow";
 
@@ -47,7 +47,9 @@ export function ClassStudent({ classId, problems, name: asked }: { classId: stri
   // Track slips from the silent check (S-WORK): open one when a mistake appears, close it when it's gone.
   // The label comes from the classifier once the student has submitted.
   useEffect(() => {
-    const m = q < problems.length && lines.length ? markWorking(problem, lines) : null;
+    const letter = letterOf(problem);
+    const toX = (t: string) => swapLetter(t, letter);
+    const m = q < problems.length && lines.length ? markWorking(toX(problem), lines.map(toX), letter) : null;
     const bad = m?.kind === "marked" ? m.firstCrossed : null; // a wrong-opposite row is a slip too (G-ONE)
     const now = Date.now();
     setSlips((prev) => {

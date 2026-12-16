@@ -1,4 +1,4 @@
-import { type StepState, type StepTip, type WrongOp, conclusionOf, gradeSteps, isSolvedForm, parseEquation, parseOpRow } from "@mf/engine";
+import { type StepState, type StepTip, type WrongOp, conclusionOf, gradeSteps, isSolvedForm, nameLetter, parseEquation, parseOpRow, swapLetter } from "@mf/engine";
 
 /**
  * What the student sees beside one working line after Submit. Equation lines: correct / mistake / follow.
@@ -73,10 +73,10 @@ export function previousEquation(problem: string, rawLines: readonly string[], n
  * Turns the step grader's verdicts into the marks of SPEC sections 2 and 2a:
  * a line that doesn't follow from the equation before it is a mistake (the first one, any later one, and a right
  * value reached by a wrong step); a valid step from the student's own wrong line is follow-through; both-sides
- * rows are marked on their own.
+ * rows are marked on their own. Problem and lines are in x; `letter` is what the student sees, for the reasons.
  */
 // @spec S-COLOURS
-export function markWorking(problem: string, rawLines: readonly string[]): Marking {
+export function markWorking(problem: string, rawLines: readonly string[], letter = "x"): Marking {
   const lines = workingLines(rawLines);
   const g = gradeSteps(problem, lines);
   const unreadable = g.steps.flatMap((s, i) => (s.kind === "unclear" ? [i + 1] : []));
@@ -86,7 +86,7 @@ export function markWorking(problem: string, rawLines: readonly string[]): Marki
       lines: unreadable,
       noEquals: unreadable.filter((n) => !lines[n - 1]!.includes("=") && !/^[+\-−–—×·*÷/]/.test(lines[n - 1]!)),
       otherLetter: unreadable.filter((n) => /[a-wyz]/i.test(lines[n - 1]!)),
-      why: lines.map((l, i) => (unreadable.includes(i + 1) ? whyUnreadable(l) : null)),
+      why: lines.map((l, i) => (unreadable.includes(i + 1) ? whyUnreadable(l, letter) : null)),
     };
   const marks = g.steps.map((s): LineMark => {
     if (s.kind === "op") return s.verdict === "ok" ? (s.extra ? "op-extra" : "op-ok") : (`op-${s.verdict}` as LineMark);
@@ -99,6 +99,7 @@ export function markWorking(problem: string, rawLines: readonly string[]): Marki
   return { kind: "marked", marks, gaps, skipped, wrongRows, firstMistake: g.firstMistake, firstCrossed: g.firstWrong, solved: g.state === "solved", state: g.state, tip: g.tip, needs: g.needs };
 }
 
+const TIMES = "use × or * for times, e.g. ×2 ×2";
 const NUMBER_WORDS = /\b(zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|half|third|quarter)\b/i;
 const MOVE_WORDS = /\b(add|plus|subtract|minus|take|times|multiply|multiplied|divide|divided|over)\b/i;
 
@@ -115,16 +116,20 @@ const MOVE_WORDS = /\b(add|plus|subtract|minus|take|times|multiply|multiplied|di
 export const fixedNote = (lines: readonly (string | undefined)[]): string =>
   canSubmitAfter(lines) ? "Fixed. Submit when you're ready." : "Fixed. Carry on from here.";
 
-export function whyUnreadable(line: string): string {
+export function whyUnreadable(line: string, letter = "x"): string {
   const t = line.trim().toLowerCase();
+  const typed = swapLetter(t, letter);
+  // V-SCREENS: an x between or before numbers means times in a question about another letter.
+  if (letter !== "x" && (/\d\s*x\s*\d/.test(typed) || (!t.includes("=") && /(^|\s)x\s?\d/.test(typed)))) return TIMES;
+  if (letter !== "x" && /(?<![a-z'’])[b-wyz](?![a-z])/.test(t)) return `This question uses ${letter}.`;
   // G-NONE rev 3: a bare verdict is not an answer; ask the question it leaves open, never give the answer.
-  if (/^(it'?s )?(true|false|not true)\.?$/.test(t)) return "true or false is not an answer: which values of x work?";
+  if (/^(it'?s )?(true|false|not true)\.?$/.test(t)) return nameLetter("true or false is not an answer: which values of x work?", letter);
   if (/^check\b/.test(t)) return "leave out the word check: write just the equation";
-  if (/solu|infinit|\ball\b|\bevery\b|\bany\b|\bnone\b|\bnever\b|\bnothing\b|identity/.test(t)) return "write no solution or all x";
+  if (/solu|infinit|\ball\b|\bevery\b|\bany\b|\bnone\b|\bnever\b|\bnothing\b|identity/.test(t)) return nameLetter("write no solution or all x", letter);
   if (MOVE_WORDS.test(t)) return "write the move as symbols, e.g. ÷4 ÷4";
   if (NUMBER_WORDS.test(t)) return "write numbers as digits";
-  if (!t.includes("=") && /(^|\s)x\s?\d/.test(t)) return "use × or * for times, e.g. ×2 ×2";
-  if (/[a-wyz]/i.test(t)) return "use x for the unknown";
+  if (!t.includes("=") && /(^|\s)x\s?\d/.test(t)) return TIMES;
+  if (/[a-wyz]/i.test(t)) return letter === "x" ? "use x for the unknown" : `This question uses ${letter}.`;
   if (!t.includes("=") && !/^[+\-−–—×·*÷/]/.test(t)) return "this line needs an = sign";
   return "can’t read this line";
 }
