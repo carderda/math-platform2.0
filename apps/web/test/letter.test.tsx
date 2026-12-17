@@ -256,7 +256,7 @@ describe("[V-SCREENS] the teacher's screen", () => {
     for (const t of ["no solution", "all y", "every y works", "-9 = -5"]) expect(lineLetter("4y - 9 = 8y - 5", t), t).toBe("y");
   });
   it("[V-SCREENS] no mistake is named after x", () => {
-    expect(TEACHER_WORDING["combine-unlike"]!.name).toBe("Joined letter and number");
+    expect(TEACHER_WORDING["combine-unlike"]!.name).toBe("Joined unlike terms");
     for (const w of Object.values(TEACHER_WORDING)) expect(w.name).not.toMatch(LONE_X);
   });
 });

@@ -34,6 +34,10 @@ export function pickProblem(seed: number, after?: string | null): { text: string
   return { text: "4x + 7 = 2x + 19", repeated: null };
 }
 
+/** `?type=systems`: two equations in x and y (M11). Anything else is one equation. */
+// @spec SOE-MAKE
+export const isSystems = (type: string | undefined): boolean => type === "systems";
+
 /** `?letter=y`: one letter a-z; anything else is x. */
 // @spec V-SCREENS
 export const letterParam = (v: string | undefined): string => (v && /^[a-z]$/i.test(v) ? v.toLowerCase() : "x");
