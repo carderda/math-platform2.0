@@ -443,8 +443,8 @@ Makes two-equation problems, opened with `/student?type=systems&seed=4`.
 #### SOE-SCREEN · critical · needs SOE-MAKE
 The One column screen, from blank to solved.
 - The pair sits at the top, numbered (1) and (2), with a brace. Lines run down the page with the `=` signs in one column.
-- Submit stays off until both letters have a value. No marks show before Submit.
-- When space is tight, the mark moves below the line. The maths never goes under 20px at any listed size, including `3x + (2x − 1) = 9`.
+- Submit stays off until both letters have a value, or the last line can't be read (so the student hears what to fix, as in one-letter questions). No marks show before Submit.
+- When space is tight, the mark moves below the line. The maths stays at 20px or more at every listed size, including `3x + (2x − 1) = 9`; only a line too long even then shrinks the page further.
 - Checked by walking one adding problem and one substitution problem at all three sizes.
 
 #### SOE-MOVES · critical · needs SOE-SCREEN
@@ -545,3 +545,5 @@ SOE-CLAUDE follows on its own once the paid run is approved.
 - "Combined the letters, not the numbers" and "Only changed the first sign" from the first draft: the first is an existing mistake, and the second was the wrong explanation.
 - "Answer fits only one equation" has help but no name.
 - "Replaced the wrong letter" and "Ignored the number in front" have no published source, only a reviewer's judgement.
+
+CHANGE 17 Dec 2026: from the review of the first pull request. SOE-MARK reads a copied equation number, `(2) x + y = 5`, as a label, not as times 2, and accepts `(3, 2)` as both values. SOE-MAKE keeps every number standing on its own to 30 or less. SOE-SCREEN lets a line that is too long for 20px, such as `(3x + y) - (x + y) = -22 - (-10)` at 768 wide, shrink (15 to 17px in the lines tried) rather than break it over two rows (Carson).

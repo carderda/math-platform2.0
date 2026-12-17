@@ -18,13 +18,17 @@ function term(c: number, letter: string, first: boolean): string {
   return `${sign}${size}${letter}`;
 }
 
+/** The biggest number standing on its own, so the arithmetic never gets in the way of the method. */
+const MAX = 30;
+const allowed = (c: number): boolean => c !== 0 && Math.abs(c) <= MAX;
+
 const standard = (a: number, b: number, c: number): string => `${term(a, "x", true)}${term(b, "y", false)} = ${c}`;
 
 function cancelPair(rng: Rng, x: number, y: number): Pair | null {
   const [a, b, d, e] = [rng.int(1, 4), rng.nz(-4, 4), rng.int(1, 4), rng.nz(-4, 4)];
   const [c, f] = [a * x + b * y, d * x + e * y];
   if (a * e === b * d || (a !== d && Math.abs(b) !== Math.abs(e))) return null;
-  return c === 0 || f === 0 ? null : [standard(a, b, c), standard(d, e, f)];
+  return !allowed(c) || !allowed(f) ? null : [standard(a, b, c), standard(d, e, f)];
 }
 
 function alonePair(rng: Rng, x: number, y: number): Pair | null {
@@ -35,7 +39,7 @@ function alonePair(rng: Rng, x: number, y: number): Pair | null {
   const [a, b] = [rng.int(1, 4), rng.nz(-3, 3)];
   const f = a * x + b * y;
   // a·x + b·y with y = m·x + c leaves (a + b·m)·x; it must not vanish, or there is no single answer
-  if (c === 0 || f === 0 || (yAlone ? a + b * m : a * m + b) === 0) return null;
+  if (!allowed(c) || !allowed(f) || (yAlone ? a + b * m : a * m + b) === 0) return null;
   const alone = `${yAlone ? "y" : "x"} = ${term(m, yAlone ? "x" : "y", true)}${term(c, "", false)}`;
   const other = standard(a, b, f);
   return rng.chance(0.75) ? [alone, other] : [other, alone];

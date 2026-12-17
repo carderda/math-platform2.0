@@ -86,6 +86,7 @@ export function SystemFlow({ pair, seed }: { pair: Pair; seed: number }) {
         if (e.key === "Escape" && editing !== null) {
           setEditing(null);
           setDraft("");
+          focusInput();
         }
       }}
       placeholder={editing !== null ? "" : lines.length ? "next line" : "first line"}

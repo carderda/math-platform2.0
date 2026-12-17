@@ -37,8 +37,8 @@ const marks = () => [...host.querySelectorAll("[data-line][data-mark]")].map((e)
 
 describe("[SOE-SCREEN] the One column screen", () => {
   it("[SOE-SCREEN] numbers the pair, and shows no mark until Submit, which needs both letters", () => {
-    expect(host.textContent).toContain("(1)");
-    expect(host.textContent).toContain("(2)");
+    expect([...host.querySelectorAll(".eq-no")].map((e) => e.textContent)).toEqual(["(1)", "(2)"]);
+    expect(host.querySelectorAll(".brace")).toHaveLength(1);
     click(button("Start"));
     for (const l of ["2x = 6", "x = 3"]) {
       add(l);
@@ -83,6 +83,55 @@ describe("[SOE-SCREEN] the One column screen", () => {
     expect(host.textContent).toContain("write just the equation you get");
     expect(whyUnreadablePair("2z = 4")).toBe("this question uses x and y");
     expect(whyUnreadablePair("2x + 3")).toBe("this line needs an = sign");
+  });
+
+  it("[SOE-SCREEN] two values on one line keep their spaces", () => {
+    click(button("Start"));
+    add("x = 3 and y = 2");
+    add("x = 3, y = 2");
+    expect(host.querySelector('[data-line="1"] .r')!.textContent).toBe("3 and y=2");
+    expect(host.querySelector('[data-line="2"] .r')!.textContent).toBe("3, y=2");
+  });
+
+  it("[SOE-SCREEN] a copied equation number keeps its space", () => {
+    click(button("Start"));
+    add("(2) x + y = 5");
+    add("x + y = 5 (2)");
+    expect(host.querySelector('[data-line="1"] .l')!.textContent).toBe("(2) x+y");
+    expect(host.querySelector('[data-line="2"] .r')!.textContent).toBe("5 (2)");
+  });
+
+  it("[SOE-SCREEN] marks move below before the maths goes under 20px; only a longer line shrinks it further", () => {
+    // happy-dom has no layout, so the width is a stand-in: how wide the maths is per px, less once marks move.
+    const fitAt = (perPx: number) => {
+      const proto = HTMLElement.prototype;
+      const old = [Object.getOwnPropertyDescriptor(proto, "scrollWidth"), Object.getOwnPropertyDescriptor(proto, "clientWidth")] as const;
+      Object.defineProperty(proto, "clientWidth", { configurable: true, get: () => 300 });
+      Object.defineProperty(proto, "scrollWidth", {
+        configurable: true,
+        get(this: HTMLElement) {
+          const px = Number.parseInt(this.style.getPropertyValue("--eq-size") || "26", 10);
+          return px * perPx + (this.classList.contains("stacked") ? 0 : 60);
+        },
+      });
+      try {
+        const h = document.createElement("div");
+        const r = createRoot(h);
+        const row = (t: string, k: number) => ({ key: String(k), lhs: t, eq: "=", rhs: "" });
+        act(() => r.render(<Working problem={PAIR.map(row)} rows={[row("2x", 9)]} marking={null} />));
+        const w = h.querySelector<HTMLElement>(".work")!;
+        const got = [w.style.getPropertyValue("--eq-size"), w.classList.contains("stacked")];
+        act(() => r.unmount());
+        return got;
+      } finally {
+        if (old[0]) Object.defineProperty(proto, "scrollWidth", old[0]);
+        if (old[1]) Object.defineProperty(proto, "clientWidth", old[1]);
+      }
+    };
+    expect(fitAt(9)).toEqual(["26px", false]);
+    expect(fitAt(11)).toEqual(["21px", false]);
+    expect(fitAt(14)).toEqual(["21px", true]);
+    expect(fitAt(18)).toEqual(["16px", true]);
   });
 
   it("[SOE-SCREEN] both letters are set as maths", () => {

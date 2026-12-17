@@ -25,6 +25,11 @@ describe("[SOE-MARK] a line is right if it is true at the answer", () => {
     expect(marks(CANCEL, ["4x = 16", "x = 5"])).toBe("wrong wrong");
     expect(marks(CANCEL, ["4x = 16", "x = 4", "y = 3"])).toBe("wrong follow wrong");
     expect(marks(CANCEL, ["0 = 5", "x = 99"])).toBe("wrong wrong");
+    // An always-true line, or a line that contradicts an earlier one, doesn't make everything after it follow.
+    expect(marks(CANCEL, ["4x = 16", "5 = 5", "x = 99", "y = 77"])).toBe("wrong ok wrong wrong");
+    expect(marks(CANCEL, ["2x = 6", "x = 4", "x = 17"])).toBe("ok wrong wrong");
+    expect(marks(CANCEL, ["x = 3", "3 + y = 5", "y = 8", "y = 7"])).toBe("ok ok wrong wrong");
+    expect(marks(CANCEL, ["x = 6 - y", "x + y = 99"])).toBe("wrong wrong");
   });
 
   it("[SOE-MARK] is finished when both letters have a value, on two lines or one, and not before", () => {
@@ -36,6 +41,24 @@ describe("[SOE-MARK] a line is right if it is true at the answer", () => {
     expect(gradePair(ALONE, ["x = 2", "y = 2(2) - 1"]).missing).toEqual(["y"]);
     expect(gradePair(CANCEL, ["x = 6/2", "y = 2"])).toMatchObject({ solved: false, unsimplified: ["x"] });
     expect(gradePair(CANCEL, ["x = 3, y = 1"])).toMatchObject({ solved: false, firstWrong: 1 });
+  });
+
+  it("[SOE-MARK] a copied equation number is a label, never times 2", () => {
+    for (const t of ["(2) x + y = 5", "x + y = 5 (2)", "2x = 6 (3)", "(1) 3x + y = 11", "(1): 3x + y = 11"]) expect(marks(CANCEL, [t]), t).toBe("ok");
+    expect(marks(CANCEL, ["(3) 4x = 16"])).toBe("wrong");
+    expect(marks(CANCEL, ["(1) + (2) = 16"])).toBe("?");
+    expect(gradePair(CANCEL, ["x = 3 (4)", "(5) y = 2"]).solved).toBe(true);
+    // still maths when that is what makes it true
+    expect(marks(["y = 3x", "x + y = 8"], ["y = 3 (2)", "y = 3(2)", "(2)x = 4"])).toBe("ok ok ok");
+    for (let seed = 0; seed < 2000; seed++) {
+      const { pair } = makePair(seed);
+      expect(marks(pair, pair.flatMap((t, i) => [`(${i + 1}) ${t}`, `${t} (${i + 1})`])), String(pair)).toBe("ok ok ok ok");
+    }
+  });
+
+  it("[SOE-MARK] reads an ordered pair, a trailing comma and a value in brackets", () => {
+    for (const t of ["(3, 2)", "(x, y) = (3, 2)", "x = 3, y = 2,", "x = (3) and y = 2"]) expect(gradePair(CANCEL, [t]).solved, t).toBe(true);
+    expect(marks(CANCEL, ["(2, 3)"])).toBe("wrong");
   });
 
   it("[SOE-MARK] a line it can't read is unclear, never wrong", () => {
@@ -81,7 +104,10 @@ describe("[SOE-MAKE] two-equation problems", () => {
       expect([at.x.toNumber(), at.y.toNumber()], String(pair)).toEqual([x, y]);
       for (const v of [x, y]) expect(Number.isInteger(v) && v !== 0 && Math.abs(v) <= 6).toBe(true);
       expect(x).not.toBe(y);
-      for (const t of pair) expect(parseLine2(t).k.isZero(), t).toBe(false);
+      for (const t of pair) {
+        expect(parseLine2(t).k.isZero(), t).toBe(false);
+        expect(Math.abs(parseLine2(t).k.toNumber()), t).toBeLessThanOrEqual(30);
+      }
       const [p, q] = pair.map(parseLine2) as [ReturnType<typeof parseLine2>, ReturnType<typeof parseLine2>];
       if (kind === "cancel") expect([p.x.eq(q.x), p.y.eq(q.y), p.y.eq(q.y.neg())].some(Boolean), String(pair)).toBe(true);
       else expect(pair.filter((t) => /^[xy] = /.test(t)), String(pair)).toHaveLength(1);
@@ -97,6 +123,8 @@ describe("[SOE-MAKE] two-equation problems", () => {
       return new RegExp(`[2-9]${letter}`).test(pair.find((t) => !/^[xy] = /.test(t))!);
     });
     expect(inFront.length).toBeGreaterThan(100);
+    expect(alone.length - inFront.length).toBeGreaterThan(50);
+    for (const size of [-6, -1, 1, 6]) expect(made.filter((m) => m.x === size || m.y === size).length, String(size)).toBeGreaterThan(50);
   });
 
   it("[SOE-MAKE] the same seed always gives the same problem, for any seed", () => {

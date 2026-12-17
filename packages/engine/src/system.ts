@@ -68,7 +68,7 @@ export interface Value {
 }
 
 function valueIn(text: string): Value | null {
-  const sides = text.split("=").map((t) => t.trim().replace(/[−–—]/g, "-"));
+  const sides = text.split("=").map((t) => t.trim().replace(/[−–—]/g, "-").replace(/^\(([^()]*)\)$/, "$1"));
   if (sides.length !== 2) return null;
   const at = sides.findIndex((t) => /^[xy]$/i.test(t));
   if (at < 0) return null;
@@ -104,21 +104,52 @@ export interface PairResult {
   readonly solved: boolean;
 }
 
-/** True when `line` is a combination of `p` and `q` (as rows x, y, k). */
-function comesFrom(line: Lin2, p: Lin2, q: Lin2): boolean {
-  const c = { x: p.y.mul(q.k).sub(p.k.mul(q.y)), y: p.k.mul(q.x).sub(p.x.mul(q.k)), k: p.x.mul(q.y).sub(p.y.mul(q.x)) };
-  if (c.x.isZero() && c.y.isZero() && c.k.isZero()) return multipleOf(line, p) || multipleOf(line, q);
-  return line.x.mul(c.x).add(line.y.mul(c.y)).add(line.k.mul(c.k)).isZero();
+/**
+ * True when `line` follows from the wrong line `w` together with `o`: it passes through the one point where they meet.
+ * When they don't meet in one point (the same line, opposites like x = 3 and x = 4, or an always-true line), only the
+ * wrong line itself, rewritten, follows; a contradiction would otherwise "prove" anything.
+ */
+function comesFrom(line: Lin2, w: Lin2, o: Lin2): boolean {
+  const det = w.x.mul(o.y).sub(w.y.mul(o.x));
+  if (det.isZero()) return multipleOf(line, w);
+  const [x, y] = [w.y.mul(o.k).sub(w.k.mul(o.y)), w.k.mul(o.x).sub(w.x.mul(o.k))];
+  return line.x.mul(x).add(line.y.mul(y)).add(line.k.mul(det)).isZero();
 }
 
 const multipleOf = (a: Lin2, b: Lin2): boolean =>
   a.x.mul(b.y).eq(a.y.mul(b.x)) && a.x.mul(b.k).eq(a.k.mul(b.x)) && a.y.mul(b.k).eq(a.k.mul(b.y));
 
-/** "x = 3, y = 2" and "x = 3 and y = 2" are two equations on one line; anything else is one. */
-const parts = (text: string): string[] => {
-  const ps = text.split(/,|;|\band\b/i).map((t) => t.trim());
-  return ps.length === 2 && ps.every((t) => /=/.test(t)) ? ps : [text];
-};
+const ORDERED_PAIR = /^(?:\(\s*x\s*,\s*y\s*\)\s*=\s*)?\(([^(),]+),([^(),]+)\)$/i;
+
+/** The equations on one line: "x = 3, y = 2", "x = 3 and y = 2" and "(3, 2)" are two; anything else is one. */
+function parts(text: string): string[] {
+  const t = text.trim().replace(/[,;.]+$/, "");
+  const ordered = ORDERED_PAIR.exec(t);
+  if (ordered) return [`x = ${ordered[1]}`, `y = ${ordered[2]}`];
+  const ps = t.split(/,|;|\band\b/i).map((p) => p.trim());
+  return ps.length === 2 && ps.every((p) => p.includes("=")) ? ps : [t];
+}
+
+/**
+ * The screen numbers the equations, so students copy the number: "(2) x + y = 5" or "x + y = 5 (2)". Read as maths
+ * that multiplies by 2. The number only counts as maths when that makes the line true, as in "y = 3 (2)".
+ */
+function readLine(text: string, answer: Point): { read: Lin2[]; values: Value[] } {
+  const as = (t: string) => {
+    const ps = parts(t);
+    return { read: ps.map(parseLine2), values: ps.flatMap((p) => valueIn(p) ?? []) };
+  };
+  if (/^\s*\(\d\)\s*[+\-−–×*]\s*\(\d\)/.test(text)) throw new ParseError("a move, not an equation");
+  const plain = text.trim().replace(/^\(\d\)\s*(?::\s*|\s(?![+\-−–×*/÷=]))|\s+\(\d\)$/g, "");
+  if (plain === text.trim()) return as(text);
+  try {
+    const whole = as(text);
+    if (whole.read.every((l) => isTrueAt(l, answer))) return whole;
+  } catch {
+    // not maths with the number in it; read it without
+  }
+  return as(plain);
+}
 
 // @spec SOE-MARK
 export function gradePair(pair: Pair, lines: readonly string[]): PairResult {
@@ -129,14 +160,12 @@ export function gradePair(pair: Pair, lines: readonly string[]): PairResult {
     let read: Lin2[];
     let values: Value[];
     try {
-      const ps = parts(text);
-      read = ps.map(parseLine2);
-      values = ps.flatMap((p) => valueIn(p) ?? []);
+      ({ read, values } = readLine(text, answer));
     } catch (e) {
       return { kind: "unclear", reason: (e as Error).message };
     }
     const wrong = read.filter((l) => !isTrueAt(l, answer));
-    const followThrough = wrong.length > 0 && wrong.every((l) => above.some((w) => !w.right && !isNumber(w.line) && above.some((o) => comesFrom(l, w.line, o.line))));
+    const followThrough = wrong.length > 0 && wrong.every((l) => above.some((w) => !w.right && above.some((o) => comesFrom(l, w.line, o.line))));
     for (const l of read) above.push({ line: l, right: !wrong.includes(l) });
     for (const v of values) latest.set(v.letter, v);
     return { kind: "eq", verdict: wrong.length ? "wrong" : "ok", followThrough, values };

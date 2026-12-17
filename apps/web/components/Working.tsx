@@ -60,11 +60,11 @@ export function Working({
       return el.scrollWidth <= el.clientWidth + 1;
     };
     // SOE-SCREEN: with two equations the marks move under the lines before the maths goes below 20px.
+    // Only a line too long even then shrinks further (Carson, 17 Dec 2026).
     el.classList.remove("stacked");
     if (pair) {
       if (shrinkTo(20)) return;
       el.classList.add("stacked");
-      if (shrinkTo(20)) return;
     }
     shrinkTo(14);
   };
