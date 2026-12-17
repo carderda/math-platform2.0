@@ -111,6 +111,23 @@ svg.coil .gloss { fill: none; stroke: var(--ground); stroke-width: 1.1; stroke-l
 .mark .solved { font-size: 12px; letter-spacing: 0.1em; }
 .mark .note { font-weight: 400; letter-spacing: 0.02em; color: var(--muted); white-space: normal; line-height: 1.35; } /* S-WHY: a long reason wraps instead of shrinking the maths */
 
+/* Two equations (SOE-SCREEN): the pair is numbered with a brace, and the working is indented to match. The number and
+   brace are placed, not laid out, so they never take a column from the maths. */
+.work.pair { padding-left: 42px; }
+.work.pair .eqn { column-gap: 8px; padding: 4px 10px; }
+.work.pair .eqn.given { border-bottom-color: transparent; min-height: 38px; }
+/* the number and brace come first in the box, so the cells are placed by name here, not by position */
+.work.pair .eqn > .l { justify-self: end; }
+.work.pair .eqn > .l + span { justify-self: center; }
+.work.pair .eq-no { position: absolute; left: -40px; font: 400 12px var(--font-mono), monospace; }
+.work.pair .brace { position: absolute; left: -12px; top: 5px; width: 9px; height: calc(200% + 4px); border: 2px solid var(--ink); border-right: 0; border-radius: 9px 0 0 9px; }
+.work.pair .eqn.typing { padding: 0 10px; }
+.work.stacked { padding-left: 34px; }
+.work.stacked .eqn { column-gap: 4px; padding: 4px 7px; }
+.work.stacked .eq-no { left: -34px; }
+.work.stacked .brace { left: -9px; width: 7px; }
+.work.stacked .mark { grid-column: 1 / -1; padding: 0 0 4px 10px; margin-top: -4px; }
+
 .tm-var { font-style: italic; }
 .tm-op { padding: 0 0.18em; }
 /* Maths inside a sentence moves to the next line whole rather than splitting. */

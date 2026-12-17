@@ -99,6 +99,7 @@ Later: LLM-written problem variety, groups, second domain, real stylus capture a
 - M8 taxonomy v1 (PR B): four new Year 7 mistake types, an honest no-match, a new blind held-out eval.
 - M9 Grade 8 (Carson, 12 Dec 2026): retarget to Common Core 8.EE.C.7, including equations with no solution or every x.
 - M10 teachers set the problems (Carson, 16 Dec 2026): sign in, make a problem set, share a class code; any letter as the variable. Section 11.
+- M11 two equations (Carson, 17 Dec 2026): elimination and substitution, ahead of the rest of M10. Section 12.
 
 ## 8. Evaluation
 
@@ -195,6 +196,17 @@ Every row has a stable ID. Tests cite it in a `describe`/`it` title as `[ID]`; c
 | W-CLASS | M10 | The class board shows the teacher's own questions (section 11) |
 | W-CAP | M10 | One shared $1 a day limit for mistake naming and uploads (section 11) |
 | W-UPLOAD | M10 | Upload a photo or PDF and confirm the equations found in it (section 11) |
+| SOE-MARK | M11 | Marks a two-equation working: a line is right if it is true at the answer; later lines that follow from the first mistake are follow-through; finished when both letters have a value (section 12) |
+| SOE-MAKE | M11 | Makes two-equation problems from a seed, `/student?type=systems&seed=4`: one whole-number answer, no 0, x not equal to y (section 12) |
+| SOE-SCREEN | M11 | One column student screen for two equations: numbered pair with a brace, lines below, maths never under 20px at the listed sizes (section 12) |
+| SOE-MOVES | M11 | Students can write how they got a line, shown as written: `(1) + (2)`, `(1) into (2)`, moves on both sides (section 12) |
+| S-FULL | M11 | The teacher chooses whether full working is required (`working=full` or `working=equations`), for one-letter and two-equation questions; it never changes whether a line is right (section 12) |
+| SOE-NAME | M11 | The app names the mistake when exactly one known mistake gives the line, asks the student when two or more do, and asks Claude when none do; five new names (section 12) |
+| SOE-RENAME | M11 | Four teacher-facing names change: Joined unlike terms, Minus only hit the first term, Multiplied only the first term, Moved a term, kept its sign; ids stay the same (section 12) |
+| SOE-FIX | M11 | The tutor helps fix the wrong line in a two-equation working, with a nudge only after a miss (section 12) |
+| SOE-RETHINK | M11 | Two-part help for a cancelled letter that doesn't cancel: fix the line, then rethink the move; then two narrower questions, then stuck (section 12) |
+| SOE-BOARD | M11 | The teacher's board for two equations, with Stuck as its own group, not a mistake (section 12) |
+| SOE-CLAUDE | M11 | Claude names the two-equation lines the app can't explain; answers recorded once, the paid run needs Carson's yes (section 12) |
 
 ## 11. Teachers set the problems (M10; Carson, 16 Dec 2026)
 
@@ -362,3 +374,176 @@ CHANGE 16 Dec 2026: V-SCREENS also covers the tutor's answer boxes (three review
 CHANGE 16 Dec 2026: W-TYPE and W-MAP show no tick beside an answer (Carson: it serves no practical purpose). The answer itself says the question can be marked.
 
 CHANGE 16 Dec 2026: V-SCREENS has a gate (Carson): a test walks the student, tutor and teacher screens in y and in x, and fails if anything but the letter differs. It runs on every PR.
+
+CHANGE 17 Dec 2026: the four teacher-facing names in SOE-RENAME (section 12) replace the old ones quoted above in V-SCREENS and W-MAP.
+
+## 12. Two equations (M11; approved by Carson, 17 Dec 2026)
+
+Design: One column, https://claude.ai/artifact/Fu6N39WrgCDPtNtUjzRZjr
+
+### Goal
+
+A student solves two equations in x and y, by adding or subtracting them or by substituting. The app marks every line, names the mistake, and helps without giving the answer away. One-letter questions keep working as they do now, apart from the new full-working setting and four renamed mistakes.
+
+### Not in this build
+
+- Equations that must be multiplied first, and pairs with no solution or endless solutions. A student may still multiply or rearrange on their own, and a true line gets ✓.
+- Teachers typing their own pairs, and letters other than x and y. Both come with the teacher problem-set screens.
+- Reading handwriting. This build only leaves room for it.
+- The problem-set sign-in and sharing pieces (M10). They stay specced and not started.
+- Phones.
+
+**Devices:** laptop 1280×800, iPad 768×1024 and 1024×768. No sideways page scroll.
+
+### Words
+
+- **System**: two equations with one answer pair. Screens say "two equations".
+- **Move**: what the student says they did to get a line, such as `(1) + (2)`, `x = 3 into (2)` or `÷2  ÷2`.
+- **Full working**: the teacher's setting for whether missing moves must be filled in.
+- **Stuck**: every line is right, but the student missed both follow-up questions. Not a mistake.
+
+### The rules behind it
+
+**Marking**
+- A line is right if it is true at the answer. Both letters are kept; nothing is swapped.
+- The first line that isn't true is the mistake.
+- A later wrong line that follows from the mistake and at most one other line above it gets ✓ STEP ✕ RESULT.
+  Example: `4x = 16` is wrong. `x = 4` follows from it, and so does `y = 1`, from `x = 4` and equation (2).
+- It is finished when both letters have a value, on two lines or one (`x = 3, y = 2`).
+
+**Naming**
+- The app works out which known mistakes would give exactly the student's line.
+- One fits: name it. None fit: ask Claude, as today. Two or more fit: the tutor asks the student what they did, and their answer decides.
+- "Missed a double minus" wins over "Mixed adding and subtracting" and "Cancelled a letter that doesn't cancel" when it gives the same line.
+
+**Ready for handwriting**
+- Work shows as written. The app never adds, removes or reorders a line.
+- All work comes in one way: a list of lines, each an equation, a move or a note. A whole page can arrive at once.
+- "Couldn't read this" is separate from "wrong". Typing never sets it.
+
+### The pieces
+
+Each is one visible behaviour. "Critical" means it must pass before shipping.
+
+#### SOE-MARK · critical · needs nothing
+Marks a two-equation working by the rules above.
+- For `3x + y = 11` and `x + y = 5`: `4x + 2y = 16`, `2x = 6` and `3 + y = 5` are right. `4x = 16` and `2x = 16` are wrong.
+- For `y = 2x − 1` and `3x + y = 9`: `3x + (2x − 1) = 9` is right. `3(2x − 1) + y = 9` is wrong.
+- A true line that doesn't help, such as `0 = 0`, is right and doesn't finish the problem.
+- Every existing one-letter test gets the same marks as before. One equation with two letters is still refused.
+- Generated workings and random input never crash it.
+
+#### SOE-MAKE · critical · needs SOE-MARK
+Makes two-equation problems, opened with `/student?type=systems&seed=4`.
+- Two kinds: a letter cancels by adding or subtracting straight away, or one letter is already alone.
+- Whole-number answers from −6 to 6, never 0, never x = y, and neither equation equals 0.
+- Some one-letter-alone problems have a 2 or more in front of the replaced letter, so "Ignored the number in front" can show up.
+- A test makes 1,000 and checks every rule. The same address always gives the same problem.
+
+#### SOE-SCREEN · critical · needs SOE-MAKE
+The One column screen, from blank to solved.
+- The pair sits at the top, numbered (1) and (2), with a brace. Lines run down the page with the `=` signs in one column.
+- Submit stays off until both letters have a value, or the last line can't be read (so the student hears what to fix, as in one-letter questions). No marks show before Submit.
+- When space is tight, the mark moves below the line. The maths stays at 20px or more at every listed size, including `3x + (2x − 1) = 9`; only a line too long even then shrinks the page further.
+- Checked by walking one adding problem and one substitution problem at all three sizes.
+
+#### SOE-MOVES · critical · needs SOE-SCREEN
+Students can write how they got a line, and it shows as they wrote it.
+- Accepted for combining: `(1) + (2)`, `(1) - (2)`, `add them`, `subtract them`.
+- Accepted for substituting: `(1) into (2)`, `x = 3 into (2)`.
+- Moves on both sides, such as `÷2  ÷2`, work as they do in one-letter questions.
+- A written move helps decide which mistake it was. A move that doesn't give the line below it is marked on the move.
+
+#### S-FULL · critical · needs SOE-MOVES
+The teacher chooses whether full working is required, for one-letter and two-equation questions.
+- Set in the address for now: `working=full` or `working=equations`. Full is the default, as today.
+- With full, the student sees SHOW EVERY MOVE before they start, and a missing move asks "? How did you get this line?" or "? What did you do to both sides?".
+- With equations only, a missing move is never asked about.
+- It never changes whether a line is right.
+
+#### SOE-NAME · critical · needs SOE-MARK, SOE-MOVES
+Names the mistake by the naming rule. New names:
+
+| Name | Equations | Student writes | Should be |
+|---|---|---|---|
+| Missed a double minus | `x + 2y = 9`, `x − y = 3` | `y = 6` | `3y = 6` |
+| Mixed adding and subtracting | `3x + y = 11`, `x + y = 5` | `2x = 16` | `2x = 6` |
+| Cancelled a letter that doesn't cancel | `3x + y = 11`, `x + y = 5` | `4x = 16` | `4x + 2y = 16` |
+| Replaced the wrong letter | `y = 2x − 1`, `3x − y = 3` | `3(2x − 1) − y = 3` | `3x − (2x − 1) = 3` |
+| Ignored the number in front | `y = x + 3`, `3x + 2y = 16` | `3x + x + 3 = 16` | `3x + 2(x + 3) = 16` |
+
+- Existing names still apply: `2x = 7` from `x + y = 7` and `x − y = 3` is "Changed one side only", and `3x − 2x − 1 = 3` is "Minus only hit the first term".
+- `2x = 4` from `x + y = 7` and `x − y = 3` has two explanations: mixed adding and subtracting, or `2y = 4` with the wrong letter. The tutor asks "How did you get this line?" first. If the answer doesn't settle it, the student gets the general wording.
+- A test simulates every mistake and checks it gets its own name or the question.
+
+#### SOE-RENAME · needs nothing
+Four names teachers see change everywhere. The ids underneath stay the same, so past counts still compare.
+
+| Today | New |
+|---|---|
+| Joined letter and number | Joined unlike terms |
+| Minus not carried into the bracket | Minus only hit the first term |
+| Bracket: first term only | Multiplied only the first term |
+| Didn't flip the sign | Moved a term, kept its sign |
+
+#### SOE-FIX · critical · needs SOE-NAME
+The tutor helps fix the wrong line: find the wrong part, then type the fix, as today. A nudge comes only after a miss:
+
+| Mistake | Nudge, in the student's own numbers |
+|---|---|
+| Missed a double minus | What is 2y − (−y)? |
+| Mixed adding and subtracting | Did you do the same thing to the letters and the numbers? |
+| Replaced the wrong letter | Equation (1) tells you what y is worth. Where is y in equation (2)? |
+| Ignored the number in front | What does 2y mean if y is x + 3? |
+
+- The fixed line replaces the wrong one, later lines clear, and the student carries on from there.
+- If the first wrong line is a final value and no known mistake fits, the tutor asks them to try both values in both equations. This gets no mistake name.
+
+#### SOE-RETHINK · critical · needs SOE-FIX
+The two-part help for "Cancelled a letter that doesn't cancel".
+1. "You added the two equations together. What does that give you?" After a miss: "What is y + y?"
+2. "That's right, but it still has two letters in it, so you can't solve it yet. What else could you do with the two equations?"
+
+- Part 1 says "subtracted" if that is what they did. The fixed line stays, because it is true.
+- If their next try still has two letters, two narrower questions follow, one at a time: "Which letter has the same number in front in both equations?" then "What could you do to the two equations so that letter goes?"
+- It never tells them which move to make. If they miss both, they show as stuck and can keep working.
+- A student who added correctly and didn't get anywhere starts at part 2 when the teacher presses Help. Without Help, the app says nothing.
+
+#### SOE-BOARD · needs SOE-RETHINK, SOE-RENAME
+The teacher's board works for two equations, opened with `/teacher?type=systems`.
+- The new names group students beside the existing ones. Both equations and the line before the mistake are shown.
+- "Stuck" has its own group and isn't counted as a mistake.
+- Simulated students cover all five new mistakes, one stuck student and one finished student.
+
+#### SOE-CLAUDE · needs Carson · needs SOE-NAME
+Claude names the wrong lines the app can't explain.
+- It can answer with the new names, the existing ones or "Didn't match a known mistake".
+- Answers are recorded once and replayed by tests. **The recording is a paid run and needs Carson's yes, with the cost shown first.**
+- Until then those lines get the general wording.
+
+### Build order
+
+Three pull requests, each from main and merged before the next starts:
+1. SOE-RENAME, SOE-MARK, SOE-MAKE, SOE-SCREEN
+2. SOE-MOVES, S-FULL, SOE-NAME
+3. SOE-FIX, SOE-RETHINK, SOE-BOARD
+
+SOE-CLAUDE follows on its own once the paid run is approved.
+
+### What I checked
+
+- Every example above, by calculation: right lines are true at the answer and wrong lines are false.
+- Across 1.4 million made-up wrong lines from adding or subtracting, about 1% had two or more explanations, so the tutor should rarely need to ask. This counts possible lines, not how often real students write them. Substitution wasn't counted.
+
+### Changes to what's already specced
+
+- The "every move needs its row" rule (G-MOVE) now applies only when full working is required.
+- The "optional second domain" item (X-DOMAIN2) is delivered by SOE-MARK and SOE-CLAUDE.
+
+### Left out or shortened
+
+- "Combined the letters, not the numbers" and "Only changed the first sign" from the first draft: the first is an existing mistake, and the second was the wrong explanation.
+- "Answer fits only one equation" has help but no name.
+- "Replaced the wrong letter" and "Ignored the number in front" have no published source, only a reviewer's judgement.
+
+CHANGE 17 Dec 2026: from the review of the first pull request. SOE-MARK reads a copied equation number, `(2) x + y = 5`, as a label, not as times 2, and accepts `(3, 2)` as both values. SOE-MAKE keeps every number standing on its own to 30 or less. SOE-SCREEN lets a line that is too long for 20px, such as `(3x + y) - (x + y) = -22 - (-10)` at 768 wide, shrink (15 to 17px in the lines tried) rather than break it over two rows (Carson).

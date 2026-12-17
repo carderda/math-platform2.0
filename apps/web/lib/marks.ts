@@ -30,7 +30,7 @@ export type Marking =
       state: StepState;
       tip: StepTip | null;
       /** When not finished: the missing last line is x = a number, or the answer in words (G-NONE). */
-      needs: "x" | "words";
+      needs: "x" | "y" | "words";
     };
 
 /** Blank lines are not working lines. */
@@ -100,8 +100,8 @@ export function markWorking(problem: string, rawLines: readonly string[], letter
 }
 
 const TIMES = "use × or * for times, e.g. ×2 ×2";
-const NUMBER_WORDS = /\b(zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|half|third|quarter)\b/i;
-const MOVE_WORDS = /\b(add|plus|subtract|minus|take|times|multiply|multiplied|divide|divided|over)\b/i;
+export const NUMBER_WORDS = /\b(zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|half|third|quarter)\b/i;
+export const MOVE_WORDS = /\b(add|plus|subtract|minus|take|times|multiply|multiplied|divide|divided|over)\b/i;
 
 /**
  * S-WHY: why a line can't be read, in plain words, so the student knows what to change. The order matters:

@@ -31,7 +31,8 @@ export function Working({
   extra,
   onGap,
 }: {
-  problem: WorkRow;
+  /** The question; two rows for a pair of equations (M11), numbered with a brace. */
+  problem: WorkRow | readonly WorkRow[];
   rows: WorkRow[];
   marking: Marking | null;
   extra?: ReactNode;
@@ -43,6 +44,8 @@ export function Working({
   // Fit: start at full size and step the maths down until every box, the = column and the marks fit on the page
   // (never below 14px; past that the working scrolls inside the page rather than spilling into the spiral).
   // Re-fits when the content changes, the page resizes, or the maths font finishes loading.
+  const given = Array.isArray(problem) ? (problem as readonly WorkRow[]) : [problem as WorkRow];
+  const pair = given.length > 1;
   const fitted = useRef("");
   const fit = (force: boolean) => {
     const el = ref.current;
@@ -50,9 +53,20 @@ export function Working({
     const sig = `${el.textContent}|${el.clientWidth}|${marking?.kind ?? ""}`;
     if (!force && sig === fitted.current) return;
     fitted.current = sig;
-    let size = 26;
-    el.style.setProperty("--eq-size", `${size}px`);
-    while (el.scrollWidth > el.clientWidth + 1 && size > 14) el.style.setProperty("--eq-size", `${--size}px`);
+    const shrinkTo = (least: number) => {
+      let size = 26;
+      el.style.setProperty("--eq-size", `${size}px`);
+      while (el.scrollWidth > el.clientWidth + 1 && size > least) el.style.setProperty("--eq-size", `${--size}px`);
+      return el.scrollWidth <= el.clientWidth + 1;
+    };
+    // SOE-SCREEN: with two equations the marks move under the lines before the maths goes below 20px.
+    // Only a line too long even then shrinks further (Carson, 17 Dec 2026).
+    el.classList.remove("stacked");
+    if (pair) {
+      if (shrinkTo(20)) return;
+      el.classList.add("stacked");
+    }
+    shrinkTo(14);
   };
   useLayoutEffect(() => fit(false));
   useEffect(() => {
@@ -79,14 +93,18 @@ export function Working({
   const unreadable = new Set(marking?.kind === "unreadable" ? marking.lines : []);
   const why = (n: number): string => (marking?.kind === "unreadable" ? (marking.why[n - 1] ?? "can’t read this line") : "can’t read this line");
   return (
-    <div className="work" data-testid="working" ref={ref}>
-      <div className="row">
-        <div className="eqn given" data-line="0">
-          <span className="l">{problem.lhs}</span>
-          <span>{problem.eq}</span>
-          <span className="r">{problem.rhs}</span>
+    <div className={pair ? "work pair" : "work"} data-testid="working" ref={ref}>
+      {given.map((p, i) => (
+        <div className="row" key={p.key}>
+          <div className="eqn given" data-line="0">
+            {pair ? <span className="eq-no">({i + 1})</span> : null}
+            {pair && i === 0 ? <span className="brace" aria-hidden="true" /> : null}
+            <span className="l">{p.lhs}</span>
+            <span>{p.eq}</span>
+            <span className="r">{p.rhs}</span>
+          </div>
         </div>
-      </div>
+      ))}
       {rows.map((r, i) => {
         const n = i + 1;
         if (inGroup.has(i)) {
@@ -190,8 +208,8 @@ export function Working({
               <span className="ghost-ask">? What does this line tell you about <i>{letter}</i>?</span>
             </div>
           ) : (
-            <div className="eqn ghostline" data-ghost aria-label={say("the next line: x on its own")}>
-              <span className="l"><TypedMath text="x" /></span>
+            <div className="eqn ghostline" data-ghost aria-label={say(`the next line: ${marking.needs} on its own`)}>
+              <span className="l"><TypedMath text={marking.needs} /></span>
               <span>=</span>
               <span className="r">?</span>
             </div>

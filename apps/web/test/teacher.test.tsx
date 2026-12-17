@@ -25,7 +25,7 @@ describe("[T-PANEL] [T-STUCK] [T-ATTN] [T-MISTAKES] teacher board", () => {
   it("[T-MISTAKES] groups use plain words, biggest first", () => {
     const sizes = [...html.matchAll(/class="t-big">(\d+)</g)].map((m) => Number(m[1]));
     expect(sizes).toEqual([...sizes].sort((a, b) => b - a));
-    expect(text(html)).toContain("flip the sign");
+    expect(text(html)).toContain("Moved a term, kept its sign");
   });
   it("[T-PANEL] every misconception has teacher wording; unnamed slips say so", () => {
     for (const id of MISCONCEPTION_IDS) expect(TEACHER_WORDING[id]?.name).toBeTruthy();

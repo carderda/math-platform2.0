@@ -8,9 +8,24 @@ export interface Equation {
   readonly rhs: Lin;
 }
 
-type Token = { t: "num"; v: Q } | { t: "x" } | { t: "op"; v: "+" | "-" | "*" | "/" } | { t: "(" } | { t: ")" } | { t: "=" };
+type Token = { t: "num"; v: Q } | { t: "var"; v: string } | { t: "op"; v: "+" | "-" | "*" | "/" } | { t: "(" } | { t: ")" } | { t: "=" };
 
-function tokenize(src: string): Token[] {
+/** What the parser builds: expressions in x (Lin) or in x and y (Lin2). Same grammar for both. */
+export interface Algebra<T> {
+  /** The letters it accepts, lower case. */
+  readonly letters: string;
+  num(v: Q): T;
+  letter(c: string): T;
+  add(p: T, q: T): T;
+  sub(p: T, q: T): T;
+  neg(p: T): T;
+  mul(p: T, q: T): T;
+  div(p: T, q: T): T;
+}
+
+const ONE_LETTER: Algebra<Lin> = { letters: "x", num: (v) => lin(0, v), letter: () => lin(1, 0), add: linAdd, sub: linSub, neg: linNeg, mul: linMul, div: linDiv };
+
+function tokenize(src: string, letters: string): Token[] {
   const s = src
     .replace(/[−–—]/g, "-")
     .replace(/[×·]/g, "*")
@@ -29,8 +44,8 @@ function tokenize(src: string): Token[] {
       const [whole = "", frac = ""] = lit.split(".");
       out.push({ t: "num", v: Q.of(BigInt((whole || "0") + frac), 10n ** BigInt(frac.length)) });
       i = j;
-    } else if (c === "x" || c === "X") {
-      out.push({ t: "x" });
+    } else if (letters.includes(c.toLowerCase())) {
+      out.push({ t: "var", v: c.toLowerCase() });
       i++;
     } else if (c === "+" || c === "-" || c === "*" || c === "/") {
       out.push({ t: "op", v: c });
@@ -45,11 +60,11 @@ function tokenize(src: string): Token[] {
   return out;
 }
 
-class Parser {
+class Parser<T> {
   private pos = 0;
-  constructor(private readonly toks: Token[]) {}
+  constructor(private readonly toks: Token[], private readonly alg: Algebra<T>) {}
 
-  parseAll(): Lin {
+  parseAll(): T {
     if (this.toks.length === 0) throw new ParseError("empty expression");
     const v = this.expr();
     if (this.pos < this.toks.length) throw new ParseError("unexpected trailing input");
@@ -61,51 +76,51 @@ class Parser {
   }
 
   /** expr := term (('+'|'-') term)* */
-  private expr(): Lin {
+  private expr(): T {
     let v = this.term();
     for (;;) {
       const t = this.peek();
       if (t?.t === "op" && (t.v === "+" || t.v === "-")) {
         this.pos++;
         const r = this.term();
-        v = t.v === "+" ? linAdd(v, r) : linSub(v, r);
+        v = t.v === "+" ? this.alg.add(v, r) : this.alg.sub(v, r);
       } else return v;
     }
   }
 
   /** term := factor (('*' | '/' | implicit) factor)*   (left associative) */
-  private term(): Lin {
+  private term(): T {
     let v = this.factor();
     for (;;) {
       const t = this.peek();
       if (t?.t === "op" && t.v === "*") {
         this.pos++;
-        v = linMul(v, this.factor());
+        v = this.alg.mul(v, this.factor());
       } else if (t?.t === "op" && t.v === "/") {
         this.pos++;
-        v = linDiv(v, this.factor());
-      } else if (t?.t === "x" || t?.t === "(") {
-        v = linMul(v, this.factor()); // implicit multiplication: 3x, 2(x+1), (x+1)(2)
+        v = this.alg.div(v, this.factor());
+      } else if (t?.t === "var" || t?.t === "(") {
+        v = this.alg.mul(v, this.factor()); // implicit multiplication: 3x, 2(x+1), (x+1)(2)
       } else return v;
     }
   }
 
   /** factor := ('-'|'+') factor | number | 'x' | '(' expr ')' */
-  private factor(): Lin {
+  private factor(): T {
     const t = this.peek();
     if (!t) throw new ParseError("unexpected end of input");
     if (t.t === "op" && (t.v === "-" || t.v === "+")) {
       this.pos++;
       const f = this.factor();
-      return t.v === "-" ? linNeg(f) : f;
+      return t.v === "-" ? this.alg.neg(f) : f;
     }
     if (t.t === "num") {
       this.pos++;
-      return lin(0, t.v);
+      return this.alg.num(t.v);
     }
-    if (t.t === "x") {
+    if (t.t === "var") {
       this.pos++;
-      return lin(1, 0);
+      return this.alg.letter(t.v);
     }
     if (t.t === "(") {
       this.pos++;
@@ -120,18 +135,21 @@ class Parser {
 
 /** Parses an expression in x. Throws ParseError (syntax) or NonLinearError (not linear). */
 export function parseExpr(src: string): Lin {
-  return new Parser(tokenize(src)).parseAll();
+  return new Parser(tokenize(src, "x"), ONE_LETTER).parseAll();
 }
 
 /** Parses "lhs = rhs". Throws ParseError / NonLinearError. */
-export function parseEquation(src: string): Equation {
-  const toks = tokenize(src);
+export const parseEquation = (src: string): Equation => parseSides(src, ONE_LETTER);
+
+/** Both sides of "lhs = rhs", in whatever letters `alg` accepts. */
+export function parseSides<T>(src: string, alg: Algebra<T>): { lhs: T; rhs: T } {
+  const toks = tokenize(src, alg.letters);
   const eqAt = toks.findIndex((t) => t.t === "=");
   if (eqAt < 0) throw new ParseError("not an equation (no =)");
   if (toks.findIndex((t, i) => i > eqAt && t.t === "=") >= 0) throw new ParseError("more than one =");
   return {
-    lhs: new Parser(toks.slice(0, eqAt)).parseAll(),
-    rhs: new Parser(toks.slice(eqAt + 1)).parseAll(),
+    lhs: new Parser(toks.slice(0, eqAt), alg).parseAll(),
+    rhs: new Parser(toks.slice(eqAt + 1), alg).parseAll(),
   };
 }
 
